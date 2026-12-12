@@ -52,6 +52,15 @@ public class BootstrapLoader : MonoBehaviour
         SetPlayerInputActive(false);
         SetPlayerFrozen(true);
 
+        SaveData load = SaveSystem.TakePendingLoad();
+        if (load != null)
+        {
+            SaveSystem.Apply(load);
+            string spawn = string.IsNullOrEmpty(load.spawnID) ? null : load.spawnID;
+            StartCoroutine(Transition(load.sceneName, spawn, fadeOut: false, fadeIn: true));
+            return;
+        }
+
         string devScene = GetDevScene();
         if (!string.IsNullOrEmpty(devScene))
         {

@@ -22,6 +22,7 @@ public class EnemyPersistence : MonoBehaviour
 
         if (staysDead && pid.GetBool("enemy.dead"))
             RestoreCorpse();
+        SaveSystem.BeforeSave += OnBeforeSave;
     }
 
     void Start()
@@ -41,6 +42,7 @@ public class EnemyPersistence : MonoBehaviour
     {
         if (health != null) health.OnDied -= HandleDied;
         if (dead) SavePose();   // final resting spot, after the death animation played out
+        SaveSystem.BeforeSave -= OnBeforeSave;
     }
 
     void HandleDied()
@@ -65,5 +67,9 @@ public class EnemyPersistence : MonoBehaviour
 
         if (pid.TryGetPose("enemy.corpse", out Pose pose))
             transform.SetPositionAndRotation(pose.position, pose.rotation);
+    }
+    void OnBeforeSave()
+    {
+        if (dead) SavePose();
     }
 }

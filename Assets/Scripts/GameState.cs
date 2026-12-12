@@ -13,4 +13,5 @@ public class GameState
     public Dictionary<string, bool> flags = new Dictionary<string, bool>();
     public Dictionary<string, int> ints = new Dictionary<string, int>();
     public Dictionary<string, Pose> poses = new Dictionary<string, Pose>();
+    public float playTime;   // seconds of real time played
 }

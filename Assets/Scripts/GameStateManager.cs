@@ -24,6 +24,17 @@ public class GameStateManager : MonoBehaviour
         Instance = this;
         NewGame();
     }
+    void Update()
+    {
+        State.playTime += Time.unscaledDeltaTime;   // unaffected by slow-mo
+    }
+
+    // Replaces all state with a loaded save
+    public void LoadState(GameState state)
+    {
+        State = state;
+        ElevatorPowerChanged?.Invoke(state.elevatorPowered);
+    }
 
     public void NewGame()
     {

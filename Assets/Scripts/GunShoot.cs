@@ -76,9 +76,6 @@ public class GunShoot : MonoBehaviour
             else if (_shootAction.WasPressedThisFrame())
                 TryShoot();
         }
-
-        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
-            Time.timeScale = Time.timeScale == 1f ? 0.1f : 1f;
     }
 
     private void Shoot()

@@ -292,11 +292,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cac9671c758eeeb4ca4fe27b6ef3ba80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStateManager
-  elevatorPoweredAtStart: 0
+  elevatorPoweredAtStart: 1
   floorsUnlockedAtStart:
   - MainFloorClown
   - Level2Clown
-  - Level3Clown
   logChanges: 1
 --- !u!1 &211741325
 GameObject:
@@ -2611,7 +2610,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   groundSnapDistance: 2
-  devStart: 0
+  devStart: 1
   devGiveFlashlight: 1
   devGiveGun: 1
   devLoadedRounds: 8
