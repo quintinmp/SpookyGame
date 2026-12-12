@@ -32,7 +32,8 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField] private float maxLandSpeed = 12f;       // full volume at or above this
     [SerializeField] private Vector2 landVolumeRange = new Vector2(0.3f, 1f);
 
-    private bool _wasGrounded = true;
+    private bool _wasGrounded;
+    private bool _armed;   // false until grounded once since spawn/teleport
     private float _maxFallSpeed;
     private float _stepTimer;
     private int _lastClipIndex = -1;
@@ -50,10 +51,11 @@ public class PlayerFootsteps : MonoBehaviour
 
         if (!_wasGrounded)
         {
-            PlayLanding(_maxFallSpeed);
+            if (_armed) PlayLanding(_maxFallSpeed);
             _maxFallSpeed = 0f;
             _wasGrounded = true;
         }
+        _armed = true;
 
         float speed = new Vector3(characterController.velocity.x, 0f, characterController.velocity.z).magnitude;
 

@@ -2887,7 +2887,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f78bf9c3111b72748a410a7579399fe3, type: 3}
   minLandSpeed: 2
   maxLandSpeed: 12
-  landVolumeRange: {x: 0.3, y: 0.4}
+  landVolumeRange: {x: 0.1, y: 0.4}
 --- !u!1 &2083480419194759898
 GameObject:
   m_ObjectHideFlags: 0
@@ -3303,6 +3303,14 @@ PrefabInstance:
       propertyPath: playerInput
       value: 
       objectReference: {fileID: 845216560093748396, guid: 7eb45a0713dfaa64588b39bec0687132, type: 3}
+    - target: {fileID: 2744441310393985560, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: m_Volume
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2744441310393985560, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: OutputAudioMixerGroup
+      value: 
+      objectReference: {fileID: 24300002, guid: 5800745eeea54f14982b4f9f219884b9, type: 2}
     - target: {fileID: 5054409673288834769, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: jamDistance
       value: -0.08
