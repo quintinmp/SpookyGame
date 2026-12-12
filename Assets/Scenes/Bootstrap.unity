@@ -1301,9 +1301,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Elevator
       objectReference: {fileID: 0}
+    - target: {fileID: 2716668882936586661, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5187729229031508461, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5406506137405452057, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2063,7 +2071,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneDebugOverlay
   excludeScene: Bootstrap
-  defaultSpawnID: Default
   playerInput: {fileID: 845216560479548184}
 --- !u!4 &1386123338
 Transform:
@@ -2217,17 +2224,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1654783525}
   m_CullTransparentMesh: 1
---- !u!114 &1683134185 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4848841944743692728, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
-  m_PrefabInstance: {fileID: 640728982}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66e617c9e183a2242b86617e2a27990d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ElevatorIntro
 --- !u!1001 &1822404279
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2525,11 +2521,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8864cfc7ebe8e7489885d20318a8e80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BootstrapLoader
-  sceneToLoad: MainFloorClown
   player: {fileID: 4245890958826891523}
   playerController: {fileID: 3340168612756082611}
+  firstPersonController: {fileID: 2841901498961915400}
+  playerFootsteps: {fileID: 2062570138124806094}
   playerInput: {fileID: 845216560479548184}
-  elevator: {fileID: 1683134185}
+  playerInventory: {fileID: 1002190033074981346}
+  newGameScene: Tutorial
+  newGameSpawnID: Default
+  fadeOutDuration: 1
+  fadeInDuration: 1.5
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  groundSnapDistance: 2
+  devStart: 0
+  devGiveFlashlight: 1
+  devGiveGun: 1
+  devLoadedRounds: 8
+  devReserveAmmo: 30
 --- !u!114 &128108553347082894
 MonoBehaviour:
   m_ObjectHideFlags: 0

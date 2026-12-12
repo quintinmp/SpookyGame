@@ -32,8 +32,10 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField] private float maxLandSpeed = 12f;       // full volume at or above this
     [SerializeField] private Vector2 landVolumeRange = new Vector2(0.3f, 1f);
 
-    private bool _wasGrounded;
-    private bool _armed;   // false until grounded once since spawn/teleport
+    private bool _wasGrounded = true;
+    private bool _armed;                       // landings only play once armed
+    private int _groundedFrames;
+    private const int ArmAfterGroundedFrames = 3;
     private float _maxFallSpeed;
     private float _stepTimer;
     private int _lastClipIndex = -1;
@@ -45,6 +47,7 @@ public class PlayerFootsteps : MonoBehaviour
         {
             _maxFallSpeed = Mathf.Max(_maxFallSpeed, -characterController.velocity.y);
             _wasGrounded = false;
+            _groundedFrames = 0;
             _stepTimer = 0f;
             return;
         }
@@ -55,7 +58,9 @@ public class PlayerFootsteps : MonoBehaviour
             _maxFallSpeed = 0f;
             _wasGrounded = true;
         }
-        _armed = true;
+
+        if (!_armed && ++_groundedFrames >= ArmAfterGroundedFrames)
+            _armed = true;
 
         float speed = new Vector3(characterController.velocity.x, 0f, characterController.velocity.z).magnitude;
 
@@ -120,5 +125,13 @@ public class PlayerFootsteps : MonoBehaviour
         audioSource.pitch = Random.Range(pitchRange.x, pitchRange.y);
         audioSource.PlayOneShot(clips[Random.Range(0, clips.Length)], volume);
         Footstep?.Invoke(volume);
+    }
+
+    public void ResetGrounding()
+    {
+        _armed = false;
+        _groundedFrames = 0;
+        _maxFallSpeed = 0f;
+        _stepTimer = 0f;
     }
 }

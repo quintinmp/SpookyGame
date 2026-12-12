@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class SceneDebugOverlay : MonoBehaviour
 {
     [SerializeField] private string excludeScene = "Bootstrap";
-    [SerializeField] private string defaultSpawnID = "Default";
     [SerializeField] private PlayerInput playerInput;
 
     private bool isOpen = false;
@@ -21,20 +20,23 @@ public class SceneDebugOverlay : MonoBehaviour
     {
         if (!isOpen) return;
 
+        BootstrapLoader loader = BootstrapLoader.Instance;
+
         GUILayout.BeginArea(new Rect(20, 20, 260, 500), GUI.skin.box);
         GUILayout.Label("[ SCENES ]");
 
-        string current = BootstrapLoader.Instance != null ? BootstrapLoader.Instance.CurrentRoom : "—";
+        string current = loader != null ? loader.CurrentRoom : "—";
         GUILayout.Label($"Current: {current}");
+        if (loader != null && loader.IsLoading) GUILayout.Label("Loading...");
 
         scrollPos = GUILayout.BeginScrollView(scrollPos);
         foreach (string sceneName in GetRoomScenes())
         {
             bool isCurrent = sceneName == current;
-            GUI.enabled = !isCurrent;
+            GUI.enabled = !isCurrent && loader != null && !loader.IsLoading;
             if (GUILayout.Button(isCurrent ? $"► {sceneName}" : sceneName, GUILayout.Height(28)))
             {
-                BootstrapLoader.Instance?.LoadRoom(sceneName, defaultSpawnID);
+                loader.GoToScene(sceneName);   // null spawn = scene's SceneIntro default
                 SetOpen(false);
             }
             GUI.enabled = true;

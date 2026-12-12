@@ -4,10 +4,7 @@ using UnityEngine;
 public class Elevator : MonoBehaviour
 {
     [SerializeField] private SlidingDoor door;
-
-    [Header("Intro")]
-    [SerializeField] private GameObject elevatorBody;   // model, doors, buttons, colliders
-
+    [SerializeField] private GameObject elevatorBody;   // used in step 3 for show/hide
 
     [Header("Audio")]
     [SerializeField] private AudioSource elevatorSource;
@@ -16,36 +13,14 @@ public class Elevator : MonoBehaviour
     [SerializeField] private float arrivalSoundVolume = .5f;
 
     [Header("Timing")]
-    [SerializeField] private float screenFadeDuration = 1.5f;
     [SerializeField] private float rideTime = 2.5f;
     [SerializeField] private float arrivalPause = 1.5f;
 
     [Header("Active Button FX")]
     [SerializeField] private ElevatorButton[] buttons;
-    [SerializeField] private string startFloor = "MainFloorClown";
 
     private bool _busy = false;
     private string _currentFloor;
-
-    // Opening: plays once at game start. Bootstrap loads once, so this runs once.
-
-
-    private IEnumerator Intro()
-    {
-        _busy = true;
-        ScreenFade.Instance.SetAlpha(1f);
-        BootstrapLoader.Instance.SetPlayerInputActive(false);
-
-        StartHum();
-        yield return StartCoroutine(ScreenFade.Instance.FadeIn(screenFadeDuration));
-        BootstrapLoader.Instance.SetPlayerInputActive(true);
-
-        yield return new WaitForSeconds(rideTime);
-        yield return Arrive();
-        _currentFloor = startFloor;
-        RefreshButtons(startFloor);
-        _busy = false;
-    }
 
     // Called by a floor button.
     public void GoToFloor(string scene)
@@ -63,7 +38,7 @@ public class Elevator : MonoBehaviour
 
         yield return new WaitForSeconds(rideTime);
 
-        BootstrapLoader.Instance.LoadRoom(scene, "", false); // swap floor, player stays in elevator
+        BootstrapLoader.Instance.SwapScene(scene); // swap floor, player stays in elevator
 
         yield return Arrive();
         _currentFloor = scene;
@@ -91,14 +66,5 @@ public class Elevator : MonoBehaviour
     {
         foreach (var b in buttons)
             b.SetLit(b.TargetScene == currentScene);
-    }
-    public void PlayRideIntro() => StartCoroutine(Intro());
-    public void PlayPlainIntro() => StartCoroutine(PlainIntro());
-    public void ShowElevator() => elevatorBody.SetActive(true);
-    private IEnumerator PlainIntro()
-    {
-        elevatorBody.SetActive(false);
-        yield return StartCoroutine(ScreenFade.Instance.FadeIn(screenFadeDuration));
-        BootstrapLoader.Instance.SetPlayerInputActive(true);
     }
 }
