@@ -3,10 +3,10 @@ using UnityEngine;
 
 public static class NoiseSystem
 {
-    public static event Action<Vector3, float> OnNoise;
+    public static event Action<Vector3, float> NoiseMade;
 
-    public static void MakeNoise(Vector3 position, float radius)
+    public static void Emit(Vector3 position, float radius)
     {
-        OnNoise?.Invoke(position, radius);
+        NoiseMade?.Invoke(position, radius);
     }
 }

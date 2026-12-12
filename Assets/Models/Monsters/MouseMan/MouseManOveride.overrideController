@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MouseManOveride
+  m_Controller: {fileID: 9100000, guid: c7488eee58ecf694cb088c0ea53c69ad, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 0c4e12a0624b863408383b40b33cb859, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: 11ff8afd1451c8f409b2622b2198f2c7, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 70706295dc5e59b42947e3da8f40884c, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: b18e01f9a6be3bf418fbb8ec15743e30, type: 3}
+  - m_OriginalClip: {fileID: -203655887218126122, guid: 6987efbabbe1c444db7636cd6be531aa, type: 3}
+    m_OverrideClip: {fileID: -203655887218126122, guid: 5044ee937080e364eb9a91e12473d8ff, type: 3}

@@ -11,6 +11,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     [SerializeField] private float splatterRange = 3f;
     [SerializeField] private Vector2 splatterSizeRange = new Vector2(0.7f, 1.3f);
     [SerializeField] private LayerMask splatterMask = ~0;   // exclude the Enemy layer
+
     public GameObject HitEffectPrefab => hitEffectPrefab;
 
     private int currentHealth;
@@ -81,7 +82,12 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             Vector3 pivot = projector.pivot;
             projector.size = new Vector3(size.x * s, size.y * s, size.z);
             projector.pivot = new Vector3(pivot.x * s, pivot.y * s, pivot.z);
+
+            if (hit.collider.TryGetComponent(out Renderer hitRenderer))
+                projector.renderingLayerMask = hitRenderer.renderingLayerMask;
         }
+
+        DecalSplitter.SplitAcrossSurfaces(decal, hit.collider, splatterMask);
 
         decal.transform.SetParent(hit.collider.transform, true);
     }

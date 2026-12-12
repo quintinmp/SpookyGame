@@ -10,10 +10,8 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private string sceneToLoad;
     [SerializeField] private Transform player;
     [SerializeField] private CharacterController playerController;
-    [SerializeField] private string spawnID = "Default";
     [SerializeField] private PlayerInput playerInput;
-
-    [SerializeField] private bool placePlayerOnStart = false; // off = player stays in elevator at boot
+    [SerializeField] private Elevator elevator;
 
     private string currentRoom = "";
     private bool isLoading = false;
@@ -32,7 +30,35 @@ public class BootstrapLoader : MonoBehaviour
             scene = openScene;
 #endif
         if (string.IsNullOrEmpty(scene)) return;
-        LoadRoom(scene, spawnID, placePlayerOnStart);
+
+        ScreenFade.Instance.SetAlpha(1f);
+        SetPlayerInputActive(false);
+        StartCoroutine(BootSequence(scene));
+    }
+
+    IEnumerator BootSequence(string scene)
+    {
+        LoadRoom(scene, "", false);
+        yield return new WaitUntil(() => currentRoom == scene);
+
+        SceneIntro intro = FindIntro(scene);
+
+        if (intro != null && intro.StartInElevator)
+        {
+            elevator.PlayRideIntro();
+        }
+        else
+        {
+            PlacePlayer(scene, intro != null ? intro.SpawnID : "Default");
+            elevator.PlayPlainIntro();
+        }
+    }
+
+    SceneIntro FindIntro(string sceneName)
+    {
+        foreach (SceneIntro intro in FindObjectsByType<SceneIntro>(FindObjectsSortMode.None))
+            if (intro.gameObject.scene.name == sceneName) return intro;
+        return null;
     }
 
     public void LoadRoom(string sceneName, string id, bool placeAtSpawn = true)

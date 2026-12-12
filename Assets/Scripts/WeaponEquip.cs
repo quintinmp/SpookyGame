@@ -4,95 +4,102 @@ using UnityEngine.InputSystem;
 
 public class WeaponEquip : MonoBehaviour
 {
-    [SerializeField] private float equipAngle = 12f;
-    [SerializeField] private float unequipAngle = -33f;
-    [SerializeField] private float equipY = 0f;
-    [SerializeField] private float unequipY = -0.3f;
+    [SerializeField] private float unequipAngle = 40f;   // pitch down when lowered (X)
+    [SerializeField] private float unequipDrop = 0.3f;   // how far down when lowered
     [SerializeField] private float duration = 0.3f;
 
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip equipSound;
+    [SerializeField] private PlayerInput playerInput;
+    [SerializeField] private GunShoot gunShoot;
+    [SerializeField] private ThrowableHolder throwableHolder;
 
-    private bool _equipped = true;
-    private Coroutine _rotateCurrent;
-    private Coroutine _dipCurrent;
-    private float _currentAngle;
-    private float _currentY;
+    private bool _equipped;
+    private Coroutine _current;
+    private float _angle;   // tracked internally, never read back from the transform
+    private float _drop;
+    private Vector3 _restPos;
+    private InputAction _toggleAction;
+
+    public bool IsEquipped => _equipped;
 
     private void Start()
     {
-        _currentAngle = equipAngle;
-        _currentY = transform.localPosition.y;
-        equipY = _currentY;
-        Unequip();
+        _restPos = transform.localPosition;
+        _toggleAction = playerInput.actions["ToggleWeapon"];
+
+        // start lowered, no animation
+        _angle = unequipAngle;
+        _drop = unequipDrop;
+        Apply();
     }
 
     private void Update()
     {
-        if (Keyboard.current.digit1Key.wasPressedThisFrame)
+        bool inputActive = playerInput.enabled && playerInput.inputIsActive;
+
+        if (inputActive && PlayerInventory.Instance.HasGun && _toggleAction.WasPressedThisFrame())
             Toggle();
     }
 
     public void Equip()
     {
-        if (_rotateCurrent != null) StopCoroutine(_rotateCurrent);
-        if (_dipCurrent != null) StopCoroutine(_dipCurrent);
-        _rotateCurrent = StartCoroutine(Rotate(equipAngle));
-        _dipCurrent = StartCoroutine(Dip(equipY));
+        Animate(0f, 0f);
         _equipped = true;
 
-        if (equipSound != null)
+        if (equipSound != null && audioSource != null)
             audioSource.PlayOneShot(equipSound);
     }
 
     public void Unequip()
     {
-        if (_rotateCurrent != null) StopCoroutine(_rotateCurrent);
-        if (_dipCurrent != null) StopCoroutine(_dipCurrent);
-        _rotateCurrent = StartCoroutine(Rotate(unequipAngle));
-        _dipCurrent = StartCoroutine(Dip(unequipY));
+        Animate(unequipAngle, unequipDrop);
         _equipped = false;
     }
 
     private void Toggle()
     {
+        if (gunShoot != null && gunShoot.IsReloading) return;
+
+        // Holding something: drop it and draw the gun
+        if (throwableHolder != null && throwableHolder.IsHolding)
+        {
+            throwableHolder.Drop();
+            Equip();
+            return;
+        }
+
         if (_equipped) Unequip();
         else Equip();
     }
 
-    private IEnumerator Rotate(float targetAngle)
+    private void Animate(float targetAngle, float targetDrop)
     {
-        float startAngle = _currentAngle;
+        if (_current != null) StopCoroutine(_current);
+        _current = StartCoroutine(Move(targetAngle, targetDrop));
+    }
+
+    private IEnumerator Move(float targetAngle, float targetDrop)
+    {
+        float startAngle = _angle;
+        float startDrop = _drop;
         float t = 0f;
         while (t < 1f)
         {
             t += Time.deltaTime / duration;
-            float angle = Mathf.Lerp(startAngle, targetAngle, t);
-            _currentAngle = angle;
-            transform.localEulerAngles = new Vector3(4.631f, 280.189f, angle);
+            _angle = Mathf.Lerp(startAngle, targetAngle, t);
+            _drop = Mathf.Lerp(startDrop, targetDrop, t);
+            Apply();
             yield return null;
         }
-        _currentAngle = targetAngle;
-        transform.localEulerAngles = new Vector3(4.631f, 280.189f, targetAngle);
+        _angle = targetAngle;
+        _drop = targetDrop;
+        Apply();
     }
 
-    private IEnumerator Dip(float targetY)
+    private void Apply()
     {
-        float startY = _currentY;
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / duration;
-            float y = Mathf.Lerp(startY, targetY, t);
-            _currentY = y;
-            Vector3 pos = transform.localPosition;
-            transform.localPosition = new Vector3(pos.x, y, pos.z);
-            yield return null;
-        }
-        _currentY = targetY;
-        transform.localPosition = new Vector3(transform.localPosition.x, targetY, transform.localPosition.z);
+        transform.localRotation = Quaternion.Euler(_angle, 0f, 0f);
+        transform.localPosition = _restPos + Vector3.down * _drop;
     }
-
-
-    public bool IsEquipped => _equipped;
 }

@@ -10,9 +10,12 @@ public class BloodPool : MonoBehaviour
     [SerializeField] private float maxSize = 1.8f;
     [SerializeField] private float growDuration = 6f;
     [SerializeField] private LayerMask groundMask = ~0;  // exclude the Enemy layer
+    [SerializeField] private Transform hipsBone;
+    [SerializeField] private Transform headBone;
 
     private EnemyHealth health;
     private Animator animator;
+    private bool _headshotKill;
 
     void Awake()
     {
@@ -30,12 +33,16 @@ public class BloodPool : MonoBehaviour
         yield return new WaitForSeconds(spawnDelay);
 
         // Spawn under the torso, not the root (the body falls away from the root)
-        Transform hips = animator != null ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
-        Vector3 origin = (hips != null ? hips.position : transform.position) + Vector3.up * 0.5f;
+        // Read the bone after the delay, so it's where the body actually landed
+        Transform anchor = _headshotKill && headBone != null ? headBone : hipsBone;
+        Vector3 origin = (anchor != null ? anchor.position : transform.position) + Vector3.up * 0.5f;
 
         if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 3f,
             groundMask, QueryTriggerInteraction.Ignore))
             yield break;
+
+        Debug.Log($"Pool anchor: {(anchor != null ? anchor.name : "NONE")} | hit: {hit.collider.name} at {hit.point}");
+        Debug.DrawLine(origin, hit.point, Color.red, 5f);
 
         Quaternion rotation = Quaternion.LookRotation(-hit.normal)
                             * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
@@ -57,4 +64,5 @@ public class BloodPool : MonoBehaviour
             yield return null;
         }
     }
+    public void MarkHeadshotKill() => _headshotKill = true;
 }
