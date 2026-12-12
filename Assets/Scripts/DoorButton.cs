@@ -1,18 +1,25 @@
-using System.Collections;
 using UnityEngine;
 
 public class DoorButton : MonoBehaviour, IInteractable
 {
+    [SerializeField] private Elevator elevator;
     [SerializeField] private SlidingDoor door;
-    [SerializeField] private string prompt = " ";
 
-    public string InteractPrompt => door.IsOpen ? "Close" : "Open";
+    public string InteractPrompt
+    {
+        get
+        {
+            if (!elevator.IsPowered) return "Needs Power";
+            if (elevator.IsBusy) return "";            // mid-ride
+            return door.IsOpen ? "Close" : "Open";
+        }
+    }
 
     public void Interact()
     {
+        if (!elevator.IsPowered || elevator.IsBusy) return;
+
         if (door.IsOpen) door.Close();
         else door.Open();
     }
-
-
 }

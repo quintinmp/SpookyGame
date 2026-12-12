@@ -13,10 +13,11 @@ public class ElevatorButton : MonoBehaviour, IInteractable
 
     private Material _mat;
     public string TargetScene => targetScene;
-    public string InteractPrompt => prompt;
+    public string InteractPrompt => elevator.IsFloorUnlocked(targetScene) ? prompt : "Locked";
 
     public void Interact()
     {
+        if (!elevator.IsFloorUnlocked(targetScene)) return;
         Debug.Log($"{name} → GoToFloor({targetScene})");
         elevator.GoToFloor(targetScene);
     }

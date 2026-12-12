@@ -16,6 +16,9 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private PlayerInventory playerInventory;
 
+    [Header("World")]
+    [SerializeField] private Elevator elevator;
+
     [Header("New Game")]
     [SerializeField] private string newGameScene;
     [SerializeField] private string newGameSpawnID = "Default";
@@ -32,6 +35,7 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private bool devGiveGun = true;
     [SerializeField] private int devLoadedRounds = 8;
     [SerializeField] private int devReserveAmmo = 30;
+    [SerializeField] private bool devElevatorPowered = true;
 
     private string currentRoom = "";
     private bool isLoading;
@@ -76,6 +80,9 @@ public class BootstrapLoader : MonoBehaviour
 
     IEnumerator DevStart(string scene)
     {
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.SetElevatorPowered(devElevatorPowered);
+
         yield return Transition(scene, null, fadeOut: false, fadeIn: false);
 
         if (devGiveFlashlight) playerInventory.GiveFlashlight();
@@ -124,7 +131,9 @@ public class BootstrapLoader : MonoBehaviour
         SetPlayerFrozen(true);
         yield return SwapSceneRoutine(scene);
 
-        PlacePlayer(scene, spawnID ?? GetDefaultSpawnID(scene));
+        SceneIntro intro = FindIntro(scene);
+        elevator.SetPresent(intro != null && intro.HasElevator, scene);
+        PlacePlayer(scene, spawnID ?? (intro != null ? intro.SpawnID : "Default"));
         SetPlayerFrozen(false);
 
         if (fadeIn) yield return ScreenFade.Instance.FadeIn(fadeInDuration);
@@ -151,11 +160,11 @@ public class BootstrapLoader : MonoBehaviour
             yield return SceneManager.UnloadSceneAsync(previous);
     }
 
-    string GetDefaultSpawnID(string sceneName)
+    SceneIntro FindIntro(string sceneName)
     {
         foreach (SceneIntro intro in FindObjectsByType<SceneIntro>(FindObjectsSortMode.None))
-            if (intro.gameObject.scene.name == sceneName) return intro.SpawnID;
-        return "Default";
+            if (intro.gameObject.scene.name == sceneName) return intro;
+        return null;
     }
 
     void PlacePlayer(string sceneName, string id)

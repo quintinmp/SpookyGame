@@ -293,7 +293,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStateManager
   elevatorPoweredAtStart: 0
-  floorsUnlockedAtStart: []
+  floorsUnlockedAtStart:
+  - MainFloorClown
+  - Level2Clown
+  - Level3Clown
   logChanges: 1
 --- !u!1 &211741325
 GameObject:
@@ -1353,6 +1356,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4058724665242418049, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: elevator
+      value: 
+      objectReference: {fileID: 1689552767}
+    - target: {fileID: 4848841944743692728, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: musicSource
+      value: 
+      objectReference: {fileID: 763895853}
     - target: {fileID: 5187729229031508461, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -1586,6 +1597,11 @@ MonoBehaviour:
   crouchMultiplier: 0.5
   aimMultiplier: 0.15
   smoothing: 10
+--- !u!82 &763895853 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 5406506137405452057, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+  m_PrefabInstance: {fileID: 640728982}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &779842307 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1571873486410228204, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
@@ -2272,6 +2288,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1654783525}
   m_CullTransparentMesh: 1
+--- !u!114 &1689552767 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4848841944743692728, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+  m_PrefabInstance: {fileID: 640728982}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66e617c9e183a2242b86617e2a27990d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElevatorIntro
 --- !u!1001 &1822404279
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2575,6 +2602,7 @@ MonoBehaviour:
   playerFootsteps: {fileID: 2062570138124806094}
   playerInput: {fileID: 845216560479548184}
   playerInventory: {fileID: 1002190033074981346}
+  elevator: {fileID: 1689552767}
   newGameScene: Tutorial
   newGameSpawnID: Default
   fadeOutDuration: 1
@@ -2588,6 +2616,7 @@ MonoBehaviour:
   devGiveGun: 1
   devLoadedRounds: 8
   devReserveAmmo: 30
+  devElevatorPowered: 1
 --- !u!114 &128108553347082894
 MonoBehaviour:
   m_ObjectHideFlags: 0
