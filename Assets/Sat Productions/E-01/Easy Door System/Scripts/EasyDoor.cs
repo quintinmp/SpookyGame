@@ -36,6 +36,7 @@ namespace EasyDoorSystem
 
         public bool IsOpen { get; private set; }
         public bool IsMoving { get; private set; }
+        public bool ManagesOwnState => automaticPlayerDetection || autoCloseDelay > 0f;
 
         private AudioSource audioSource;
         private Transform playerTransform;
@@ -185,6 +186,21 @@ namespace EasyDoorSystem
                 Gizmos.color = Color.blue;
                 Gizmos.DrawWireSphere(transform.position, detectionRange);
             }
+        }
+
+        public void SetStateInstant(bool open)
+        {
+            StopAllCoroutines();
+            CancelInvoke(nameof(CloseDoor));
+            movementCoroutine = null;
+            IsMoving = false;
+
+            if (movementType != MovementType.Position)
+                transform.localRotation = Quaternion.Euler(open ? openedRotation : closedRotation);
+            if (movementType != MovementType.Rotation)
+                transform.localPosition = open ? openedPosition : closedPosition;
+
+            IsOpen = open;
         }
     }
 }

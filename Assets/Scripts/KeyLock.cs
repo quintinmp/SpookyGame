@@ -21,7 +21,14 @@ public class KeyLock : MonoBehaviour, IInteractable
     public UnityEvent onUnlocked;
 
     private bool unlocked;
+    private PersistentID pid;
     public bool IsUnlocked => unlocked;
+
+    void Awake()
+    {
+        if (TryGetComponent(out pid))
+            unlocked = pid.GetBool("lock.unlocked");
+    }
 
     public string InteractPrompt
     {
@@ -43,6 +50,7 @@ public class KeyLock : MonoBehaviour, IInteractable
         }
 
         unlocked = true;
+        if (pid != null) pid.SetBool("lock.unlocked", true);
         if (consumeKey) PlayerInventory.Instance.RemoveKey(requiredKeyId);
         if (audioSource != null && unlockClip != null) audioSource.PlayOneShot(unlockClip);
 

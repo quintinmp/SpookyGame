@@ -10,7 +10,15 @@ public class ItemPickup : MonoBehaviour, IInteractable
     [SerializeField] private string prompt = "Take";
     [SerializeField] private AudioClip pickupSound;
 
+    private PersistentID pid;
+
     public string InteractPrompt => prompt;
+
+    void Awake()
+    {
+        if (TryGetComponent(out pid) && pid.GetBool("pickup.taken"))
+            Destroy(gameObject);
+    }
 
     public void Interact()
     {
@@ -21,6 +29,8 @@ public class ItemPickup : MonoBehaviour, IInteractable
             case ItemType.Ammo: PlayerInventory.Instance.AddPistolAmmo(amount); break;
             case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
         }
+
+        if (pid != null) pid.SetBool("pickup.taken", true);
 
         if (pickupSound != null)
             AudioSource.PlayClipAtPoint(pickupSound, transform.position);

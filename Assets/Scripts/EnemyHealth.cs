@@ -91,4 +91,11 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         decal.transform.SetParent(hit.collider.transform, true);
     }
+
+    // Restored corpse: dead with no events, sounds or blood
+    public void SetDeadSilent()
+    {
+        isDead = true;
+        currentHealth = 0;
+    }
 }

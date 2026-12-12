@@ -8,15 +8,26 @@ public class HingeOpen : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip openClip;
 
+    private PersistentID pid;
     private Quaternion closedRot;
     private bool isOpen;
 
-    void Awake() => closedRot = transform.localRotation;
+    void Awake()
+    {
+        closedRot = transform.localRotation;
+
+        if (TryGetComponent(out pid) && pid.GetBool("hinge.open"))
+        {
+            isOpen = true;
+            transform.localRotation = closedRot * Quaternion.Euler(openAngles);
+        }
+    }
 
     public void Open()
     {
         if (isOpen) return;
         isOpen = true;
+        if (pid != null) pid.SetBool("hinge.open", true);
         if (audioSource != null && openClip != null) audioSource.PlayOneShot(openClip);
         StartCoroutine(OpenRoutine());
     }
