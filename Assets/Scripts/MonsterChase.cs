@@ -22,16 +22,18 @@ public class MonsterChase : MonoBehaviour
     public float attackRange = 1.8f;
     public float attackCooldown = 2f;
     public float attackDuration = 1.5f;
-    public float hitDelay = 0.6f;
+    public float hitDelay = 0.6f;          // when the hit window opens
+    public float hitWindow = 0f;           // how long it stays open (0 = single-frame check)
     public float hitRange = 2.2f;
-    public float hitAngle = 60f;
+    public float hitAngle = 60f;           // half-angle each side of forward
     public int damage = 34;
 
     [Header("Audio")]
-    public AudioSource voiceSource;     
+    public AudioSource voiceSource;
     public AudioClip spottedSting;
     public float stingCooldown = 8f;
     public AudioClip swingClip;
+    public float swingVolume = 0.6f;
     public float swingSoundDelay = 0.4f;
     public AudioClip impactClip;
     public AudioClip deathClip;
@@ -39,21 +41,41 @@ public class MonsterChase : MonoBehaviour
     public float bodyFallDelay = 1.0f;   // time into the Death clip when the body lands
 
     [Header("Ambient")]
-    public AudioSource ambientSource;   
+    public AudioSource ambientSource;
     public float ambientVolume = 0.6f;
     public float ambientFadeSpeed = 1.5f;
+    public bool fadeAmbientWhileChasing = true;
 
     [Header("Chase Sounds")]
+    public AudioSource chaseSource;
     public AudioClip[] chaseClips;
     public Vector2 chaseSoundInterval = new Vector2(6f, 12f); // random pause between sounds
 
+    [Header("Awareness")]
+    public float awarenessGainRate = 0.5f;      // per second at mid range
+    public float closeRange = 3f;
+    public float closeRangeBoost = 4f;          // gain multiplier at closeRange or nearer
+    public float farRangeMultiplier = 0.5f;     // gain multiplier at detectionRange
+    public float crouchAwarenessMultiplier = 0.5f;
+    public float awarenessDecayRate = 0.3f;
+    public float suspiciousThreshold = 0.35f;
+    public bool showAwarenessDebug = true;
+
+    [Header("Awareness Audio")]
+    public AudioSource riserSource;
+    public float riserVolume = 1f;
+    public float riserFadeOutTime = 0.25f;
+
     [Header("Hearing")]
-    public float hearingMultiplier = 1f;      // >1 hears from farther, <1 is partly deaf
     public float investigateSpeed = 1.5f;
     public float investigateWaitTime = 4f;    // how long it lingers at the noise
+    private MonsterHearing hearing;
 
     [Header("Hit Reaction")]
     public float staggerDuration = 0.8f;   // roughly the Hit clip length
+
+    [Header("Debug")]
+    public bool showHitDebug = true;       // live hit window wedge + hit/miss lines
 
     private bool wasChasing;
     private float lastStingTime = -Mathf.Infinity;
@@ -73,12 +95,22 @@ public class MonsterChase : MonoBehaviour
     private float investigateTimer;
     private EnemyHealth health;
     private bool isStaggered;
+    private bool hitActive;                // true while the hit window is open
     private Coroutine attackCoroutine;
     private Coroutine staggerCoroutine;
+    private float awareness;
+    private bool sawLastFrame;
+    private Vector3 glimpsePosition;
+    private PlayerCrouch playerCrouch;
+    private bool riserActive;
+    private Coroutine riserFade;
+
+    public float Awareness => awareness;
 
     void OnEnable()
     {
-        NoiseSystem.OnNoise += HearNoise;
+        if (hearing == null) hearing = GetComponent<MonsterHearing>();
+        if (hearing != null) hearing.Heard += HearNoise;
         if (health == null) health = GetComponent<EnemyHealth>();
         if (health != null) health.OnDamaged += HandleDamaged;
         if (health != null) health.OnDied += HandleDied;
@@ -86,7 +118,7 @@ public class MonsterChase : MonoBehaviour
 
     void OnDisable()
     {
-        NoiseSystem.OnNoise -= HearNoise;
+        if (hearing != null) hearing.Heard -= HearNoise;
         if (health != null) health.OnDamaged -= HandleDamaged;
         if (health != null) health.OnDied -= HandleDied;
     }
@@ -101,6 +133,7 @@ public class MonsterChase : MonoBehaviour
 
         target = BootstrapLoader.Instance.Player;
         if (target != null) playerHealth = target.GetComponent<PlayerHealth>();
+        if (target != null) playerCrouch = target.GetComponent<PlayerCrouch>();
 
         if (ambientSource != null)
         {
@@ -113,43 +146,54 @@ public class MonsterChase : MonoBehaviour
     void Update()
     {
         if (isAttacking || isStaggered) return;
-        if (isAttacking) return;
 
         float distance = target != null
             ? Vector3.Distance(transform.position, target.position)
             : Mathf.Infinity;
 
         bool canSee = CanSeePlayer(distance);
-        if (canSee)
+        bool alreadyChasing = Time.time - lastSeenTime <= loseTrackTime;
+
+        UpdateAwareness(canSee, distance, alreadyChasing);
+
+        if (canSee && awareness >= 1f)
         {
             lastSeenTime = Time.time;
             lastKnownPosition = target.position;
+            isInvestigating = false;
         }
-
-        if (canSee) isInvestigating = false;
 
         bool chasing = Time.time - lastSeenTime <= loseTrackTime;
         if (chasing && !wasChasing) OnSpotted();
         wasChasing = chasing;
 
+        bool suspicious = !chasing && canSee && awareness >= suspiciousThreshold;
+
+        // Lost sight while suspicious: go check where it last saw something
+        if (sawLastFrame && !canSee && !chasing && awareness >= suspiciousThreshold)
+            StartInvestigate(glimpsePosition);
+        sawLastFrame = canSee;
+        UpdateRiser(canSee && !chasing);
+
         // Ambient fades out while chasing, back in when wandering
         if (ambientSource != null)
         {
-            float targetVol = chasing ? 0f : ambientVolume;
+            float targetVol = (chasing && fadeAmbientWhileChasing) ? 0f : ambientVolume;
             ambientSource.volume = Mathf.MoveTowards(ambientSource.volume, targetVol,
                 ambientFadeSpeed * Time.deltaTime);
         }
 
         // Chase sounds with long random pauses
-        if (chasing && chaseClips != null && chaseClips.Length > 0 && Time.time >= nextChaseSoundTime)
+        if (chasing && chaseSource != null && chaseClips != null && chaseClips.Length > 0
+            && Time.time >= nextChaseSoundTime)
         {
-            voiceSource.PlayOneShot(chaseClips[Random.Range(0, chaseClips.Length)]);
+            chaseSource.PlayOneShot(chaseClips[Random.Range(0, chaseClips.Length)]);
             nextChaseSoundTime = Time.time + Random.Range(chaseSoundInterval.x, chaseSoundInterval.y);
         }
 
         bool playerAlive = playerHealth == null || !playerHealth.IsDead;
 
-        if (canSee && playerAlive && distance <= attackRange)
+        if (chasing && canSee && playerAlive && distance <= attackRange)
         {
             agent.isStopped = true;
             agent.velocity = Vector3.zero;
@@ -164,6 +208,13 @@ public class MonsterChase : MonoBehaviour
             agent.isStopped = false;
             agent.SetDestination(canSee ? target.position : lastKnownPosition);
         }
+        else if (suspicious)
+        {
+            // Stop and stare while awareness builds
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+            FaceTarget();
+        }
         else if (isInvestigating)
         {
             Investigate();
@@ -175,6 +226,68 @@ public class MonsterChase : MonoBehaviour
 
         UpdateAnimator();
         UpdateFootsteps();
+    }
+
+    void UpdateAwareness(bool canSee, float distance, bool alreadyChasing)
+    {
+        if (canSee && alreadyChasing)
+        {
+            awareness = 1f;
+            return;
+        }
+
+        if (canSee)
+        {
+            float t = Mathf.InverseLerp(closeRange, detectionRange, distance);
+            float rate = awarenessGainRate * Mathf.Lerp(closeRangeBoost, farRangeMultiplier, t);
+            if (playerCrouch != null && playerCrouch.IsCrouched) rate *= crouchAwarenessMultiplier;
+
+            awareness = Mathf.Min(1f, awareness + rate * Time.deltaTime);
+            glimpsePosition = target.position;
+        }
+        else if (!alreadyChasing)
+        {
+            awareness = Mathf.Max(0f, awareness - awarenessDecayRate * Time.deltaTime);
+        }
+    }
+    void UpdateRiser(bool building)
+    {
+        if (riserSource == null || riserSource.clip == null) return;
+
+        if (building && !riserActive)
+        {
+            if (riserFade != null) { StopCoroutine(riserFade); riserFade = null; }
+
+            riserSource.volume = riserVolume;
+            riserSource.time = Mathf.Clamp(awareness, 0f, 0.95f) * riserSource.clip.length;
+            riserSource.Play();
+            riserActive = true;
+        }
+        else if (!building && riserActive)
+        {
+            riserActive = false;
+            riserFade = StartCoroutine(FadeOutRiser());
+        }
+    }
+
+    IEnumerator FadeOutRiser()
+    {
+        float start = riserSource.volume;
+        for (float t = 0f; t < riserFadeOutTime; t += Time.deltaTime)
+        {
+            riserSource.volume = Mathf.Lerp(start, 0f, t / riserFadeOutTime);
+            yield return null;
+        }
+        riserSource.Stop();
+        riserSource.volume = riserVolume;
+        riserFade = null;
+    }
+
+    void StopRiser()
+    {
+        riserActive = false;
+        if (riserFade != null) { StopCoroutine(riserFade); riserFade = null; }
+        if (riserSource != null) riserSource.Stop();
     }
 
     void Wander()
@@ -235,6 +348,7 @@ public class MonsterChase : MonoBehaviour
     IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        float attackStart = Time.time;
         animator.SetFloat("Speed", 0f);
         animator.SetTrigger("Attack");
 
@@ -242,35 +356,49 @@ public class MonsterChase : MonoBehaviour
         float soundDelay = Mathf.Min(swingSoundDelay, hitDelay);
         yield return new WaitForSeconds(soundDelay);
         if (voiceSource != null && swingClip != null)
-            voiceSource.PlayOneShot(swingClip);
+            voiceSource.PlayOneShot(swingClip, swingVolume);
 
-        // Hit check when the hammer lands
+        // Hit window: checks every frame until it connects or the window closes
         yield return new WaitForSeconds(hitDelay - soundDelay);
-        CheckHit();
+        hitActive = true;
+        float windowEnd = Time.time + hitWindow;
+        do
+        {
+            if (CheckHit()) break;
+            yield return null;
+        } while (Time.time < windowEnd);
+        hitActive = false;
 
-        yield return new WaitForSeconds(Mathf.Max(0f, attackDuration - hitDelay));
+        // Finish out the rest of the attack
+        yield return new WaitForSeconds(Mathf.Max(0f, attackDuration - (Time.time - attackStart)));
 
         lastAttackTime = Time.time;
         isAttacking = false;
         agent.isStopped = false;
     }
 
-    void CheckHit()
+    bool CheckHit()
     {
-        if (target == null) return;
+        if (target == null) return false;
 
         Vector3 toPlayer = target.position - transform.position;
         toPlayer.y = 0f;
 
         bool inRange = toPlayer.magnitude <= hitRange;
         bool inFront = Vector3.Angle(transform.forward, toPlayer) <= hitAngle;
+        bool hit = inRange && inFront && playerHealth != null;
 
-        if (inRange && inFront && playerHealth != null)
-        {
-            if (voiceSource != null && impactClip != null)
-                voiceSource.PlayOneShot(impactClip);
-            playerHealth.TakeDamage(damage, transform.position);
-        }
+        // Green line = hit, red = miss (Scene view, or Game view with Gizmos on)
+        if (showHitDebug)
+            Debug.DrawLine(transform.position + Vector3.up, target.position + Vector3.up,
+                hit ? Color.green : Color.red, 1f);
+
+        if (!hit) return false;
+
+        if (voiceSource != null && impactClip != null)
+            voiceSource.PlayOneShot(impactClip);
+        playerHealth.TakeDamage(damage, transform.position);
+        return true;
     }
 
     void UpdateAnimator()
@@ -290,16 +418,55 @@ public class MonsterChase : MonoBehaviour
         else if (!moving && footsteps.isPlaying) footsteps.Stop();
     }
 
+    // Always drawn: lights up the hit wedge only while the window is open
+    void OnDrawGizmos()
+    {
+        if (!showHitDebug || !hitActive) return;
+        Gizmos.color = Color.magenta;
+        DrawHitWedge(0.15f);
+    }
+
+    // Drawn when selected: sight, attack trigger range, hit area
     void OnDrawGizmosSelected()
     {
+        if (showAwarenessDebug && Application.isPlaying && awareness > 0f)
+        {
+            Gizmos.color = Color.Lerp(Color.yellow, Color.red, awareness);
+            Vector3 head = transform.position + Vector3.up * (eyeHeight + 0.4f);
+            Gizmos.DrawLine(head, head + Vector3.up * awareness);
+        }
+
+        // Sight (yellow)
         Vector3 eyes = transform.position + Vector3.up * eyeHeight;
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, detectionRange);
-
         Vector3 left = Quaternion.Euler(0, -viewAngle * 0.5f, 0) * transform.forward;
         Vector3 right = Quaternion.Euler(0, viewAngle * 0.5f, 0) * transform.forward;
         Gizmos.DrawRay(eyes, left * detectionRange);
         Gizmos.DrawRay(eyes, right * detectionRange);
+
+        // Attack trigger range (orange): how close before he starts swinging
+        Gizmos.color = new Color(1f, 0.5f, 0f);
+        Gizmos.DrawWireSphere(transform.position, attackRange);
+
+        // Hit area (red): where you must be while the window is open
+        Gizmos.color = Color.red;
+        DrawHitWedge(0.1f);
+    }
+
+    void DrawHitWedge(float height)
+    {
+        Vector3 origin = transform.position + Vector3.up * height;
+        Vector3 prev = origin + Quaternion.Euler(0, -hitAngle, 0) * transform.forward * hitRange;
+        Gizmos.DrawLine(origin, prev);
+        for (int i = 1; i <= 20; i++)
+        {
+            float a = Mathf.Lerp(-hitAngle, hitAngle, i / 20f);
+            Vector3 next = origin + Quaternion.Euler(0, a, 0) * transform.forward * hitRange;
+            Gizmos.DrawLine(prev, next);
+            prev = next;
+        }
+        Gizmos.DrawLine(prev, origin);
     }
 
     void OnSpotted()
@@ -310,11 +477,15 @@ public class MonsterChase : MonoBehaviour
         voiceSource.PlayOneShot(spottedSting);
         lastStingTime = Time.time;
     }
-    void HearNoise(Vector3 position, float radius)
+
+    void HearNoise(Vector3 position)
     {
         if (Time.time - lastSeenTime <= loseTrackTime) return; // already chasing, ignore
-        if (Vector3.Distance(transform.position, position) > radius * hearingMultiplier) return;
+        StartInvestigate(position);
+    }
 
+    void StartInvestigate(Vector3 position)
+    {
         if (NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
         {
             isInvestigating = true;
@@ -347,9 +518,12 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        StopRiser();
+
         // Getting shot reveals the player's position
         if (target != null)
         {
+            awareness = 1f;
             lastSeenTime = Time.time;
             lastKnownPosition = target.position;
             isInvestigating = false;
@@ -361,6 +535,7 @@ public class MonsterChase : MonoBehaviour
             StopCoroutine(attackCoroutine);
             attackCoroutine = null;
             isAttacking = false;
+            hitActive = false;
             lastAttackTime = Time.time;
             animator.ResetTrigger("Attack");
         }
@@ -386,9 +561,11 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDied()
     {
+        StopRiser();
         StopAllCoroutines();
         isAttacking = false;
         isStaggered = false;
+        hitActive = false;
 
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
@@ -405,15 +582,16 @@ public class MonsterChase : MonoBehaviour
             voiceSource.PlayOneShot(deathClip);
         }
 
+        if (chaseSource != null) chaseSource.Stop();
+
         if (ambientSource != null) ambientSource.Stop();
 
-        Collider col = GetComponent<Collider>();
-        if (col != null) col.enabled = false;
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+            col.enabled = false;
 
         StartCoroutine(BodyFallRoutine());
 
         enabled = false;
-
     }
 
     IEnumerator BodyFallRoutine()

@@ -5,6 +5,10 @@ public class Elevator : MonoBehaviour
 {
     [SerializeField] private SlidingDoor door;
 
+    [Header("Intro")]
+    [SerializeField] private GameObject elevatorBody;   // model, doors, buttons, colliders
+
+
     [Header("Audio")]
     [SerializeField] private AudioSource elevatorSource;
     [SerializeField] private AudioClip elevatorHum;
@@ -24,7 +28,7 @@ public class Elevator : MonoBehaviour
     private string _currentFloor;
 
     // Opening: plays once at game start. Bootstrap loads once, so this runs once.
-    void Start() => StartCoroutine(Intro());
+
 
     private IEnumerator Intro()
     {
@@ -87,5 +91,14 @@ public class Elevator : MonoBehaviour
     {
         foreach (var b in buttons)
             b.SetLit(b.TargetScene == currentScene);
+    }
+    public void PlayRideIntro() => StartCoroutine(Intro());
+    public void PlayPlainIntro() => StartCoroutine(PlainIntro());
+    public void ShowElevator() => elevatorBody.SetActive(true);
+    private IEnumerator PlainIntro()
+    {
+        elevatorBody.SetActive(false);
+        yield return StartCoroutine(ScreenFade.Instance.FadeIn(screenFadeDuration));
+        BootstrapLoader.Instance.SetPlayerInputActive(true);
     }
 }

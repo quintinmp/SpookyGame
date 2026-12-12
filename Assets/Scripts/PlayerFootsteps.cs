@@ -6,6 +6,8 @@ public class PlayerFootsteps : MonoBehaviour
     [Header("References")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private CharacterController characterController;
+    [SerializeField] private PlayerCrouch playerCrouch;
+    [SerializeField] private StarterAssets.FirstPersonController firstPersonController;
 
     [Header("Clips")]
     [SerializeField] private AudioClip[] footstepClips;
@@ -15,16 +17,44 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField] private float runStepInterval = 0.3f;
     [SerializeField] private float runSpeedThreshold = 4f;
     [SerializeField] private float minMoveSpeed = 0.1f;
+    [SerializeField] private float crouchStepInterval = 0.7f;
+
+    [Header("Crouch")]
+    [SerializeField, Range(0f, 1f)] private float crouchVolumeMultiplier = 0.35f;
 
     [Header("Randomization")]
     [SerializeField] private Vector2 volumeRange = new Vector2(0.8f, 1f);
     [SerializeField] private Vector2 pitchRange = new Vector2(0.9f, 1.1f);
 
+    [Header("Landing")]
+    [SerializeField] private AudioClip[] landClips;          // falls back to footstep clips if empty
+    [SerializeField] private float minLandSpeed = 2f;        // slower than this = silent
+    [SerializeField] private float maxLandSpeed = 12f;       // full volume at or above this
+    [SerializeField] private Vector2 landVolumeRange = new Vector2(0.3f, 1f);
+
+    private bool _wasGrounded = true;
+    private float _maxFallSpeed;
     private float _stepTimer;
     private int _lastClipIndex = -1;
+    public event System.Action<float> Footstep;
 
     private void Update()
     {
+        if (!firstPersonController.Grounded)
+        {
+            _maxFallSpeed = Mathf.Max(_maxFallSpeed, -characterController.velocity.y);
+            _wasGrounded = false;
+            _stepTimer = 0f;
+            return;
+        }
+
+        if (!_wasGrounded)
+        {
+            PlayLanding(_maxFallSpeed);
+            _maxFallSpeed = 0f;
+            _wasGrounded = true;
+        }
+
         float speed = new Vector3(characterController.velocity.x, 0f, characterController.velocity.z).magnitude;
 
         if (speed < minMoveSpeed)
@@ -33,7 +63,10 @@ public class PlayerFootsteps : MonoBehaviour
             return;
         }
 
-        float interval = speed >= runSpeedThreshold ? runStepInterval : walkStepInterval;
+        float interval;
+        if (playerCrouch.IsCrouched) interval = crouchStepInterval;
+        else if (speed >= runSpeedThreshold) interval = runStepInterval;
+        else interval = walkStepInterval;
         _stepTimer += Time.deltaTime;
 
         if (_stepTimer >= interval)
@@ -49,7 +82,11 @@ public class PlayerFootsteps : MonoBehaviour
 
         int index = GetRandomIndex();
         audioSource.pitch = Random.Range(pitchRange.x, pitchRange.y);
-        audioSource.PlayOneShot(footstepClips[index], Random.Range(volumeRange.x, volumeRange.y));
+        float volume = Random.Range(volumeRange.x, volumeRange.y);
+        if (playerCrouch.IsCrouched) volume *= crouchVolumeMultiplier;
+
+        audioSource.PlayOneShot(footstepClips[index], volume);
+        Footstep?.Invoke(volume);
         _lastClipIndex = index;
     }
 
@@ -65,5 +102,21 @@ public class PlayerFootsteps : MonoBehaviour
         }
 
         return available[Random.Range(0, available.Count)];
+    }
+
+    private void PlayLanding(float fallSpeed)
+    {
+        if (fallSpeed < minLandSpeed) return;
+
+        AudioClip[] clips = (landClips != null && landClips.Length > 0) ? landClips : footstepClips;
+        if (clips == null || clips.Length == 0) return;
+
+        float t = Mathf.InverseLerp(minLandSpeed, maxLandSpeed, fallSpeed);
+        float volume = Mathf.Lerp(landVolumeRange.x, landVolumeRange.y, t);
+        if (playerCrouch.IsCrouched) volume *= crouchVolumeMultiplier;
+
+        audioSource.pitch = Random.Range(pitchRange.x, pitchRange.y);
+        audioSource.PlayOneShot(clips[Random.Range(0, clips.Length)], volume);
+        Footstep?.Invoke(volume);
     }
 }

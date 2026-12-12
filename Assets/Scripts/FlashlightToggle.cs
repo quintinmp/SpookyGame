@@ -14,6 +14,9 @@ public class FlashlightToggle : MonoBehaviour
     [SerializeField] private float flickerDuration = 2f;
     [SerializeField] private Vector2 flickerInterval = new Vector2(0.05f, 0.15f);
 
+    [SerializeField] private PlayerInput playerInput;
+
+    private InputAction _toggleAction;
     private bool _isOn = false;
 
     public static FlashlightToggle Instance { get; private set; }
@@ -22,6 +25,7 @@ public class FlashlightToggle : MonoBehaviour
     {
         flashlight.enabled = false;
         flashlightEquip.Unequip();
+        _toggleAction = playerInput.actions["ToggleFlashlight"];
     }
 
     void Awake()
@@ -31,7 +35,9 @@ public class FlashlightToggle : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        bool inputActive = playerInput.enabled && playerInput.inputIsActive;
+
+        if (inputActive && PlayerInventory.Instance.HasFlashlight && _toggleAction.WasPressedThisFrame())
             Toggle();
     }
 
