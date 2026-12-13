@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class SceneDebugOverlay : MonoBehaviour
 {
-    [SerializeField] private string excludeScene = "Bootstrap";
+    [SerializeField] private string[] excludeScenes = { "Bootstrap", "MainMenu" };
     [SerializeField] private PlayerInput playerInput;
 
     private bool isOpen = false;
@@ -104,7 +104,7 @@ public class SceneDebugOverlay : MonoBehaviour
         {
             string path = SceneUtility.GetScenePathByBuildIndex(i);
             string name = System.IO.Path.GetFileNameWithoutExtension(path);
-            if (name == excludeScene) continue;
+            if (System.Array.IndexOf(excludeScenes, name) >= 0) continue;
             result.Add(name);
         }
         return result.ToArray();

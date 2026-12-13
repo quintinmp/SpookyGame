@@ -96,6 +96,20 @@ public static class SaveSystem
         d.health = GetPlayerHealth().CurrentHealth;
         return d;
     }
+    // ---------- In Game Save ----------
+    public static string DescribeSlot(int slot)
+    {
+        SaveData d = Read(slot);
+        return d == null
+            ? $"Slot {slot}  -  Empty"
+            : $"Slot {slot}  -  {d.sceneName}   {FormatTime(d.playTime)}   {d.savedAt}";
+    }
+
+    public static string FormatTime(float seconds)
+    {
+        TimeSpan t = TimeSpan.FromSeconds(seconds);
+        return $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}";
+    }
 
     // ---------- Load ----------
 
@@ -151,6 +165,25 @@ public static class SaveSystem
 
         PlayerInventory.Instance.RestoreState(d.hasGun, d.hasFlashlight, d.pistolAmmo, d.roundsInMag, d.keys);
         GetPlayerHealth().SetHealth(d.health);
+    }
+
+    // Slot with the newest save file, or 0 if there are no saves
+    public static int MostRecentSlot()
+    {
+        int best = 0;
+        DateTime bestTime = DateTime.MinValue;
+
+        for (int slot = 1; slot <= SlotCount; slot++)
+        {
+            if (!HasSave(slot)) continue;
+            DateTime written = File.GetLastWriteTime(PathFor(slot));
+            if (written > bestTime)
+            {
+                bestTime = written;
+                best = slot;
+            }
+        }
+        return best;
     }
 
     // ---------- Delete ----------

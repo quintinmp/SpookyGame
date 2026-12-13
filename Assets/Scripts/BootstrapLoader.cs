@@ -8,6 +8,10 @@ public class BootstrapLoader : MonoBehaviour
 {
     public static BootstrapLoader Instance { get; private set; }
 
+    [Header("Main Menu")]
+    [SerializeField] private bool showMainMenu = true;      // off = boot straight into a new game
+    [SerializeField] private string mainMenuScene = "MainMenu";
+
     [Header("Player")]
     [SerializeField] private Transform player;
     [SerializeField] private CharacterController playerController;
@@ -39,12 +43,15 @@ public class BootstrapLoader : MonoBehaviour
 
     private string currentRoom = "";
     private bool isLoading;
+    private static bool s_inGame;
 
     public string CurrentRoom => currentRoom;
     public bool IsLoading => isLoading;
     public Transform Player => player;
 
     void Awake() => Instance = this;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => s_inGame = false;
 
     void Start()
     {
@@ -57,6 +64,7 @@ public class BootstrapLoader : MonoBehaviour
         {
             SaveSystem.Apply(load);
             string spawn = string.IsNullOrEmpty(load.spawnID) ? null : load.spawnID;
+            s_inGame = true;
             StartCoroutine(Transition(load.sceneName, spawn, fadeOut: false, fadeIn: true));
             return;
         }
@@ -64,7 +72,12 @@ public class BootstrapLoader : MonoBehaviour
         string devScene = GetDevScene();
         if (!string.IsNullOrEmpty(devScene))
         {
+            s_inGame = true;
             StartCoroutine(DevStart(devScene));
+        }
+        else if (showMainMenu && !s_inGame && !string.IsNullOrEmpty(mainMenuScene))
+        {
+            StartCoroutine(ShowMainMenu());
         }
         else
         {
@@ -73,6 +86,7 @@ public class BootstrapLoader : MonoBehaviour
                 Debug.LogError("BootstrapLoader: New Game Scene is not set.");
                 return;
             }
+            s_inGame = true;
             StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: false, fadeIn: true));
         }
     }
@@ -224,5 +238,41 @@ public class BootstrapLoader : MonoBehaviour
     public void ReloadAll()
     {
         SceneManager.LoadScene(gameObject.scene.name, LoadSceneMode.Single);
+    }
+    IEnumerator ShowMainMenu()
+    {
+        isLoading = true;
+        yield return SwapSceneRoutine(mainMenuScene);
+        SetCursorFree(true);
+        yield return ScreenFade.Instance.FadeIn(fadeInDuration);
+        isLoading = false;
+    }
+
+    public void StartNewGame()
+    {
+        if (isLoading) return;
+        s_inGame = true;
+        SetCursorFree(false);
+        StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: true, fadeIn: true));
+    }
+
+    public void LoadGame(int slot)
+    {
+        if (isLoading) return;
+        StartCoroutine(LoadGameRoutine(slot));
+    }
+
+    IEnumerator LoadGameRoutine(int slot)
+    {
+        isLoading = true;
+        yield return ScreenFade.Instance.FadeOut(fadeOutDuration);
+        SetCursorFree(false);
+        SaveSystem.Load(slot);   // reloads Bootstrap into the save
+    }
+
+    void SetCursorFree(bool free)
+    {
+        Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = free;
     }
 }
