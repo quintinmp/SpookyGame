@@ -22,15 +22,8 @@ public class SaveMenu : MonoBehaviour
     [SerializeField] private SlotButton[] slots = new SlotButton[SaveSystem.SlotCount];   // slot 1, 2, 3 in order
     [SerializeField] private Button backButton;
 
-    [Header("Overwrite Confirm")]
-    [SerializeField] private GameObject confirmPanel;
-    [SerializeField] private TMP_Text confirmText;
-    [SerializeField] private Button confirmYes;
-    [SerializeField] private Button confirmNo;
-
     private bool isOpen;
     private string spawnID;
-    private int pendingSlot;
     private float previousTimeScale = 1f;
 
     public bool IsOpen => isOpen;
@@ -39,7 +32,6 @@ public class SaveMenu : MonoBehaviour
     {
         Instance = this;
         panel.SetActive(false);
-        confirmPanel.SetActive(false);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -47,8 +39,6 @@ public class SaveMenu : MonoBehaviour
             slots[i].button.onClick.AddListener(() => OnSlotPressed(slot));
         }
         backButton.onClick.AddListener(Close);
-        confirmYes.onClick.AddListener(() => DoSave(pendingSlot));
-        confirmNo.onClick.AddListener(CancelConfirm);
     }
 
     void Update()
@@ -59,7 +49,7 @@ public class SaveMenu : MonoBehaviour
             EventSystem.current.currentInputModule is InputSystemUIInputModule module &&
             module.cancel != null && module.cancel.action.WasPressedThisFrame())
         {
-            if (confirmPanel.activeSelf) CancelConfirm();
+            if (ConfirmDialog.Instance.IsOpen) ConfirmDialog.Instance.Cancel();
             else Close();
         }
     }
@@ -78,14 +68,13 @@ public class SaveMenu : MonoBehaviour
         SetCursorFree(true);
 
         RefreshSlots();
-        confirmPanel.SetActive(false);
+        SetButtonsInteractable(true);
         panel.SetActive(true);
         StartCoroutine(SelectNextFrame(slots[0].button));
     }
 
     void Close()
     {
-        confirmPanel.SetActive(false);
         panel.SetActive(false);
         isOpen = false;
 
@@ -99,10 +88,7 @@ public class SaveMenu : MonoBehaviour
     void RefreshSlots()
     {
         for (int i = 0; i < slots.Length; i++)
-        {
             slots[i].label.text = SaveSystem.DescribeSlot(i + 1);
-            slots[i].button.interactable = true;
-        }
     }
 
     void OnSlotPressed(int slot)
@@ -113,18 +99,15 @@ public class SaveMenu : MonoBehaviour
             return;
         }
 
-        pendingSlot = slot;
-        confirmText.text = $"Overwrite Slot {slot}?";
-        SetSlotsInteractable(false);
-        confirmPanel.SetActive(true);
-        Select(confirmNo);
-    }
-
-    void CancelConfirm()
-    {
-        confirmPanel.SetActive(false);
-        SetSlotsInteractable(true);
-        Select(slots[pendingSlot - 1].button);
+        SetButtonsInteractable(false);
+        ConfirmDialog.Instance.Show(
+            $"Overwrite Slot {slot}?",
+            yes: () => DoSave(slot),
+            no: () =>
+            {
+                SetButtonsInteractable(true);
+                Select(slots[slot - 1].button);
+            });
     }
 
     void DoSave(int slot)
@@ -133,7 +116,7 @@ public class SaveMenu : MonoBehaviour
         Close();
     }
 
-    void SetSlotsInteractable(bool on)
+    void SetButtonsInteractable(bool on)
     {
         foreach (SlotButton s in slots) s.button.interactable = on;
         backButton.interactable = on;

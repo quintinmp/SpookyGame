@@ -44,14 +44,19 @@ public class BootstrapLoader : MonoBehaviour
     private string currentRoom = "";
     private bool isLoading;
     private static bool s_inGame;
+    private static bool s_forceMenu;
 
     public string CurrentRoom => currentRoom;
     public bool IsLoading => isLoading;
     public Transform Player => player;
-
+    public bool IsInMainMenu => currentRoom == mainMenuScene;
     void Awake() => Instance = this;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => s_inGame = false;
+    static void ResetStatics()
+    {
+        s_inGame = false;
+        s_forceMenu = false;
+    }
 
     void Start()
     {
@@ -66,6 +71,13 @@ public class BootstrapLoader : MonoBehaviour
             string spawn = string.IsNullOrEmpty(load.spawnID) ? null : load.spawnID;
             s_inGame = true;
             StartCoroutine(Transition(load.sceneName, spawn, fadeOut: false, fadeIn: true));
+            return;
+        }
+
+        if (s_forceMenu)
+        {
+            s_forceMenu = false;
+            StartCoroutine(ShowMainMenu());
             return;
         }
 
@@ -274,5 +286,23 @@ public class BootstrapLoader : MonoBehaviour
     {
         Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = free;
+    }
+
+    public void QuitToMainMenu()
+    {
+        if (isLoading) return;
+        StartCoroutine(QuitToMainMenuRoutine());
+    }
+
+    IEnumerator QuitToMainMenuRoutine()
+    {
+        isLoading = true;
+        SetPlayerInputActive(false);
+        yield return ScreenFade.Instance.FadeOut(fadeOutDuration);
+
+        s_inGame = false;
+        s_forceMenu = true;
+        SaveSystem.ResetSession();
+        ReloadAll();
     }
 }

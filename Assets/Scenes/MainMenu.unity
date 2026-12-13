@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 43103076}
   - component: {fileID: 43103075}
   - component: {fileID: 43103074}
+  - component: {fileID: 43103078}
   m_Layer: 5
   m_Name: Button (2)
   m_TagString: Untagged
@@ -159,11 +160,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -240,6 +241,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -143}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &43103078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43103073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &120575709
 GameObject:
   m_ObjectHideFlags: 0
@@ -804,6 +817,7 @@ GameObject:
   - component: {fileID: 252507627}
   - component: {fileID: 252507626}
   - component: {fileID: 252507625}
+  - component: {fileID: 252507628}
   m_Layer: 5
   m_Name: Button (2)
   m_TagString: Untagged
@@ -852,11 +866,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -913,6 +927,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 252507623}
   m_CullTransparentMesh: 1
+--- !u!114 &252507628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 252507623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &253309421
 GameObject:
   m_ObjectHideFlags: 0
@@ -1228,6 +1254,7 @@ GameObject:
   - component: {fileID: 528224252}
   - component: {fileID: 528224251}
   - component: {fileID: 528224250}
+  - component: {fileID: 528224253}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -1276,11 +1303,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1337,6 +1364,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 528224248}
   m_CullTransparentMesh: 1
+--- !u!114 &528224253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528224248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &602370613
 GameObject:
   m_ObjectHideFlags: 0
@@ -1349,6 +1388,7 @@ GameObject:
   - component: {fileID: 602370617}
   - component: {fileID: 602370616}
   - component: {fileID: 602370615}
+  - component: {fileID: 602370618}
   m_Layer: 5
   m_Name: Button (1)
   m_TagString: Untagged
@@ -1397,11 +1437,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1458,6 +1498,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 602370613}
   m_CullTransparentMesh: 1
+--- !u!114 &602370618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 602370613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &619127202
 GameObject:
   m_ObjectHideFlags: 0
@@ -1686,6 +1738,7 @@ GameObject:
   - component: {fileID: 1257785519}
   - component: {fileID: 1257785518}
   - component: {fileID: 1257785517}
+  - component: {fileID: 1257785521}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -1714,11 +1767,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1795,6 +1848,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 155}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1257785521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1257785516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &1434483878
 GameObject:
   m_ObjectHideFlags: 0
@@ -2161,6 +2226,7 @@ GameObject:
   - component: {fileID: 1778847580}
   - component: {fileID: 1778847579}
   - component: {fileID: 1778847578}
+  - component: {fileID: 1778847582}
   m_Layer: 5
   m_Name: Button (1)
   m_TagString: Untagged
@@ -2189,11 +2255,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2270,6 +2336,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1778847582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1778847577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &1900489734
 GameObject:
   m_ObjectHideFlags: 0
@@ -2282,6 +2360,7 @@ GameObject:
   - component: {fileID: 1900489737}
   - component: {fileID: 1900489736}
   - component: {fileID: 1900489735}
+  - component: {fileID: 1900489739}
   m_Layer: 5
   m_Name: Button (3)
   m_TagString: Untagged
@@ -2310,11 +2389,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2391,6 +2470,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 284}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1900489739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900489734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1 &2008514340
 GameObject:
   m_ObjectHideFlags: 0
@@ -2540,6 +2631,7 @@ GameObject:
   - component: {fileID: 2117551957}
   - component: {fileID: 2117551956}
   - component: {fileID: 2117551955}
+  - component: {fileID: 2117551958}
   m_Layer: 5
   m_Name: Button (3)
   m_TagString: Untagged
@@ -2588,11 +2680,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 1}
+    m_HighlightedColor: {r: 0.4985105, g: 1, b: 0.48742133, a: 1}
+    m_PressedColor: {r: 0.0021754007, g: 0.69182384, b: 0.008213908, a: 1}
+    m_SelectedColor: {r: 0.33130157, g: 1, b: 0.26100624, a: 1}
+    m_DisabledColor: {r: 0.59119487, g: 0.59119487, b: 0.59119487, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2649,6 +2741,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2117551953}
   m_CullTransparentMesh: 1
+--- !u!114 &2117551958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2117551953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03a23bc7d22e83b4195835458983f15c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectOnHover
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

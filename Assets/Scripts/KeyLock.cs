@@ -23,6 +23,7 @@ public class KeyLock : MonoBehaviour, IInteractable
     private bool unlocked;
     private PersistentID pid;
     public bool IsUnlocked => unlocked;
+    public bool ShowButton => HasKey();
 
     void Awake()
     {

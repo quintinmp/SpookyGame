@@ -15,6 +15,8 @@ public class DoorButton : MonoBehaviour, IInteractable
         }
     }
 
+    public bool ShowButton => elevator.IsPowered && !elevator.IsBusy;
+
     public void Interact()
     {
         if (!elevator.IsPowered || elevator.IsBusy) return;

@@ -9,7 +9,8 @@ public static class SaveSystem
 
     public static int ActiveSlot { get; private set; } = 1;
     public static bool SessionHasSave { get; private set; }   // saved to or loaded this session
-    private static int pendingLoadSlot;                        // 0 = none
+    private static int pendingLoadSlot;
+    public static void ResetSession() => SessionHasSave = false;// 0 = none
 
     // Lets things like corpses update their data right before a save is written
     public static event Action BeforeSave;

@@ -26,7 +26,12 @@ public class GameStateManager : MonoBehaviour
     }
     void Update()
     {
-        State.playTime += Time.unscaledDeltaTime;   // unaffected by slow-mo
+        // Count only real gameplay: not paused, not in the main menu, not mid-transition
+        if (Time.timeScale <= 0f) return;
+        BootstrapLoader loader = BootstrapLoader.Instance;
+        if (loader != null && (loader.IsInMainMenu || loader.IsLoading)) return;
+
+        State.playTime += Time.unscaledDeltaTime;
     }
 
     // Replaces all state with a loaded save

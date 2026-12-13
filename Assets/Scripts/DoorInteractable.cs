@@ -18,6 +18,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
     private PersistentID pid;
     private bool locked;
 
+    public bool ShowButton => !locked || (unlockSide != null && PlayerOnUnlockSide());
     void Awake()
     {
         door = GetComponent<EasyDoor>();

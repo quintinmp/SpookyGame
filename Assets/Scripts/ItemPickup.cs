@@ -7,6 +7,8 @@ public class ItemPickup : MonoBehaviour, IInteractable
     [SerializeField] private ItemType itemType;
     [SerializeField] private int amount = 15;
     [SerializeField] private string keyId = "";          // only used when Item Type is Key
+    [Tooltip("Name in the pickup popup. Empty = default for the type.")]
+    [SerializeField] private string displayName = "";
     [SerializeField] private string prompt = "Take";
     [SerializeField] private AudioClip pickupSound;
 
@@ -30,11 +32,29 @@ public class ItemPickup : MonoBehaviour, IInteractable
             case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
         }
 
+        if (PickupPopup.Instance != null)
+            PickupPopup.Instance.Show(PopupMessage());
+
         if (pid != null) pid.SetBool("pickup.taken", true);
 
         if (pickupSound != null)
             AudioSource.PlayClipAtPoint(pickupSound, transform.position);
 
         Destroy(gameObject);
+    }
+
+    string PopupMessage()
+    {
+        if (itemType == ItemType.Ammo)
+            return $"Picked up +{amount} Ammo";
+
+        string name = !string.IsNullOrEmpty(displayName) ? displayName : itemType switch
+        {
+            ItemType.Gun => "Pistol",
+            ItemType.Flashlight => "Flashlight",
+            ItemType.Key => $"{keyId} Key",
+            _ => itemType.ToString()
+        };
+        return $"Picked up {name}";
     }
 }

@@ -8,6 +8,8 @@ public class ThrowablePickup : MonoBehaviour, IInteractable
     [SerializeField] private string displayName = "Can";
     [SerializeField] private Vector3 holdOffset;      // local position on the anchor
     [SerializeField] private Vector3 holdRotation;    // local euler on the anchor
+    [SerializeField] private Sprite hudIcon;
+    public Sprite HudIcon => hudIcon;
 
     public Vector3 HoldOffset => holdOffset;
     public Vector3 HoldRotation => holdRotation;

@@ -52,6 +52,9 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private bool debugBloodDecals;
     [SerializeField] private GameObject debugBloodPrefab;
 
+    public event System.Action DryFired;   // trigger pulled with nothing to fire (empty or jammed)
+    public event System.Action Jammed;     // a reload just jammed the gun
+
     private Coroutine _recoilCurrent;
     private InputAction _shootAction;
     private InputAction _reloadAction;
@@ -204,6 +207,7 @@ public class GunShoot : MonoBehaviour
         if (_jammed)
         {
             PlayClip(dryFireClip);
+            DryFired?.Invoke();
             return;
         }
 
@@ -212,6 +216,7 @@ public class GunShoot : MonoBehaviour
         if (roundsInMag <= 0)
         {
             PlayClip(dryFireClip);
+            DryFired?.Invoke();
             return;
         }
 
@@ -256,6 +261,7 @@ public class GunShoot : MonoBehaviour
         else
         {
             _jammed = true;
+            Jammed?.Invoke();
             UpdateTopRound();
             gunSlide.Jam();
             gunReload.SetJamVisual(true);
