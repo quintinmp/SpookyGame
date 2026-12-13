@@ -19,6 +19,8 @@ public class FlashlightToggle : MonoBehaviour
     private InputAction _toggleAction;
     private bool _isOn = false;
 
+    public bool IsOn => _isOn;
+
     public static FlashlightToggle Instance { get; private set; }
 
     private void Start()

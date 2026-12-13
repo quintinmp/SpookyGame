@@ -21,18 +21,27 @@ public class PowerLight : MonoBehaviour
     private Color startEmission;
     private Color startLightColor;
     private bool powered;
+    private PersistentID pid;
 
     void Awake()
     {
         bulbMat = bulbRenderer.material;               // instance, not shared
         startEmission = bulbMat.GetColor("_EmissionColor");
         startLightColor = bulbLight.color;
+
+        if (TryGetComponent(out pid) && pid.GetBool("light.powered"))
+        {
+            powered = true;
+            Set(poweredEmission, poweredLightColor, true);
+            if (humSource != null) humSource.Play();
+        }
     }
 
     public void PowerOn()
     {
         if (powered) return;
         powered = true;
+        if (pid != null) pid.SetBool("light.powered", true);
 
         if (audioSource != null && powerOnClip != null) audioSource.PlayOneShot(powerOnClip);
         StartCoroutine(SwitchRoutine());

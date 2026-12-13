@@ -21,6 +21,7 @@ public class PlayerHealth : MonoBehaviour
     public bool IsDead => isDead;
     public float HealthPercent => (float)currentHealth / maxHealth;
     public event System.Action<float> OnHealthChanged;
+    public int CurrentHealth => currentHealth;
 
     void Awake()
     {
@@ -57,6 +58,11 @@ public class PlayerHealth : MonoBehaviour
         if (audioSource != null && clip != null)
             audioSource.PlayOneShot(clip);
     }
+    public void SetHealth(int value)
+    {
+        currentHealth = Mathf.Clamp(value, 1, maxHealth);
+        OnHealthChanged?.Invoke(HealthPercent);
+    }
 
     IEnumerator Die()
     {
@@ -67,6 +73,6 @@ public class PlayerHealth : MonoBehaviour
         yield return ScreenFade.Instance.FadeOut(deathFadeDuration);
         yield return new WaitForSeconds(0.5f);
 
-        BootstrapLoader.Instance.ReloadAll();
+        SaveSystem.RestartAfterDeath();
     }
 }

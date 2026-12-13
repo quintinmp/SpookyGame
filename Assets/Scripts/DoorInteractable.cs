@@ -15,23 +15,44 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
     private EasyDoor door;
     private AudioSource audioSource;
+    private PersistentID pid;
     private bool locked;
 
+    public bool ShowButton => !locked || (unlockSide != null && PlayerOnUnlockSide());
     void Awake()
     {
+        door = GetComponent<EasyDoor>();
         locked = startsLocked;
+
+        if (TryGetComponent(out pid))
+        {
+            locked = pid.GetBool("door.locked", startsLocked);
+
+            if (!door.ManagesOwnState)
+            {
+                if (pid.GetBool("door.open")) door.SetStateInstant(true);
+                door.OnDoorOpening.AddListener(() => pid.SetBool("door.open", true));
+                door.OnDoorClosed.AddListener(() => pid.SetBool("door.open", false));
+            }
+        }
     }
 
     void Start()
     {
-        door = GetComponent<EasyDoor>();
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.spatialBlend = 1f;
         audioSource.playOnAwake = false;
     }
 
     public bool IsLocked => locked;
-    public void Lock() => locked = true;
+
+    public void Lock() => SetLocked(true);
+
+    void SetLocked(bool value)
+    {
+        locked = value;
+        if (pid != null) pid.SetBool("door.locked", value);
+    }
 
     public string InteractPrompt
     {
@@ -52,7 +73,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
         {
             if (unlockSide != null && PlayerOnUnlockSide())
             {
-                locked = false;
+                SetLocked(false);
                 if (unlockSound != null) audioSource.PlayOneShot(unlockSound, unlockVolume);
                 return;
             }

@@ -15,19 +15,34 @@ public class EventInteractable : MonoBehaviour, IInteractable
 
     private bool interactionEnabled;
     private bool used;
+    private PersistentID pid;
 
-    void Awake() => interactionEnabled = startsEnabled;
+    void Awake()
+    {
+        interactionEnabled = startsEnabled;
+
+        if (TryGetComponent(out pid))
+        {
+            interactionEnabled = pid.GetBool("switch.enabled", startsEnabled);
+            used = pid.GetBool("switch.used");
+        }
+    }
 
     public string InteractPrompt => CanUse ? prompt : "";
 
     private bool CanUse => interactionEnabled && !(singleUse && used);
 
-    public void EnableInteraction() => interactionEnabled = true;
+    public void EnableInteraction()
+    {
+        interactionEnabled = true;
+        if (pid != null) pid.SetBool("switch.enabled", true);
+    }
 
     public void Interact()
     {
         if (!CanUse) return;
         used = true;
+        if (pid != null) pid.SetBool("switch.used", true);
 
         onInteract.Invoke();
         StartCoroutine(DelayedRoutine());

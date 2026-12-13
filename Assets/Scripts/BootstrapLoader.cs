@@ -1,4 +1,5 @@
 using System.Collections;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,51 +8,191 @@ public class BootstrapLoader : MonoBehaviour
 {
     public static BootstrapLoader Instance { get; private set; }
 
-    [SerializeField] private string sceneToLoad;
+    [Header("Main Menu")]
+    [SerializeField] private bool showMainMenu = true;      // off = boot straight into a new game
+    [SerializeField] private string mainMenuScene = "MainMenu";
+
+    [Header("Player")]
     [SerializeField] private Transform player;
     [SerializeField] private CharacterController playerController;
+    [SerializeField] private FirstPersonController firstPersonController;
+    [SerializeField] private PlayerFootsteps playerFootsteps;
     [SerializeField] private PlayerInput playerInput;
+    [SerializeField] private PlayerInventory playerInventory;
+
+    [Header("World")]
     [SerializeField] private Elevator elevator;
 
-    private string currentRoom = "";
-    private bool isLoading = false;
-    public string CurrentRoom => currentRoom;
+    [Header("New Game")]
+    [SerializeField] private string newGameScene;
+    [SerializeField] private string newGameSpawnID = "Default";
 
-    void Awake() => Instance = this;
+    [Header("Transitions")]
+    [SerializeField] private float fadeOutDuration = 1f;
+    [SerializeField] private float fadeInDuration = 1.5f;
+    [SerializeField] private LayerMask groundMask = ~0;
+    [SerializeField] private float groundSnapDistance = 2f;
+
+    [Header("Dev Start (editor only)")]
+    [SerializeField] private bool devStart = true;
+    [SerializeField] private bool devGiveFlashlight = true;
+    [SerializeField] private bool devGiveGun = true;
+    [SerializeField] private int devLoadedRounds = 8;
+    [SerializeField] private int devReserveAmmo = 30;
+    [SerializeField] private bool devElevatorPowered = true;
+
+    private string currentRoom = "";
+    private bool isLoading;
+    private static bool s_inGame;
+    private static bool s_forceMenu;
+
+    public string CurrentRoom => currentRoom;
+    public bool IsLoading => isLoading;
     public Transform Player => player;
+    public bool IsInMainMenu => currentRoom == mainMenuScene;
+    void Awake() => Instance = this;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        s_inGame = false;
+        s_forceMenu = false;
+    }
 
     void Start()
     {
-        string scene = sceneToLoad;
-#if UNITY_EDITOR
-        string openScene = UnityEditor.EditorPrefs.GetString(
-            PlayFromBootstrap.OpenScenePrefKey, "");
-        if (!string.IsNullOrEmpty(openScene))
-            scene = openScene;
-#endif
-        if (string.IsNullOrEmpty(scene)) return;
-
         ScreenFade.Instance.SetAlpha(1f);
         SetPlayerInputActive(false);
-        StartCoroutine(BootSequence(scene));
-    }
+        SetPlayerFrozen(true);
 
-    IEnumerator BootSequence(string scene)
-    {
-        LoadRoom(scene, "", false);
-        yield return new WaitUntil(() => currentRoom == scene);
-
-        SceneIntro intro = FindIntro(scene);
-
-        if (intro != null && intro.StartInElevator)
+        SaveData load = SaveSystem.TakePendingLoad();
+        if (load != null)
         {
-            elevator.PlayRideIntro();
+            SaveSystem.Apply(load);
+            string spawn = string.IsNullOrEmpty(load.spawnID) ? null : load.spawnID;
+            s_inGame = true;
+            StartCoroutine(Transition(load.sceneName, spawn, fadeOut: false, fadeIn: true));
+            return;
+        }
+
+        if (s_forceMenu)
+        {
+            s_forceMenu = false;
+            StartCoroutine(ShowMainMenu());
+            return;
+        }
+
+        string devScene = GetDevScene();
+        if (!string.IsNullOrEmpty(devScene))
+        {
+            s_inGame = true;
+            StartCoroutine(DevStart(devScene));
+        }
+        else if (showMainMenu && !s_inGame && !string.IsNullOrEmpty(mainMenuScene))
+        {
+            StartCoroutine(ShowMainMenu());
         }
         else
         {
-            PlacePlayer(scene, intro != null ? intro.SpawnID : "Default");
-            elevator.PlayPlainIntro();
+            if (string.IsNullOrEmpty(newGameScene))
+            {
+                Debug.LogError("BootstrapLoader: New Game Scene is not set.");
+                return;
+            }
+            s_inGame = true;
+            StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: false, fadeIn: true));
         }
+    }
+
+    string GetDevScene()
+    {
+#if UNITY_EDITOR
+        if (!devStart) return "";
+        return UnityEditor.EditorPrefs.GetString(PlayFromBootstrap.OpenScenePrefKey, "");
+#else
+        return "";
+#endif
+    }
+
+    IEnumerator DevStart(string scene)
+    {
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.SetElevatorPowered(devElevatorPowered);
+
+        yield return Transition(scene, null, fadeOut: false, fadeIn: false);
+
+        if (devGiveFlashlight) playerInventory.GiveFlashlight();
+        if (devGiveGun) playerInventory.GiveGun(devLoadedRounds);
+        playerInventory.AddPistolAmmo(devReserveAmmo);
+    }
+
+    // Plain transition: fade out, load, place at spawn, fade in.
+    // spawnID null = use the scene's SceneIntro default.
+    public void GoToScene(string scene, string spawnID = null)
+    {
+        if (isLoading)
+        {
+            Debug.LogWarning($"GoToScene('{scene}') ignored: already loading.");
+            return;
+        }
+        StartCoroutine(Transition(scene, spawnID, fadeOut: true, fadeIn: true));
+    }
+
+    // Elevator ride: swap the scene only. Player isn't moved, frozen or faded.
+    public Coroutine SwapScene(string scene)
+    {
+        if (isLoading)
+        {
+            Debug.LogWarning($"SwapScene('{scene}') ignored: already loading.");
+            return null;
+        }
+        return StartCoroutine(RideSwap(scene));
+    }
+
+    IEnumerator RideSwap(string scene)
+    {
+        isLoading = true;
+        yield return SwapSceneRoutine(scene);
+        isLoading = false;
+    }
+
+    IEnumerator Transition(string scene, string spawnID, bool fadeOut, bool fadeIn)
+    {
+        isLoading = true;
+        SetPlayerInputActive(false);
+
+        if (fadeOut) yield return ScreenFade.Instance.FadeOut(fadeOutDuration);
+        else ScreenFade.Instance.SetAlpha(1f);
+
+        SetPlayerFrozen(true);
+        yield return SwapSceneRoutine(scene);
+
+        SceneIntro intro = FindIntro(scene);
+        elevator.SetPresent(intro != null && intro.HasElevator, scene);
+        PlacePlayer(scene, spawnID ?? (intro != null ? intro.SpawnID : "Default"));
+        SetPlayerFrozen(false);
+
+        if (fadeIn) yield return ScreenFade.Instance.FadeIn(fadeInDuration);
+        else ScreenFade.Instance.SetAlpha(0f);
+
+        SetPlayerInputActive(true);
+        isLoading = false;
+    }
+
+    IEnumerator SwapSceneRoutine(string scene)
+    {
+        string previous = currentRoom;
+
+        if (!SceneManager.GetSceneByName(scene).isLoaded)
+        {
+            AsyncOperation op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive);
+            while (!op.isDone) yield return null;
+        }
+
+        SceneManager.SetActiveScene(SceneManager.GetSceneByName(scene));
+        currentRoom = scene;
+
+        if (!string.IsNullOrEmpty(previous) && previous != scene)
+            yield return SceneManager.UnloadSceneAsync(previous);
     }
 
     SceneIntro FindIntro(string sceneName)
@@ -61,35 +202,6 @@ public class BootstrapLoader : MonoBehaviour
         return null;
     }
 
-    public void LoadRoom(string sceneName, string id, bool placeAtSpawn = true)
-    {
-        if (isLoading) return;
-        StartCoroutine(LoadAndPlace(sceneName, id, placeAtSpawn));
-    }
-
-    IEnumerator LoadAndPlace(string sceneName, string id, bool placeAtSpawn)
-    {
-        isLoading = true;
-        string previous = currentRoom;
-
-        if (!SceneManager.GetSceneByName(sceneName).isLoaded)
-        {
-            AsyncOperation op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-            while (!op.isDone) yield return null;
-        }
-
-        if (placeAtSpawn)
-            PlacePlayer(sceneName, id);
-
-        SceneManager.SetActiveScene(SceneManager.GetSceneByName(sceneName));
-        currentRoom = sceneName;
-
-        if (!string.IsNullOrEmpty(previous) && previous != sceneName)
-            yield return SceneManager.UnloadSceneAsync(previous);
-
-        isLoading = false;
-    }
-
     void PlacePlayer(string sceneName, string id)
     {
         foreach (SpawnPoint spawn in FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None))
@@ -97,14 +209,35 @@ public class BootstrapLoader : MonoBehaviour
             if (spawn.gameObject.scene.name != sceneName) continue;
             if (spawn.SpawnID != id) continue;
 
-            if (playerController != null) playerController.enabled = false;
-            player.position = spawn.transform.position;
+            playerController.enabled = false;   // off before the raycast so it can't hit the player
+            player.position = SnapToGround(spawn.transform.position);
             player.rotation = spawn.transform.rotation;
-            if (playerController != null) playerController.enabled = true;
+            playerController.enabled = true;
+
+            playerFootsteps.ResetGrounding();
             return;
         }
 
         Debug.LogWarning($"SpawnPoint '{id}' not found in scene '{sceneName}'");
+    }
+
+    // Puts the capsule's feet on whatever is below the spawn point, so spawns can be placed by eye.
+    Vector3 SnapToGround(Vector3 pos)
+    {
+        Vector3 origin = pos + Vector3.up * 0.5f;
+        if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundSnapDistance + 0.5f,
+                             groundMask, QueryTriggerInteraction.Ignore))
+            return pos;
+
+        float feetOffset = (playerController.center.y - playerController.height * 0.5f) * player.lossyScale.y;
+        pos.y = hit.point.y - feetOffset + playerController.skinWidth;
+        return pos;
+    }
+
+    void SetPlayerFrozen(bool frozen)
+    {
+        firstPersonController.enabled = !frozen;
+        playerFootsteps.enabled = !frozen;
     }
 
     public void SetPlayerInputActive(bool active)
@@ -117,5 +250,59 @@ public class BootstrapLoader : MonoBehaviour
     public void ReloadAll()
     {
         SceneManager.LoadScene(gameObject.scene.name, LoadSceneMode.Single);
+    }
+    IEnumerator ShowMainMenu()
+    {
+        isLoading = true;
+        yield return SwapSceneRoutine(mainMenuScene);
+        SetCursorFree(true);
+        yield return ScreenFade.Instance.FadeIn(fadeInDuration);
+        isLoading = false;
+    }
+
+    public void StartNewGame()
+    {
+        if (isLoading) return;
+        s_inGame = true;
+        SetCursorFree(false);
+        StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: true, fadeIn: true));
+    }
+
+    public void LoadGame(int slot)
+    {
+        if (isLoading) return;
+        StartCoroutine(LoadGameRoutine(slot));
+    }
+
+    IEnumerator LoadGameRoutine(int slot)
+    {
+        isLoading = true;
+        yield return ScreenFade.Instance.FadeOut(fadeOutDuration);
+        SetCursorFree(false);
+        SaveSystem.Load(slot);   // reloads Bootstrap into the save
+    }
+
+    void SetCursorFree(bool free)
+    {
+        Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = free;
+    }
+
+    public void QuitToMainMenu()
+    {
+        if (isLoading) return;
+        StartCoroutine(QuitToMainMenuRoutine());
+    }
+
+    IEnumerator QuitToMainMenuRoutine()
+    {
+        isLoading = true;
+        SetPlayerInputActive(false);
+        yield return ScreenFade.Instance.FadeOut(fadeOutDuration);
+
+        s_inGame = false;
+        s_forceMenu = true;
+        SaveSystem.ResetSession();
+        ReloadAll();
     }
 }

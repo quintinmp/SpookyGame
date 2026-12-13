@@ -24,6 +24,12 @@ EditorBuildSettings:
     path: Assets/Scenes/MainFloorClown_NEW.unity
     guid: 85647eb36d2846f4e97e9a4154fa2711
   - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: 62736c4fffa0b9b41b3ccb17bbd6d912
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 8e68d33adbecba94885a94da79fe4f8b
+  - enabled: 1
     path: Assets/Scenes/Bootstrap.unity
     guid: 6f1849c9b38aff94fa3beb56b0e45ea8
   m_configObjects:

@@ -4,66 +4,109 @@ using UnityEngine;
 public class Elevator : MonoBehaviour
 {
     [SerializeField] private SlidingDoor door;
-
-    [Header("Intro")]
     [SerializeField] private GameObject elevatorBody;   // model, doors, buttons, colliders
-
 
     [Header("Audio")]
     [SerializeField] private AudioSource elevatorSource;
     [SerializeField] private AudioClip elevatorHum;
     [SerializeField] private AudioClip arrivalSound;
     [SerializeField] private float arrivalSoundVolume = .5f;
+    [SerializeField] private AudioSource musicSource;   // looping 3D music, Play On Awake OFF
 
     [Header("Timing")]
-    [SerializeField] private float screenFadeDuration = 1.5f;
     [SerializeField] private float rideTime = 2.5f;
     [SerializeField] private float arrivalPause = 1.5f;
 
     [Header("Active Button FX")]
     [SerializeField] private ElevatorButton[] buttons;
-    [SerializeField] private string startFloor = "MainFloorClown";
 
-    private bool _busy = false;
+    private bool _busy;
+    private bool _present;
     private string _currentFloor;
 
-    // Opening: plays once at game start. Bootstrap loads once, so this runs once.
+    public bool IsBusy => _busy;
+    public bool IsPresent => _present;
 
+    public bool IsPowered =>
+        GameStateManager.Instance == null || GameStateManager.Instance.ElevatorPowered;
 
-    private IEnumerator Intro()
+    public bool IsFloorUnlocked(string scene) =>
+        GameStateManager.Instance == null || GameStateManager.Instance.IsFloorUnlocked(scene);
+
+    // Dormant until a scene says it has the elevator
+    void Awake() => SetPresent(false, null);
+
+    void Start()
     {
-        _busy = true;
-        ScreenFade.Instance.SetAlpha(1f);
-        BootstrapLoader.Instance.SetPlayerInputActive(false);
-
-        StartHum();
-        yield return StartCoroutine(ScreenFade.Instance.FadeIn(screenFadeDuration));
-        BootstrapLoader.Instance.SetPlayerInputActive(true);
-
-        yield return new WaitForSeconds(rideTime);
-        yield return Arrive();
-        _currentFloor = startFloor;
-        RefreshButtons(startFloor);
-        _busy = false;
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.ElevatorPowerChanged += OnPowerChanged;
+        UpdateMusic();
     }
 
-    // Called by a floor button.
+    void OnDestroy()
+    {
+        if (GameStateManager.Instance != null)
+            GameStateManager.Instance.ElevatorPowerChanged -= OnPowerChanged;
+    }
+
+    // Called by BootstrapLoader after a plain scene load (not during rides)
+    public void SetPresent(bool present, string scene)
+    {
+        _present = present;
+        elevatorBody.SetActive(present);
+
+        if (present)
+        {
+            _currentFloor = scene;
+            RefreshButtons(scene);
+        }
+        else
+        {
+            StopAllCoroutines();
+            _busy = false;
+            if (elevatorSource != null) elevatorSource.Stop();
+        }
+
+        UpdateMusic();
+    }
+
+    void OnPowerChanged(bool powered) => UpdateMusic();
+
+    void UpdateMusic()
+    {
+        if (musicSource == null) return;
+        bool shouldPlay = _present && IsPowered;
+        if (shouldPlay && !musicSource.isPlaying) musicSource.Play();
+        else if (!shouldPlay && musicSource.isPlaying) musicSource.Stop();
+    }
+
+    // Called by a floor button
     public void GoToFloor(string scene)
     {
-        if (_busy) return;
+        if (_busy || !_present) return;
         if (scene == _currentFloor) return;
+        if (!IsFloorUnlocked(scene)) return;
         StartCoroutine(Ride(scene));
     }
 
     private IEnumerator Ride(string scene)
     {
         _busy = true;
-        door.Close();
+        if (door.IsOpen) door.Close();
         StartHum();
 
         yield return new WaitForSeconds(rideTime);
 
-        BootstrapLoader.Instance.LoadRoom(scene, "", false); // swap floor, player stays in elevator
+        // Swap floor behind closed doors; wait for it so doors never open onto nothing
+        Coroutine load = BootstrapLoader.Instance.SwapScene(scene);
+        if (load == null)
+        {
+            Debug.LogWarning($"Elevator: couldn't load '{scene}', staying on '{_currentFloor}'");
+            yield return Arrive();
+            _busy = false;
+            yield break;
+        }
+        yield return load;
 
         yield return Arrive();
         _currentFloor = scene;
@@ -91,14 +134,5 @@ public class Elevator : MonoBehaviour
     {
         foreach (var b in buttons)
             b.SetLit(b.TargetScene == currentScene);
-    }
-    public void PlayRideIntro() => StartCoroutine(Intro());
-    public void PlayPlainIntro() => StartCoroutine(PlainIntro());
-    public void ShowElevator() => elevatorBody.SetActive(true);
-    private IEnumerator PlainIntro()
-    {
-        elevatorBody.SetActive(false);
-        yield return StartCoroutine(ScreenFade.Instance.FadeIn(screenFadeDuration));
-        BootstrapLoader.Instance.SetPlayerInputActive(true);
     }
 }

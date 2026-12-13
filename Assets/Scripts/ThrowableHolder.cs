@@ -32,6 +32,7 @@ public class ThrowableHolder : MonoBehaviour
     [SerializeField] private float playerIgnoreTime = 0.3f;
     [SerializeField] private LayerMask throwBlockLayers = ~0;
 
+
     private InputAction _shootAction;
     private InputAction _aimAction;
     private float _windup;
@@ -39,6 +40,7 @@ public class ThrowableHolder : MonoBehaviour
     private ThrowablePickup _held;
 
     public bool IsHolding => _held != null;
+    public ThrowablePickup Held => _held;
 
     private void Awake()
     {

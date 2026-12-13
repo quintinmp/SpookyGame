@@ -10,6 +10,8 @@ public class PlayerInteract : MonoBehaviour
     [SerializeField] private PlayerInput playerInput;
 
     private InputAction _interactAction;
+    private string _lastPrompt;
+    private string _lastGlyph;
 
     void Start()
     {
@@ -31,8 +33,26 @@ public class PlayerInteract : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange)
             && hit.collider.TryGetComponent(out IInteractable interactable))
         {
-            promptUI.text = interactable.InteractPrompt;
-            promptUI.enabled = true;
+            string prompt = interactable.InteractPrompt;
+
+            if (string.IsNullOrEmpty(prompt))
+            {
+                promptUI.enabled = false;
+            }
+            else
+            {
+                string glyph = interactable.ShowButton ? CurrentInteractGlyph() : null;
+
+                if (prompt != _lastPrompt || glyph != _lastGlyph)
+                {
+                    promptUI.text = string.IsNullOrEmpty(glyph)
+                        ? prompt
+                        : $"<sprite name=\"{glyph}\"> {prompt}";
+                    _lastPrompt = prompt;
+                    _lastGlyph = glyph;
+                }
+                promptUI.enabled = true;
+            }
 
             if (_interactAction.WasPressedThisFrame())
                 interactable.Interact();
@@ -41,5 +61,13 @@ public class PlayerInteract : MonoBehaviour
         {
             promptUI.enabled = false;
         }
+    }
+
+    // TMP sprite name = the Sprite's name, so the TMP Sprite Asset must contain that sprite
+    string CurrentInteractGlyph()
+    {
+        if (InputDeviceWatcher.Instance == null) return null;
+        Sprite sprite = InputDeviceWatcher.Instance.GetSprite("Interact");
+        return sprite != null ? sprite.name : null;
     }
 }

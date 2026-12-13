@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class SceneIntro : MonoBehaviour
 {
-    [SerializeField] private bool startInElevator = false;
-    [SerializeField] private string spawnID = "Default";   // used when not starting in the elevator
+    [SerializeField] private string spawnID = "Default";
+    [SerializeField] private bool hasElevator = true;
 
-    public bool StartInElevator => startInElevator;
     public string SpawnID => spawnID;
+    public bool HasElevator => hasElevator;
 }

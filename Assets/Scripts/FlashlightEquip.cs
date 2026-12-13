@@ -10,6 +10,7 @@ public class FlashlightEquip : MonoBehaviour
     private bool _equipped = true;
     private Coroutine _current;
 
+
     public void Equip()
     {
         if (_current != null) StopCoroutine(_current);
