@@ -6,6 +6,7 @@ public class SaveStation : MonoBehaviour, IInteractable
     [Tooltip("Where the player loads in. Blue Z arrow = facing. Give it a unique Spawn ID.")]
     [SerializeField] private SpawnPoint loadSpawn;
 
+
     public string InteractPrompt =>
         SaveMenu.Instance != null && SaveMenu.Instance.IsOpen ? "" : prompt;
 

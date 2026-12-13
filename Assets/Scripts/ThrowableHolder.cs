@@ -32,6 +32,13 @@ public class ThrowableHolder : MonoBehaviour
     [SerializeField] private float playerIgnoreTime = 0.3f;
     [SerializeField] private LayerMask throwBlockLayers = ~0;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip pickupClip;
+    [SerializeField] private AudioClip throwClip;
+    [SerializeField, Range(0f, 1f)] private float pickupVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float throwVolume = 1f;
+
 
     private InputAction _shootAction;
     private InputAction _aimAction;
@@ -66,6 +73,7 @@ public class ThrowableHolder : MonoBehaviour
         item.transform.SetParent(holdAnchor, false);
         item.transform.localPosition = item.HoldOffset + Vector3.down * raiseStartDrop;
         item.transform.localRotation = Quaternion.Euler(item.HoldRotation);
+        PlaySfx(pickupClip, pickupVolume);
     }
 
     public void Drop()
@@ -129,11 +137,19 @@ public class ThrowableHolder : MonoBehaviour
         item.IgnoreCollisionFor(_playerColliders, playerIgnoreTime);
         item.Launch(dir * force + characterController.velocity, Random.insideUnitSphere * spin);
 
+        PlaySfx(throwClip, throwVolume);
+
         if (Rumble.Instance != null)
         {
             float k = Mathf.Lerp(0.5f, 1f, _windup);
             Rumble.Instance.Play(new RumblePulse(throwRumble.low * k, throwRumble.high * k, throwRumble.duration));
         }
         _windup = 0f;
+    }
+
+    private void PlaySfx(AudioClip clip, float volume)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip, volume);
     }
 }

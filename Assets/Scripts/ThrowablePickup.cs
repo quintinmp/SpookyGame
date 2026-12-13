@@ -34,15 +34,24 @@ public class ThrowablePickup : MonoBehaviour, IInteractable
 
     public void SetHeld(bool held)
     {
+        // Kinematic bodies don't support Continuous Dynamic, and interpolation fights parenting
+        if (held)
+        {
+            _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            _rb.interpolation = RigidbodyInterpolation.None;
+        }
+
         _rb.isKinematic = held;
         foreach (Collider c in _colliders) c.enabled = !held;
 
         if (!held)
         {
+            _rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            _rb.interpolation = RigidbodyInterpolation.Interpolate;
+
             _rb.linearVelocity = Vector3.zero;
             _rb.angularVelocity = Vector3.zero;
 
-            // Parenting to the player moved it into Bootstrap; send it back to its chapter scene
             if (_homeScene.IsValid() && gameObject.scene != _homeScene)
                 SceneManager.MoveGameObjectToScene(gameObject, _homeScene);
         }

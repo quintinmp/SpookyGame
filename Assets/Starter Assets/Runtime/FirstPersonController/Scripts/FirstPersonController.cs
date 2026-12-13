@@ -42,8 +42,12 @@ namespace StarterAssets
 		public float GroundedRadius = 0.5f;
 		[Tooltip("What layers the character uses as ground")]
 		public LayerMask GroundLayers;
+        [Tooltip("How far down to check the ground angle")]
+        public float SlopeCheckDistance = 0.3f;
+        [Tooltip("How fast the player gets pushed off steep surfaces")]
+        public float SteepSlideSpeed = 6f;
 
-		[Header("Cinemachine")]
+        [Header("Cinemachine")]
 		[Tooltip("The follow target set in the Cinemachine Virtual Camera that the camera will follow")]
 		public GameObject CinemachineCameraTarget;
 		[Tooltip("How far in degrees can you move the camera up")]
@@ -59,9 +63,13 @@ namespace StarterAssets
 		private float _rotationVelocity;
 		private float _verticalVelocity;
 		private float _terminalVelocity = 53.0f;
+        private bool _onSteepSlope;
+        private Vector3 _steepNormal;
+        private bool _hasSteepContact;
+        private Vector3 _steepContactNormal;
 
-		// timeout deltatime
-		private float _jumpTimeoutDelta;
+        // timeout deltatime
+        private float _jumpTimeoutDelta;
 		private float _fallTimeoutDelta;
 
 	
@@ -122,14 +130,53 @@ namespace StarterAssets
 			CameraRotation();
 		}
 
-		private void GroundedCheck()
-		{
-			// set sphere position, with offset
-			Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
-			Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
-		}
+        private void GroundedCheck()
+        {
+            Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
+            Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
 
-		private void CameraRotation()
+            _onSteepSlope = false;
+            if (!Grounded) return;
+
+            // Get the angle of what we're touching
+            Vector3 castOrigin = transform.position + Vector3.up * (GroundedRadius + 0.1f);
+            if (Physics.SphereCast(castOrigin, GroundedRadius, Vector3.down, out RaycastHit hit,
+                0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (Vector3.Angle(hit.normal, Vector3.up) > _controller.slopeLimit)
+                {
+                    // Touching something steep. If the center of the feet is still over
+                    // flat ground (standing next to the pallet), stay grounded.
+                    bool flatUnderCenter = Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down,
+                        out RaycastHit centerHit, 0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore)
+                        && Vector3.Angle(centerHit.normal, Vector3.up) <= _controller.slopeLimit;
+
+                    if (!flatUnderCenter)
+                    {
+                        Grounded = false;
+                        _onSteepSlope = true;
+                        _steepNormal = hit.normal;
+                    }
+                }
+            }
+        }
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            // Only ground layers
+            if ((GroundLayers.value & (1 << hit.gameObject.layer)) == 0) return;
+
+            // Only surfaces under the player that face upward (ignores walls and ceilings)
+            if (hit.normal.y <= 0.01f) return;
+
+            // Only surfaces too steep to stand on (edges, lips, sloped faces)
+            if (Vector3.Angle(hit.normal, Vector3.up) > _controller.slopeLimit)
+            {
+                _hasSteepContact = true;
+                _steepContactNormal = hit.normal;
+            }
+        }
+
+        private void CameraRotation()
 		{
 			// if there is an input
 			if (_input.look.sqrMagnitude >= _threshold)
@@ -194,9 +241,45 @@ namespace StarterAssets
 				inputDirection = transform.right * _input.move.x + transform.forward * _input.move.y;
 			}
 
-			// move the player
-			_controller.Move(inputDirection.normalized * (_speed * Time.deltaTime) + new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
-		}
+            Vector3 horizontalMove = inputDirection.normalized * _speed;
+            Vector3 slideMove = Vector3.zero;
+
+            // Steep source: grounded check first, then the controller's own contacts from last frame
+            bool steep = _onSteepSlope;
+            Vector3 steepNormal = _steepNormal;
+            if (!steep && !Grounded && _hasSteepContact)
+            {
+                steep = true;
+                steepNormal = _steepContactNormal;
+            }
+            _hasSteepContact = false; // refilled by this frame's Move
+
+            if (steep)
+            {
+                // Remove only the part of input that pushes into the steep face
+                Vector3 away = new Vector3(steepNormal.x, 0f, steepNormal.z).normalized;
+                float into = Vector3.Dot(horizontalMove, away);
+                if (into < 0f)
+                {
+                    horizontalMove -= away * into;
+                }
+
+                // Once falling, slide down along the face instead of using gravity
+                if (_verticalVelocity <= 0f)
+                {
+                    _verticalVelocity = 0f;
+                    slideMove = Vector3.ProjectOnPlane(Vector3.down, steepNormal).normalized * SteepSlideSpeed;
+                }
+            }
+
+            _controller.Move((horizontalMove + slideMove + new Vector3(0.0f, _verticalVelocity, 0.0f)) * Time.deltaTime);
+
+            // Kill upward velocity when the head hits something
+            if ((_controller.collisionFlags & CollisionFlags.Above) != 0 && _verticalVelocity > 0f)
+            {
+                _verticalVelocity = 0f;
+            }
+        }
 
 		private void JumpAndGravity()
 		{

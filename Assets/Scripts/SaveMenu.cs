@@ -22,6 +22,13 @@ public class SaveMenu : MonoBehaviour
     [SerializeField] private SlotButton[] slots = new SlotButton[SaveSystem.SlotCount];   // slot 1, 2, 3 in order
     [SerializeField] private Button backButton;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource sfxSource;
+    [SerializeField] private AudioClip openClip;
+    [SerializeField] private AudioClip closeClip;
+    [SerializeField, Range(0f, 1f)] private float openVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float closeVolume = 1f;
+
     private bool isOpen;
     private string spawnID;
     private float previousTimeScale = 1f;
@@ -59,6 +66,9 @@ public class SaveMenu : MonoBehaviour
     public void Open(string loadSpawnID)
     {
         if (isOpen) return;
+
+        PlaySfx(openClip, openVolume);
+
         isOpen = true;
         spawnID = loadSpawnID;
 
@@ -75,6 +85,8 @@ public class SaveMenu : MonoBehaviour
 
     void Close()
     {
+        PlaySfx(closeClip, closeVolume);
+
         panel.SetActive(false);
         isOpen = false;
 
@@ -142,5 +154,11 @@ public class SaveMenu : MonoBehaviour
     {
         Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = free;
+    }
+
+    private void PlaySfx(AudioClip clip, float volume)
+    {
+        if (sfxSource != null && clip != null)
+            sfxSource.PlayOneShot(clip, volume);
     }
 }
