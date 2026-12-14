@@ -180,6 +180,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 45f84223e14dc624d955a4c664642877, type: 3}
   - {fileID: 8300000, guid: 052b16f44f9f84846990e4c7e628606c, type: 3}
   impactVolume: 0.7
+  outputGroup: {fileID: -2938188923274919806, guid: 5800745eeea54f14982b4f9f219884b9, type: 2}
   breakOnImpact: 0
   breakEffectPrefab: {fileID: 0}
 --- !u!114 &3332082984280242279

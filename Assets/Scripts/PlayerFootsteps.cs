@@ -32,6 +32,10 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField] private float maxLandSpeed = 12f;       // full volume at or above this
     [SerializeField] private Vector2 landVolumeRange = new Vector2(0.3f, 1f);
 
+    [Header("Jump")]
+    [SerializeField] private AudioClip[] jumpClips;
+    [SerializeField] private Vector2 jumpVolumeRange = new Vector2(0.7f, 0.9f);
+
     private bool _wasGrounded = true;
     private bool _armed;                       // landings only play once armed
     private int _groundedFrames;
@@ -40,6 +44,8 @@ public class PlayerFootsteps : MonoBehaviour
     private float _stepTimer;
     private int _lastClipIndex = -1;
     public event System.Action<float> Footstep;
+    private void OnEnable() => firstPersonController.Jumped += PlayJump;
+    private void OnDisable() => firstPersonController.Jumped -= PlayJump;
 
     private void Update()
     {
@@ -133,5 +139,16 @@ public class PlayerFootsteps : MonoBehaviour
         _groundedFrames = 0;
         _maxFallSpeed = 0f;
         _stepTimer = 0f;
+    }
+
+    private void PlayJump()
+    {
+        if (jumpClips == null || jumpClips.Length == 0) return;
+
+        float volume = Random.Range(jumpVolumeRange.x, jumpVolumeRange.y);
+        if (playerCrouch.IsCrouched) volume *= crouchVolumeMultiplier;
+
+        audioSource.pitch = Random.Range(pitchRange.x, pitchRange.y);
+        audioSource.PlayOneShot(jumpClips[Random.Range(0, jumpClips.Length)], volume);
     }
 }

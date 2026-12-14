@@ -13,6 +13,12 @@ public class PlayerCrouch : MonoBehaviour
     [SerializeField] float transitionSpeed = 10f;
     [SerializeField] LayerMask obstructionLayers = ~0;
 
+    [Header("Audio")]
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip crouchClip;
+    [SerializeField] AudioClip uncrouchClip;
+    [SerializeField, Range(0f, 1f)] float crouchVolume = 0.6f;
+
     public bool IsCrouched { get; private set; }
 
     CharacterController controller;
@@ -38,8 +44,13 @@ public class PlayerCrouch : MonoBehaviour
         if (crouchAction.WasPressedThisFrame())
             wantsCrouch = !wantsCrouch;
 
+        bool wasCrouched = IsCrouched;
+
         // Stay crouched if something is overhead, stand automatically once clear
         IsCrouched = wantsCrouch || !CanStand();
+
+        if (IsCrouched != wasCrouched)
+            PlayCrouchSound(IsCrouched);
 
         ApplyCrouch();
     }
@@ -71,5 +82,12 @@ public class PlayerCrouch : MonoBehaviour
         Vector3 cam = cameraRoot.localPosition;
         cam.y = Mathf.Lerp(cam.y, IsCrouched ? cameraCrouchY : cameraStandY, t);
         cameraRoot.localPosition = cam;
+    }
+
+    void PlayCrouchSound(bool crouching)
+    {
+        AudioClip clip = crouching ? crouchClip : uncrouchClip;
+        if (audioSource != null && clip != null)
+            audioSource.PlayOneShot(clip, crouchVolume);
     }
 }
