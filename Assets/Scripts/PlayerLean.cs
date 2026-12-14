@@ -8,6 +8,8 @@ public class PlayerLean : MonoBehaviour
     [SerializeField] private Transform leanPivot;
     [SerializeField] private Transform cameraRoot;
     [SerializeField] private StarterAssets.StarterAssetsInputs starterInputs;
+    [SerializeField] private CharacterController controller;
+
 
     [Header("Lean")]
     [SerializeField] private float leanAngle = 15f;
@@ -16,6 +18,7 @@ public class PlayerLean : MonoBehaviour
     [Header("Collision")]
     [SerializeField] private float headRadius = 0.2f;
     [SerializeField] private LayerMask obstructionLayers = ~0;
+    [SerializeField] private float handReach = 0.4f;
 
     private InputAction _leftAction;
     private InputAction _rightAction;
@@ -49,6 +52,7 @@ public class PlayerLean : MonoBehaviour
         }
 
         input = Mathf.Clamp(input, -1f, 1f);
+        PushFromWall();
         float target = input == 0f ? 0f : input * AllowedLean(Mathf.Sign(input));
 
         float t = 1f - Mathf.Exp(-leanSpeed * Time.deltaTime);
@@ -74,5 +78,27 @@ public class PlayerLean : MonoBehaviour
             return Mathf.Clamp01(hit.distance / dist);
         }
         return 1f;
+    }
+
+    private void PushFromWall()
+    {
+        if (Mathf.Abs(_lean) < 0.01f) return;
+
+        float dir = Mathf.Sign(_lean);
+        Vector3 side = transform.right * dir;
+
+        Vector3 headLocal = cameraRoot.localPosition;
+        Vector3 from = transform.TransformPoint(leanPivot.localPosition + headLocal);
+        Vector3 to = transform.TransformPoint(leanPivot.localPosition +
+                     Quaternion.Euler(0f, 0f, -dir * leanAngle) * headLocal);
+
+        float lateral = Vector3.Dot(to - from, side);
+        float needed = (lateral + handReach) * Mathf.Abs(_lean);
+
+        if (Physics.SphereCast(from, headRadius, side, out RaycastHit hit, needed,
+                               obstructionLayers, QueryTriggerInteraction.Ignore))
+        {
+            controller.Move(-side * (needed - hit.distance));
+        }
     }
 }

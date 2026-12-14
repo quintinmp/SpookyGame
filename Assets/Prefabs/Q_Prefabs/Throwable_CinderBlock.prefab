@@ -135,9 +135,9 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 2
 --- !u!114 &2002283612096636650
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,15 +167,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableNoise
   noiseRadius: 14
-  minImpactSpeed: 2
-  loudImpactSpeed: 10
-  noiseCooldown: 0.3
+  minImpactSpeed: 3
+  loudImpactSpeed: 14
+  noiseCooldown: 0.4
   impactClips:
   - {fileID: 8300000, guid: d14d7b07061b11441972197030bae64d, type: 3}
   - {fileID: 8300000, guid: f8b4547c89ed8a54ea077c4ecfed524a, type: 3}
   - {fileID: 8300000, guid: c830d728d6051bc4da084e9841d58575, type: 3}
   - {fileID: 8300000, guid: 45f84223e14dc624d955a4c664642877, type: 3}
   - {fileID: 8300000, guid: 052b16f44f9f84846990e4c7e628606c, type: 3}
-  impactVolume: 0.9
+  impactVolume: 0.7
   breakOnImpact: 0
   breakEffectPrefab: {fileID: 0}

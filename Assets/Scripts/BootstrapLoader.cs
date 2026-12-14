@@ -107,9 +107,9 @@ public class BootstrapLoader : MonoBehaviour
     {
 #if UNITY_EDITOR
         if (!devStart) return "";
-        return UnityEditor.EditorPrefs.GetString(PlayFromBootstrap.OpenScenePrefKey, "");
+        return UnityEditor.EditorPrefs.GetString("PlayFromBootstrap_OpenScene", "");
 #else
-        return "";
+    return "";
 #endif
     }
 
