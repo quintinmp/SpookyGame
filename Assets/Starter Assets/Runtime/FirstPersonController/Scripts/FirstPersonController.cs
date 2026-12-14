@@ -118,7 +118,9 @@ namespace StarterAssets
 			_fallTimeoutDelta = FallTimeout;
 		}
 
-		private void Update()
+        public event System.Action Jumped;
+
+        private void Update()
 		{
 			JumpAndGravity();
 			GroundedCheck();
@@ -297,9 +299,10 @@ namespace StarterAssets
 				// Jump
 				if (_input.jump && _jumpTimeoutDelta <= 0.0f)
 				{
-					// the square root of H * -2 * G = how much velocity needed to reach desired height
-					_verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
-				}
+                    // the square root of H * -2 * G = how much velocity needed to reach desired height
+                    _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                    Jumped?.Invoke();
+                }
 
 				// jump timeout
 				if (_jumpTimeoutDelta >= 0.0f)

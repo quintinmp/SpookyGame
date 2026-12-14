@@ -84,6 +84,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6a778d58630f8ee4a8ebe797ca4e04db, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7177905723708253014}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6a778d58630f8ee4a8ebe797ca4e04db, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3332082984280242279}
   m_SourcePrefab: {fileID: 100100000, guid: 6a778d58630f8ee4a8ebe797ca4e04db, type: 3}
 --- !u!1 &1908036495797315616 stripped
 GameObject:
@@ -109,8 +112,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.02349001, y: 0.019999996, z: 0.019999996}
-  m_Center: {x: 0, y: 0.010000277, z: -0.0017030804}
+  m_Size: {x: 0.023490008, y: 0.021960152, z: 0.02275116}
+  m_Center: {x: 0, y: 0.010000281, z: -0.0017030811}
 --- !u!54 &4152379444747146041
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -177,5 +180,26 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 45f84223e14dc624d955a4c664642877, type: 3}
   - {fileID: 8300000, guid: 052b16f44f9f84846990e4c7e628606c, type: 3}
   impactVolume: 0.7
+  outputGroup: {fileID: -2938188923274919806, guid: 5800745eeea54f14982b4f9f219884b9, type: 2}
   breakOnImpact: 0
   breakEffectPrefab: {fileID: 0}
+--- !u!114 &3332082984280242279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908036495797315616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c3ad02d7339ab245aca1794ea0272bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ImpactDust
+  dustPrefab: {fileID: 14033833680828801, guid: 1d8b463d87a0dd948b7c759762e3e559, type: 3}
+  minImpactSpeed: 2
+  hardImpactSpeed: 10
+  cooldown: 0.15
+  minScale: 2
+  maxScale: 4
+  alignToSurface: 1
+  lifetime: 3

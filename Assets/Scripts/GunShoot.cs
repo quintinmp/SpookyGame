@@ -47,6 +47,8 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private ReloadTimingBar reloadBar;
     [SerializeField] private float clearJamDuration = 1f;
     [SerializeField] private AudioClip clearJamClip;
+    [SerializeField] private AudioClip[] jamClips;
+    [SerializeField] private AudioSource voiceSource;
 
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
@@ -249,6 +251,8 @@ public class GunShoot : MonoBehaviour
         bool hit = false;
         yield return reloadBar.Run(_reloadAction, result => hit = result);
 
+        if (!hit) PlayVoice(jamClips);
+
         yield return gunReload.PlayIn();
 
         int taken = PlayerInventory.Instance.TakePistolAmmo(magazineSize - roundsInMag);
@@ -281,6 +285,12 @@ public class GunShoot : MonoBehaviour
         if (clip == null || audioSource == null) return;
         audioSource.pitch = 1f;   // Shoot() randomizes pitch, reset for these
         audioSource.PlayOneShot(clip);
+    }
+
+    private void PlayVoice(AudioClip[] clips)
+    {
+        if (clips == null || clips.Length == 0 || voiceSource == null) return;
+        voiceSource.PlayOneShot(clips[Random.Range(0, clips.Length)]);
     }
     private IEnumerator ClearJam()
     {

@@ -12,6 +12,7 @@ public class ThrowableNoise : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioClip[] impactClips;
     [SerializeField] private float impactVolume = 1f;
+    [SerializeField] private UnityEngine.Audio.AudioMixerGroup outputGroup;
 
     [Header("Break")]
     [SerializeField] private bool breakOnImpact = true;
@@ -32,7 +33,7 @@ public class ThrowableNoise : MonoBehaviour
         if (impactClips != null && impactClips.Length > 0)
         {
             AudioClip clip = impactClips[Random.Range(0, impactClips.Length)];
-            AudioSource.PlayClipAtPoint(clip, point, impactVolume * Mathf.Lerp(0.5f, 1f, loudness));
+            AudioUtil.PlayClipAt(clip, point, impactVolume * Mathf.Lerp(0.5f, 1f, loudness), outputGroup);
         }
 
         NoiseSystem.Emit(point, noiseRadius * Mathf.Lerp(0.5f, 1f, loudness));
