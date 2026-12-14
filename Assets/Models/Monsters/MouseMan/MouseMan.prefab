@@ -6236,6 +6236,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 513
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_Name
       value: MouseMan
@@ -6311,6 +6315,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8655179677006282981}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7001213168314000025}
   m_SourcePrefab: {fileID: 100100000, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
 --- !u!4 &1767584423053933490 stripped
 Transform:
@@ -6602,6 +6609,20 @@ MonoBehaviour:
   staysDead: 1
   deathStateName: Die
   deathStateLayer: 0
+--- !u!114 &7001213168314000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4826513615778361506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaafaaac1e830744ca858b0e000a2059, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyWounds
+  woundPrefab: {fileID: 2834601402104237216, guid: db42ec5a67e6f52489088445dc067019, type: 3}
+  maxWounds: 20
 --- !u!4 &5309999199280851480 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
