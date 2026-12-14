@@ -8080,7 +8080,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   canPush: 1
-  strength: 1.1
+  strength: 0.8
 --- !u!4 &4245890958826891523
 Transform:
   m_ObjectHideFlags: 0
