@@ -33,14 +33,6 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private LayerMask groundMask = ~0;
     [SerializeField] private float groundSnapDistance = 2f;
 
-    [Header("Dev Start (editor only)")]
-    [SerializeField] private bool devStart = true;
-    [SerializeField] private bool devGiveFlashlight = true;
-    [SerializeField] private bool devGiveGun = true;
-    [SerializeField] private int devLoadedRounds = 8;
-    [SerializeField] private int devReserveAmmo = 30;
-    [SerializeField] private bool devElevatorPowered = true;
-
     private string currentRoom = "";
     private bool isLoading;
     private static bool s_inGame;
@@ -106,23 +98,28 @@ public class BootstrapLoader : MonoBehaviour
     string GetDevScene()
     {
 #if UNITY_EDITOR
-        if (!devStart) return "";
+        if (!DevSettings.Enabled) return "";
         return UnityEditor.EditorPrefs.GetString("PlayFromBootstrap_OpenScene", "");
 #else
-    return "";
+        return "";
 #endif
     }
 
     IEnumerator DevStart(string scene)
     {
+#if UNITY_EDITOR
         if (GameStateManager.Instance != null)
-            GameStateManager.Instance.SetElevatorPowered(devElevatorPowered);
+            GameStateManager.Instance.SetElevatorPowered(DevSettings.ElevatorPowered);
 
-        yield return Transition(scene, null, fadeOut: false, fadeIn: false);
+        string spawn = DevSettings.GetSpawn(scene);   // empty = SceneIntro default
+        yield return Transition(scene, string.IsNullOrEmpty(spawn) ? null : spawn, fadeOut: false, fadeIn: false);
 
-        if (devGiveFlashlight) playerInventory.GiveFlashlight();
-        if (devGiveGun) playerInventory.GiveGun(devLoadedRounds);
-        playerInventory.AddPistolAmmo(devReserveAmmo);
+        if (DevSettings.GiveFlashlight) playerInventory.GiveFlashlight();
+        if (DevSettings.GiveGun) playerInventory.GiveGun(DevSettings.LoadedRounds);
+        playerInventory.AddPistolAmmo(DevSettings.ReserveAmmo);
+#else
+        yield break;
+#endif
     }
 
     // Plain transition: fade out, load, place at spawn, fade in.

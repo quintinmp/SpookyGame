@@ -29,6 +29,7 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private int damage = 20;
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private RumblePulse fireRumble = new RumblePulse(0.25f, 0.6f, 0.1f);
+    [SerializeField] private LayerMask shootMask = ~0;
 
 
     [Header("Aim")]
@@ -110,7 +111,7 @@ public class GunShoot : MonoBehaviour
             0f
         );
         Ray ray = new Ray(playerCamera.transform.position, direction);
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (Physics.Raycast(ray, out RaycastHit hit, range, shootMask, QueryTriggerInteraction.Ignore))
         {
             Debug.Log("Hit: " + hit.collider.gameObject.name);
             Vector3 position = hit.point + hit.normal * decalOffset;

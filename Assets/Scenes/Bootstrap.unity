@@ -7521,12 +7521,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 9
   groundSnapDistance: 2
-  devStart: 1
-  devGiveFlashlight: 1
-  devGiveGun: 1
-  devLoadedRounds: 8
-  devReserveAmmo: 30
-  devElevatorPowered: 0
 --- !u!1 &2144119294
 GameObject:
   m_ObjectHideFlags: 0
@@ -8505,6 +8499,10 @@ PrefabInstance:
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: fireRumble.high
       value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: shootMask.m_Bits
+      value: 1023
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: fireRumble.duration
