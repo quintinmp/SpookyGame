@@ -131,4 +131,4 @@ MonoBehaviour:
   displayName: 
   prompt: Take Shotgun Shells
   pickupSound: {fileID: 8300000, guid: c707b4baec455554e911aa55180008a0, type: 3}
-  pickupVolume: 0.4
+  pickupVolume: 1

@@ -117,6 +117,9 @@ public class BootstrapLoader : MonoBehaviour
         if (DevSettings.GiveFlashlight) playerInventory.GiveFlashlight();
         if (DevSettings.GiveGun) playerInventory.GiveGun(DevSettings.LoadedRounds);
         playerInventory.AddPistolAmmo(DevSettings.ReserveAmmo);
+        if (DevSettings.GiveShotgun) playerInventory.GiveShotgun(DevSettings.LoadedShells);
+        playerInventory.AddAmmo(AmmoType.Shells, DevSettings.ReserveShells);
+        playerInventory.AddHeals(DevSettings.Heals);
 #else
         yield break;
 #endif

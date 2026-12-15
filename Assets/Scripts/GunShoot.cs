@@ -33,6 +33,7 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private LayerMask shootMask = ~0;
     [SerializeField] private AudioClip equipClip;
     [SerializeField] private float equipClipVolume = 1f;
+    [SerializeField] private float impactPush = 40f;   // how hard a hit swings hanging things (per pellet)
 
     [Header("Aim")]
     [SerializeField] private float hipSpread = 0.05f;
@@ -150,9 +151,28 @@ public class GunShoot : MonoBehaviour
         Vector2 offset = Random.insideUnitCircle * spread;
         Vector3 direction = (cam.forward + cam.right * offset.x + cam.up * offset.y).normalized;
 
-        Ray ray = new Ray(cam.position, direction);
-        if (!Physics.Raycast(ray, out RaycastHit hit, range, shootMask, QueryTriggerInteraction.Ignore))
-            return;
+        Vector3 origin = cam.position;
+        float remaining = range;
+        RaycastHit hit;
+
+        while (true)
+        {
+            if (!Physics.Raycast(origin, direction, out hit, remaining, shootMask, QueryTriggerInteraction.Ignore))
+                return;
+
+            HangingSway sway = hit.collider.GetComponentInParent<HangingSway>();
+            if (sway != null) sway.Push(direction, impactPush);
+
+            Breakable breakable = hit.collider.GetComponentInParent<Breakable>();
+            if (breakable == null) break;   // normal hit, handled below
+
+            breakable.Break();
+            if (breakable.StopsBullets) return;
+
+            // carry on from just past the hit
+            origin = hit.point + direction * 0.01f;
+            remaining -= hit.distance + 0.01f;
+        }
 
         Vector3 position = hit.point + hit.normal * decalOffset;
         GameObject effectPrefab = hitEffectPrefab;

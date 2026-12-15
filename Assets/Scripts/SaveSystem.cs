@@ -96,6 +96,7 @@ public static class SaveSystem
         d.shellAmmo = inv.ShellAmmo;
         d.shotgunRounds = inv.LoadedShotgunRounds;
         d.keys = new List<string>(inv.Keys);
+        d.heals = inv.Heals;
 
         d.health = GetPlayerHealth().CurrentHealth;
         return d;
@@ -168,7 +169,7 @@ public static class SaveSystem
         GameStateManager.Instance.LoadState(s);
 
         PlayerInventory.Instance.RestoreState(d.hasGun, d.hasFlashlight, d.pistolAmmo, d.roundsInMag, d.keys,
-                                              d.hasShotgun, d.shellAmmo, d.shotgunRounds);
+                                              d.hasShotgun, d.shellAmmo, d.shotgunRounds, d.heals);
         GetPlayerHealth().SetHealth(d.health);
     }
 

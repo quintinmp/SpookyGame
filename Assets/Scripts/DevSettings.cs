@@ -44,6 +44,30 @@ public static class DevSettings
         set => SetBool(P + "ElevatorPowered", value);
     }
 
+    public static bool GiveShotgun
+    {
+        get => EditorPrefs.GetBool(P + "GiveShotgun", true);
+        set => SetBool(P + "GiveShotgun", value);
+    }
+
+    public static int LoadedShells
+    {
+        get => EditorPrefs.GetInt(P + "LoadedShells", 6);
+        set => SetInt(P + "LoadedShells", value);
+    }
+
+    public static int ReserveShells
+    {
+        get => EditorPrefs.GetInt(P + "ReserveShells", 12);
+        set => SetInt(P + "ReserveShells", value);
+    }
+
+    public static int Heals
+    {
+        get => EditorPrefs.GetInt(P + "Heals", 2);
+        set => SetInt(P + "Heals", value);
+    }
+
     // Picked spawn, remembered per scene. Empty = scene's SceneIntro default.
     public static string GetSpawn(string scene) => EditorPrefs.GetString(P + "Spawn_" + scene, "");
 

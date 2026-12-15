@@ -64,7 +64,7 @@ class DevToolbarPopup : PopupWindowContent
     List<string> ids;
     string defaultID;
 
-    public override Vector2 GetWindowSize() => new Vector2(260, 160);
+    public override Vector2 GetWindowSize() => new Vector2(260, 230);
 
     public override void OnOpen()
     {
@@ -90,12 +90,21 @@ class DevToolbarPopup : PopupWindowContent
         using (new EditorGUI.DisabledScope(!on))
         {
             DevSettings.GiveFlashlight = EditorGUILayout.Toggle("Flashlight", DevSettings.GiveFlashlight);
-            DevSettings.GiveGun = EditorGUILayout.Toggle("Gun", DevSettings.GiveGun);
-
+            DevSettings.GiveGun = EditorGUILayout.Toggle("Pistol", DevSettings.GiveGun);
             using (new EditorGUI.DisabledScope(!DevSettings.GiveGun))
                 DevSettings.LoadedRounds = Mathf.Max(0, EditorGUILayout.IntField("Loaded Rounds", DevSettings.LoadedRounds));
+            DevSettings.ReserveAmmo = Mathf.Max(0, EditorGUILayout.IntField("Pistol Reserve", DevSettings.ReserveAmmo));
 
-            DevSettings.ReserveAmmo = Mathf.Max(0, EditorGUILayout.IntField("Reserve Ammo", DevSettings.ReserveAmmo));
+            EditorGUILayout.Space(4);
+
+            DevSettings.GiveShotgun = EditorGUILayout.Toggle("Shotgun", DevSettings.GiveShotgun);
+            using (new EditorGUI.DisabledScope(!DevSettings.GiveShotgun))
+                DevSettings.LoadedShells = Mathf.Max(0, EditorGUILayout.IntField("Loaded Shells", DevSettings.LoadedShells));
+            DevSettings.ReserveShells = Mathf.Max(0, EditorGUILayout.IntField("Shell Reserve", DevSettings.ReserveShells));
+
+            EditorGUILayout.Space(4);
+
+            DevSettings.Heals = Mathf.Max(0, EditorGUILayout.IntField("Heals", DevSettings.Heals));
             DevSettings.ElevatorPowered = EditorGUILayout.Toggle("Elevator Powered", DevSettings.ElevatorPowered);
 
             SpawnField();

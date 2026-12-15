@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ItemPickup : MonoBehaviour, IInteractable
 {
-    public enum ItemType { Pistol, Flashlight, Ammo, Key, Shotgun, ShellAmmo }
+    public enum ItemType { Pistol, Flashlight, Ammo, Key, Shotgun, ShellAmmo, Heal }
 
     [SerializeField] private ItemType itemType;
     [SerializeField] private int amount = 15;
@@ -33,6 +33,7 @@ public class ItemPickup : MonoBehaviour, IInteractable
             case ItemType.Ammo: PlayerInventory.Instance.AddPistolAmmo(amount); break;
             case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
             case ItemType.ShellAmmo: PlayerInventory.Instance.AddAmmo(AmmoType.Shells, amount); break;
+            case ItemType.Heal: PlayerInventory.Instance.AddHeals(amount); break;
         }
 
         if (PickupPopup.Instance != null)
@@ -53,6 +54,9 @@ public class ItemPickup : MonoBehaviour, IInteractable
 
         if (itemType == ItemType.ShellAmmo)
             return $"Picked up +{amount} Shells";
+
+        if (itemType == ItemType.Heal)
+            return amount > 1 ? $"Picked up {amount} Heals" : "Picked up a Heal";
 
         string name = !string.IsNullOrEmpty(displayName) ? displayName : itemType switch
         {

@@ -2404,7 +2404,7 @@ RectTransform:
   - {fileID: 436708349}
   - {fileID: 1085522896}
   - {fileID: 587857497}
-  - {fileID: 632486074}
+  - {fileID: 1476746631}
   - {fileID: 538829060}
   - {fileID: 1774924965}
   - {fileID: 174775333}
@@ -2632,7 +2632,6 @@ GameObject:
   - component: {fileID: 632486074}
   - component: {fileID: 632486076}
   - component: {fileID: 632486075}
-  - component: {fileID: 632486077}
   m_Layer: 0
   m_Name: CrosshairImage
   m_TagString: Untagged
@@ -2647,12 +2646,12 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 632486073}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.12865755, y: 0.12865755, z: 0.12865755}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 578196798}
+  m_Father: {fileID: 1476746631}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -2697,18 +2696,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 632486073}
   m_CullTransparentMesh: 1
---- !u!114 &632486077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 632486073}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e92bf1fc2418a9347b128d93f1bfc10b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CrosshairVisibility
 --- !u!1 &634617691
 GameObject:
   m_ObjectHideFlags: 0
@@ -3949,6 +3936,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 807386441}
   m_CullTransparentMesh: 1
+--- !u!1 &852744868
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 852744869}
+  - component: {fileID: 852744872}
+  - component: {fileID: 852744871}
+  m_Layer: 0
+  m_Name: ShotgunCrosshairImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &852744869
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852744868}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 1476746631}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &852744871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852744868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.88235295}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 5a1e458dc5af6f34ebd50382166a6f4e, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &852744872
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852744868}
+  m_CullTransparentMesh: 1
 --- !u!1 &855650762 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8154593054247537034, guid: 722640c6b61d3fb4d90a23fc4ad04cbe, type: 3}
@@ -4004,6 +4066,7 @@ MonoBehaviour:
     m_Bits: 521
   equipClip: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   equipClipVolume: 0.4
+  impactPush: 60
   hipSpread: 0.05
   aimSpread: 0.015
   aimDownSights: {fileID: 465633692687074116}
@@ -5480,6 +5543,60 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1476746630
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1476746631}
+  - component: {fileID: 1476746632}
+  m_Layer: 0
+  m_Name: CrosshairHUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1476746631
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476746630}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 632486074}
+  - {fileID: 852744869}
+  m_Father: {fileID: 578196798}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1476746632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1476746630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e53bb95223c6ec4c8b0ff54b788f4fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReticleSwitch
+  weaponEquip: {fileID: 5545148910839522468}
+  shotgun: {fileID: 855650764}
+  defaultReticle: {fileID: 632486075}
+  shotgunReticle: {fileID: 852744871}
 --- !u!1 &1534280584
 GameObject:
   m_ObjectHideFlags: 0
@@ -13547,6 +13664,7 @@ MonoBehaviour:
   gunShoot: {fileID: 2063822773}
   shotgunShoot: {fileID: 855650764}
   hasShotgun: 0
+  heals: 0
   startingKeys: []
 --- !u!4 &1241134132493703126
 Transform:
@@ -13788,6 +13906,7 @@ GameObject:
   - component: {fileID: 8999383667669563526}
   - component: {fileID: 8999383667669563527}
   - component: {fileID: 8999383667669563528}
+  - component: {fileID: 8999383667669563529}
   m_Layer: 8
   m_Name: PlayerCapsule
   m_TagString: Player
@@ -14148,7 +14267,7 @@ PrefabInstance:
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: fireClip
       value: 
-      objectReference: {fileID: 8300000, guid: c1de0478328e62a48852c9948534a481, type: 3}
+      objectReference: {fileID: 8300000, guid: 0f4e73b3119fb824ab970984ee242eab, type: 3}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: gunReload
       value: 
@@ -14157,6 +14276,10 @@ PrefabInstance:
       propertyPath: reloadBar
       value: 
       objectReference: {fileID: 366082711}
+    - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: impactPush
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: playerInput
       value: 
@@ -15027,6 +15150,23 @@ MonoBehaviour:
   pantSource: {fileID: 1764718721}
   pantVolume: 0.8
   pantFadeOut: 1
+--- !u!114 &8999383667669563529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2721421074028572409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abcc7059443d2fd499e9204d1f4fe215, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHeal
+  playerInput: {fileID: 845216560479548184}
+  playerHealth: {fileID: 3191867730391360953}
+  audioSource: {fileID: 1975246703}
+  healClip: {fileID: 8300000, guid: 0b8b87dfb99dac64aa27c944632f3069, type: 3}
+  healVolume: 0.4
 --- !u!114 &9164388291063833055
 MonoBehaviour:
   m_ObjectHideFlags: 0

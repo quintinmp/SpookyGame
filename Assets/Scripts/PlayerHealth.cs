@@ -22,6 +22,7 @@ public class PlayerHealth : MonoBehaviour
     public float HealthPercent => (float)currentHealth / maxHealth;
     public event System.Action<float> OnHealthChanged;
     public int CurrentHealth => currentHealth;
+    public bool IsFull => currentHealth >= maxHealth;
 
     void Awake()
     {
@@ -61,6 +62,13 @@ public class PlayerHealth : MonoBehaviour
     public void SetHealth(int value)
     {
         currentHealth = Mathf.Clamp(value, 1, maxHealth);
+        OnHealthChanged?.Invoke(HealthPercent);
+    }
+
+    public void HealFull()
+    {
+        if (isDead) return;
+        currentHealth = maxHealth;
         OnHealthChanged?.Invoke(HealthPercent);
     }
 
