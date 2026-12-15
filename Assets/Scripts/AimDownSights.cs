@@ -6,7 +6,6 @@ public class AimDownSights : MonoBehaviour
 {
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private WeaponEquip weaponEquip;
-    [SerializeField] private GunShoot gunShoot;
 
     [Header("Pose")]
     [SerializeField] private Transform aimPoint;
@@ -34,7 +33,7 @@ public class AimDownSights : MonoBehaviour
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
         bool wantsAim = debugHoldAim || (inputActive && _aimAction.IsPressed());
 
-        IsAiming = wantsAim && weaponEquip.IsEquipped && !gunShoot.IsReloading;
+        IsAiming = wantsAim && weaponEquip.IsEquipped && !weaponEquip.Current.IsReloading;
 
         _blend = Mathf.MoveTowards(_blend, IsAiming ? 1f : 0f, blendSpeed * Time.deltaTime);
         float k = Mathf.SmoothStep(0f, 1f, _blend);

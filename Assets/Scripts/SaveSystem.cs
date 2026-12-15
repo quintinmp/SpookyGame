@@ -92,6 +92,9 @@ public static class SaveSystem
         d.hasFlashlight = inv.HasFlashlight;
         d.pistolAmmo = inv.PistolAmmo;
         d.roundsInMag = inv.LoadedRounds;
+        d.hasShotgun = inv.HasShotgun;
+        d.shellAmmo = inv.ShellAmmo;
+        d.shotgunRounds = inv.LoadedShotgunRounds;
         d.keys = new List<string>(inv.Keys);
 
         d.health = GetPlayerHealth().CurrentHealth;
@@ -164,7 +167,8 @@ public static class SaveSystem
         foreach (var e in d.poses) s.poses[e.key] = new Pose(e.position, e.rotation);
         GameStateManager.Instance.LoadState(s);
 
-        PlayerInventory.Instance.RestoreState(d.hasGun, d.hasFlashlight, d.pistolAmmo, d.roundsInMag, d.keys);
+        PlayerInventory.Instance.RestoreState(d.hasGun, d.hasFlashlight, d.pistolAmmo, d.roundsInMag, d.keys,
+                                              d.hasShotgun, d.shellAmmo, d.shotgunRounds);
         GetPlayerHealth().SetHealth(d.health);
     }
 

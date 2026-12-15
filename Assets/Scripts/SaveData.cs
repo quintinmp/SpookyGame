@@ -23,6 +23,9 @@ public class SaveData
 
     [Header("Player")]
     public bool hasGun;
+    public bool hasShotgun;
+    public int shellAmmo;
+    public int shotgunRounds;
     public bool hasFlashlight;
     public int pistolAmmo;
     public int roundsInMag;

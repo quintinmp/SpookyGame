@@ -390,7 +390,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.3547857, z: -0, w: 0.93494767}
   m_LocalPosition: {x: 79.445, y: 4.738, z: 4.4959865}
-  m_LocalScale: {x: 0.66412, y: 0.66412, z: 0.66412}
+  m_LocalScale: {x: 0.54671687, y: 0.54671687, z: 0.54671687}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3253708895524062780}
@@ -415,6 +415,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
   itemType: 0
   amount: 15
+  keyId: 
+  displayName: 
   prompt: Take Pistol
   pickupSound: {fileID: 8300000, guid: 2326e2bc2e4b18240953096c9cec5549, type: 3}
 --- !u!65 &1336172806039567163
