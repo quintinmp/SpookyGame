@@ -31,6 +31,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 8902134902868623818}
   - {fileID: 4413788309096463670}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -94.512, z: 0}
@@ -224,7 +225,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.509434, g: 0.013984463, b: 0, a: 1}
+      maxColor: {r: 0.3254902, g: 0.011764706, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5120,7 +5121,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.40251565, g: 0.012385097, b: 0, a: 1}
+      maxColor: {r: 0.3254902, g: 0.011764706, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5877,7 +5878,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 2
         minMaxState: 0
-        scalar: 10
+        scalar: 6
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -9793,3 +9794,73 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!1001 &5379304015460884922
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 349084509810654233}
+    m_Modifications:
+    - target: {fileID: 1061604082128703781, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_Name
+      value: BloodChunkParticles
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4079241843423857205, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 4079241843423857205, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
+      value: 24
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+--- !u!4 &8902134902868623818 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3543660035696992368, guid: bd928aa1da3fad945b50bf7698fc04b0, type: 3}
+  m_PrefabInstance: {fileID: 5379304015460884922}
+  m_PrefabAsset: {fileID: 0}

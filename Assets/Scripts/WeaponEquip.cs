@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,8 +12,10 @@ public class WeaponEquip : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip equipSound;
     [SerializeField] private PlayerInput playerInput;
-    [SerializeField] private GunShoot gunShoot;
     [SerializeField] private ThrowableHolder throwableHolder;
+
+    [Header("Guns")]
+    [SerializeField] private GunShoot[] guns;   // slot order: 0 = pistol, 1 = shotgun
 
     private bool _equipped;
     private Coroutine _current;
@@ -20,13 +23,20 @@ public class WeaponEquip : MonoBehaviour
     private float _drop;
     private Vector3 _restPos;
     private InputAction _toggleAction;
+    private InputAction[] _slotActions;
+    private int _slot;
 
     public bool IsEquipped => _equipped;
+    public GunShoot Current => guns[_slot];
+    public IReadOnlyList<GunShoot> Guns => guns;
 
     private void Start()
     {
         _restPos = transform.localPosition;
         _toggleAction = playerInput.actions["ToggleWeapon"];
+        _slotActions = new[] { playerInput.actions["WeaponSlot1"], playerInput.actions["WeaponSlot2"] };
+
+        SetGun(0);
 
         // start lowered, no animation
         _angle = unequipAngle;
@@ -37,29 +47,31 @@ public class WeaponEquip : MonoBehaviour
     private void Update()
     {
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
+        if (!inputActive) return;
 
-        if (inputActive && PlayerInventory.Instance.HasGun && _toggleAction.WasPressedThisFrame())
+        if (PlayerInventory.Instance.HasWeapon(_slot) && _toggleAction.WasPressedThisFrame())
             Toggle();
+
+        for (int i = 0; i < _slotActions.Length; i++)
+            if (_slotActions[i].WasPressedThisFrame()) PressSlot(i);
     }
 
     public void Equip()
     {
-        Animate(0f, 0f);
+        Run(Move(0f, 0f));
         _equipped = true;
-
-        if (equipSound != null && audioSource != null)
-            audioSource.PlayOneShot(equipSound);
+        PlayEquipSound();
     }
 
     public void Unequip()
     {
-        Animate(unequipAngle, unequipDrop);
+        Run(Move(unequipAngle, unequipDrop));
         _equipped = false;
     }
 
     private void Toggle()
     {
-        if (gunShoot != null && gunShoot.IsReloading) return;
+        if (Current.IsReloading) return;
 
         // Holding something: drop it and draw the gun
         if (throwableHolder != null && throwableHolder.IsHolding)
@@ -73,10 +85,54 @@ public class WeaponEquip : MonoBehaviour
         else Equip();
     }
 
-    private void Animate(float targetAngle, float targetDrop)
+    private void PressSlot(int slot)
+    {
+        if (slot >= guns.Length || !PlayerInventory.Instance.HasWeapon(slot)) return;
+        if (Current.IsReloading) return;
+
+        bool holding = throwableHolder != null && throwableHolder.IsHolding;
+        if (holding) throwableHolder.Drop();
+
+        if (_equipped && !holding)
+        {
+            if (slot == _slot) Unequip();
+            else Run(Swap(slot));
+            return;
+        }
+
+        SetGun(slot);
+        Equip();
+    }
+
+    private IEnumerator Swap(int slot)
+    {
+        _equipped = false;
+        yield return Move(unequipAngle, unequipDrop);
+        SetGun(slot);
+        _equipped = true;
+        PlayEquipSound();
+        yield return Move(0f, 0f);
+    }
+
+    private void SetGun(int slot)
+    {
+        _slot = slot;
+        for (int i = 0; i < guns.Length; i++)
+            guns[i].gameObject.SetActive(i == slot);
+    }
+
+    private void PlayEquipSound()
+    {
+        AudioClip clip = Current.EquipClip != null ? Current.EquipClip : equipSound;
+        float clipVolume = Current.EquipClipVolume;
+        if (clip != null && audioSource != null)
+            audioSource.PlayOneShot(clip, clipVolume);
+    }
+
+    private void Run(IEnumerator routine)
     {
         if (_current != null) StopCoroutine(_current);
-        _current = StartCoroutine(Move(targetAngle, targetDrop));
+        _current = StartCoroutine(routine);
     }
 
     private IEnumerator Move(float targetAngle, float targetDrop)

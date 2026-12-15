@@ -59,6 +59,9 @@ public class GunReload : MonoBehaviour
         ApplyPose(to);
     }
 
+    public IEnumerator Raise() => Pose(0f, 1f, raiseDuration);
+    public IEnumerator Lower() => Pose(1f, 0f, lowerDuration);
+
     private void ApplyPose(float k)
     {
         transform.localPosition = _restPos + (Vector3.up * raiseHeight + Vector3.right * sideOffset) * k;

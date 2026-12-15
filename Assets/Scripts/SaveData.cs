@@ -23,11 +23,15 @@ public class SaveData
 
     [Header("Player")]
     public bool hasGun;
+    public bool hasShotgun;
+    public int shellAmmo;
+    public int shotgunRounds;
     public bool hasFlashlight;
     public int pistolAmmo;
     public int roundsInMag;
     public List<string> keys = new List<string>();
     public int health;
+    public int heals;
 }
 
 [Serializable] public struct BoolEntry { public string key; public bool value; }

@@ -7,12 +7,14 @@ public class Hitbox : MonoBehaviour
     [SerializeField] private GameObject killEffect;          // attached to this bone on a killing hit
 
     private EnemyHealth _health;
+    private EnemyWounds _wounds;
 
     public GameObject HitEffectOverride => hitEffectOverride;
 
     private void Awake()
     {
         _health = GetComponentInParent<EnemyHealth>();
+        _wounds = GetComponentInParent<EnemyWounds>();
     }
 
     public void TakeHit(int baseDamage, Vector3 point, Vector3 direction)
@@ -27,5 +29,7 @@ public class Hitbox : MonoBehaviour
             BloodPool pool = GetComponentInParent<BloodPool>();
             if (pool != null) pool.MarkHeadshotKill();
         }
+
+        if (_wounds != null) _wounds.AddWound(point, direction, transform);
     }
 }

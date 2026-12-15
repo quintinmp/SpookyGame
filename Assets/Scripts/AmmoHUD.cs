@@ -3,7 +3,6 @@ using UnityEngine;
 
 public class AmmoHUD : MonoBehaviour
 {
-    [SerializeField] private GunShoot gunShoot;
     [SerializeField] private WeaponEquip weaponEquip;
     [SerializeField] private TextMeshProUGUI magText;
     [SerializeField] private TextMeshProUGUI reserveText;
@@ -27,8 +26,8 @@ public class AmmoHUD : MonoBehaviour
     private Vector3 _magBaseScale;
     private float _magPulse = -1f;   // elapsed time, -1 = not pulsing
 
-    private void OnEnable() => gunShoot.DryFired += OnDryFired;
-    private void OnDisable() => gunShoot.DryFired -= OnDryFired;
+    private void OnEnable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired += OnDryFired; }
+    private void OnDisable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired -= OnDryFired; }
 
     private void Start()
     {
@@ -42,13 +41,13 @@ public class AmmoHUD : MonoBehaviour
     private void Update()
     {
         float dt = Time.unscaledDeltaTime;
-
+        GunShoot gunShoot = weaponEquip.Current;
         // Whole HUD: shown while equipped, hidden in menus
         float target = weaponEquip.IsEquipped && !MenuState.AnyOpen ? 1f : 0f;
         canvasGroup.alpha = Mathf.MoveTowards(canvasGroup.alpha, target, fadeSpeed * dt);
 
         int mag = gunShoot.RoundsInMag;
-        int reserve = PlayerInventory.Instance.PistolAmmo;
+        int reserve = PlayerInventory.Instance.GetAmmo(gunShoot.AmmoType);
         bool jammed = gunShoot.IsJammed;
 
         if (mag != _lastMag) { magText.text = mag.ToString(); _lastMag = mag; }
@@ -69,7 +68,8 @@ public class AmmoHUD : MonoBehaviour
 
     private void OnDryFired()
     {
-        if (!gunShoot.IsJammed && IsOutOfAmmo(gunShoot.RoundsInMag, PlayerInventory.Instance.PistolAmmo))
+        GunShoot gunShoot = weaponEquip.Current;
+        if (!gunShoot.IsJammed && IsOutOfAmmo(gunShoot.RoundsInMag, PlayerInventory.Instance.GetAmmo(gunShoot.AmmoType)))
             _magPulse = 0f;
     }
 

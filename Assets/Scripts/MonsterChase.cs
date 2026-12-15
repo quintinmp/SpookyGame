@@ -73,6 +73,7 @@ public class MonsterChase : MonoBehaviour
 
     [Header("Hit Reaction")]
     public float staggerDuration = 0.8f;   // roughly the Hit clip length
+    [SerializeField] private Collider bodyCollider;   // root capsule: blocks the player, off at death
 
     [Header("Debug")]
     public bool showHitDebug = true;       // live hit window wedge + hit/miss lines
@@ -586,8 +587,7 @@ public class MonsterChase : MonoBehaviour
 
         if (ambientSource != null) ambientSource.Stop();
 
-        foreach (Collider col in GetComponentsInChildren<Collider>())
-            col.enabled = false;
+        if (bodyCollider != null) bodyCollider.enabled = false;
 
         StartCoroutine(BodyFallRoutine());
 

@@ -29,8 +29,10 @@ public class ReloadTimingBar : MonoBehaviour
         SetZone();
     }
 
-    public IEnumerator Run(InputAction pressAction, Action<bool> onResult)
+    public IEnumerator Run(InputAction pressAction, Action<bool> onResult, float duration = 0f, Func<bool> cancel = null)
     {
+        float sweep = duration > 0f ? duration : sweepDuration;
+
         SetZone();
         SetMarker(0f);
         canvasGroup.alpha = 1f;
@@ -39,7 +41,13 @@ public class ReloadTimingBar : MonoBehaviour
         float t = 0f;
         while (t < 1f)
         {
-            t += Time.deltaTime / sweepDuration;
+            if (cancel != null && cancel())
+            {
+                canvasGroup.alpha = 0f;
+                yield break;
+            }
+
+            t += Time.deltaTime / sweep;
             SetMarker(Mathf.Clamp01(t));
 
             if (pressAction.WasPressedThisFrame())

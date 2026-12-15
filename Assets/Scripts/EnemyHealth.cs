@@ -27,9 +27,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(int amount, Vector3 hitPoint, Vector3 hitDirection)
     {
-        if (isDead) return;
-
         SpawnSplatter(hitPoint, hitDirection);
+
+        if (isDead) return;
 
         currentHealth = Mathf.Max(currentHealth - amount, 0);
         Debug.Log($"{name} hit for {amount}. Health: {currentHealth}/{maxHealth}");

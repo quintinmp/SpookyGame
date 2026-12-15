@@ -388,10 +388,10 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4860686853108995138}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.3547857, z: -0, w: 0.93494767}
+  m_LocalRotation: {x: 0, y: 0.35478878, z: 0, w: 0.9349465}
   m_LocalPosition: {x: 79.445, y: 4.738, z: 4.4959865}
-  m_LocalScale: {x: 0.66412, y: 0.66412, z: 0.66412}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 3253708895524062780}
   - {fileID: 8767101940122104896}
@@ -415,8 +415,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
   itemType: 0
   amount: 15
+  keyId: 
+  displayName: 
   prompt: Take Pistol
   pickupSound: {fileID: 8300000, guid: 2326e2bc2e4b18240953096c9cec5549, type: 3}
+  pickupVolume: 1
 --- !u!65 &1336172806039567163
 BoxCollider:
   m_ObjectHideFlags: 0

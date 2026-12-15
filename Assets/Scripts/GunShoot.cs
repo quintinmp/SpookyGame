@@ -27,9 +27,13 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private WeaponEquip weaponEquip;
     [SerializeField] private float gunshotNoiseRadius = 25f;
     [SerializeField] private int damage = 20;
+    [SerializeField] private int pellets = 1;   // pistol 1, shotgun ~8
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private RumblePulse fireRumble = new RumblePulse(0.25f, 0.6f, 0.1f);
-
+    [SerializeField] private LayerMask shootMask = ~0;
+    [SerializeField] private AudioClip equipClip;
+    [SerializeField] private float equipClipVolume = 1f;
+    [SerializeField] private float impactPush = 40f;   // how hard a hit swings hanging things (per pellet)
 
     [Header("Aim")]
     [SerializeField] private float hipSpread = 0.05f;
@@ -38,6 +42,7 @@ public class GunShoot : MonoBehaviour
 
     [Header("Ammo")]
     [SerializeField] private GunReload gunReload;
+    [SerializeField] private AmmoType ammoType = AmmoType.Pistol;
     [SerializeField] private int magazineSize = 15;
     [SerializeField] private int roundsInMag = 0;       // set above 0 to start loaded for testing
     [SerializeField] private float reloadDuration = 1.5f;
@@ -46,9 +51,18 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private Renderer topRound;
     [SerializeField] private ReloadTimingBar reloadBar;
     [SerializeField] private float clearJamDuration = 1f;
+    [SerializeField] private bool loadPerRound;              // shotgun: one bar per shell
+    [SerializeField] private float roundBarDuration = 0.6f;  // bar sweep time per shell
     [SerializeField] private AudioClip clearJamClip;
     [SerializeField] private AudioClip[] jamClips;
+    [SerializeField] private float clearJamVolume = 1f;
     [SerializeField] private AudioSource voiceSource;
+
+    [Header("Action")]
+    [SerializeField] private float fireCooldown = 0f;   // min time between shots
+    [SerializeField] private AudioClip pumpClip;        // set = pump action (racks after shots and reloads)
+    [SerializeField] private float pumpClipVolume = 1f;
+    [SerializeField] private float pumpDelay = 0.25f;   // time after the shot before the pump racks
 
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
@@ -56,17 +70,27 @@ public class GunShoot : MonoBehaviour
 
     public event System.Action DryFired;   // trigger pulled with nothing to fire (empty or jammed)
     public event System.Action Jammed;     // a reload just jammed the gun
+    public AudioClip EquipClip => equipClip;
+    public float EquipClipVolume => equipClipVolume;
+    public AmmoType AmmoType => ammoType;
+
 
     private Coroutine _recoilCurrent;
     private InputAction _shootAction;
     private InputAction _reloadAction;
     private bool _reloading;
     private float _recoil;
+    private Vector3 _spriteBaseScale;
+    private Quaternion _spriteBaseRot;
+    private bool _cancelReload;
+    private float _nextFireTime;
 
     private void Start()
     {
         _shootAction = playerInput.actions["Shoot"];
         _reloadAction = playerInput.actions["Reload"];
+        _spriteBaseScale = muzzleFlashSprite.transform.localScale;
+        _spriteBaseRot = muzzleFlashSprite.transform.localRotation;
         UpdateTopRound();
     }
 
@@ -87,8 +111,13 @@ public class GunShoot : MonoBehaviour
     {
         if (_recoilCurrent != null) StopCoroutine(_recoilCurrent);
         _recoilCurrent = StartCoroutine(Recoil());
-        gunSlide.Pull(roundsInMag == 0);
-        gunEject.Eject();
+        if (pumpClip != null) StartCoroutine(PumpAfterShot());
+        else
+        {
+            gunSlide.Pull(roundsInMag == 0);
+            gunEject.Eject();
+        }
+        _nextFireTime = Time.time + fireCooldown;
         muzzleFlash.Play();
         if (Rumble.Instance != null) Rumble.Instance.Play(fireRumble);
         StartCoroutine(MuzzleLight());
@@ -102,56 +131,85 @@ public class GunShoot : MonoBehaviour
 
         NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
 
-        Vector3 direction = playerCamera.transform.forward;
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
-        direction += new Vector3(
-            Random.Range(-spread, spread),
-            Random.Range(-spread, spread),
-            0f
-        );
-        Ray ray = new Ray(playerCamera.transform.position, direction);
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        for (int i = 0; i < pellets; i++)
+            FirePellet(spread);
+
+    }
+
+    private IEnumerator PumpAfterShot()
+    {
+        bool empty = roundsInMag == 0;
+        yield return new WaitForSeconds(pumpDelay);
+        PlayClip(pumpClip, pumpClipVolume);
+        gunSlide.Pull(empty);
+        gunEject.Eject();
+    }
+    private void FirePellet(float spread)
+    {
+        Transform cam = playerCamera.transform;
+        Vector2 offset = Random.insideUnitCircle * spread;
+        Vector3 direction = (cam.forward + cam.right * offset.x + cam.up * offset.y).normalized;
+
+        Vector3 origin = cam.position;
+        float remaining = range;
+        RaycastHit hit;
+
+        while (true)
         {
-            Debug.Log("Hit: " + hit.collider.gameObject.name);
-            Vector3 position = hit.point + hit.normal * decalOffset;
-            GameObject effectPrefab = hitEffectPrefab;
+            if (!Physics.Raycast(origin, direction, out hit, remaining, shootMask, QueryTriggerInteraction.Ignore))
+                return;
 
-            IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-            if (damageable != null)
+            HangingSway sway = hit.collider.GetComponentInParent<HangingSway>();
+            if (sway != null) sway.Push(direction, impactPush);
+
+            Breakable breakable = hit.collider.GetComponentInParent<Breakable>();
+            if (breakable == null) break;   // normal hit, handled below
+
+            breakable.Break();
+            if (breakable.StopsBullets) return;
+
+            // carry on from just past the hit
+            origin = hit.point + direction * 0.01f;
+            remaining -= hit.distance + 0.01f;
+        }
+
+        Vector3 position = hit.point + hit.normal * decalOffset;
+        GameObject effectPrefab = hitEffectPrefab;
+
+        IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+        if (damageable != null)
+        {
+            if (damageable.HitEffectPrefab != null)
+                effectPrefab = damageable.HitEffectPrefab;
+
+            if (hit.collider.TryGetComponent(out Hitbox hitbox))
             {
-                if (damageable.HitEffectPrefab != null)
-                    effectPrefab = damageable.HitEffectPrefab;
-
-                if (hit.collider.TryGetComponent(out Hitbox hitbox))
-                {
-                    hitbox.TakeHit(damage, hit.point, direction.normalized);
-                    if (hitbox.HitEffectOverride != null)
-                        effectPrefab = hitbox.HitEffectOverride;
-                }
-                else
-                {
-                    damageable.TakeDamage(damage, hit.point, direction.normalized);
-                }
+                hitbox.TakeHit(damage, hit.point, direction);
+                if (hitbox.HitEffectOverride != null)
+                    effectPrefab = hitbox.HitEffectOverride;
             }
             else
             {
-                Quaternion rotation = Quaternion.LookRotation(-hit.normal);
-                rotation *= Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
-                GameObject decalPrefab = debugBloodDecals && debugBloodPrefab != null ? debugBloodPrefab : bulletHolePrefab;
-                GameObject hole = Instantiate(decalPrefab, position, rotation);
-
-                if (hit.collider.TryGetComponent(out Renderer hitRenderer)
-                    && hole.TryGetComponent(out DecalProjector projector))
-                    projector.renderingLayerMask = hitRenderer.renderingLayerMask;
-
-                DecalSplitter.SplitAcrossSurfaces(hole, hit.collider, ~0);
-                hole.transform.SetParent(hit.collider.transform, true);
+                damageable.TakeDamage(damage, hit.point, direction);
             }
+        }
+        else
+        {
+            Quaternion rotation = Quaternion.LookRotation(-hit.normal);
+            rotation *= Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+            GameObject decalPrefab = debugBloodDecals && debugBloodPrefab != null ? debugBloodPrefab : bulletHolePrefab;
+            GameObject hole = Instantiate(decalPrefab, position, rotation);
 
-            Quaternion effectRotation = Quaternion.LookRotation(hit.normal);
-            Instantiate(effectPrefab, position, effectRotation);
+            if (hit.collider.TryGetComponent(out Renderer hitRenderer)
+                && hole.TryGetComponent(out DecalProjector projector))
+                projector.renderingLayerMask = hitRenderer.renderingLayerMask;
+
+            DecalSplitter.SplitAcrossSurfaces(hole, hit.collider, ~0);
+            hole.transform.SetParent(hit.collider.transform, true);
         }
 
+        Instantiate(effectPrefab, position, Quaternion.LookRotation(hit.normal));
     }
 
     private IEnumerator Recoil()
@@ -195,11 +253,13 @@ public class GunShoot : MonoBehaviour
 
     private IEnumerator MuzzleSprite()
     {
-        muzzleFlashSprite.transform.localScale = new Vector3(0.22f, 0.22f, 0.22f);
+        Transform t = muzzleFlashSprite.transform;
+        t.localScale = _spriteBaseScale;
+        t.localRotation = _spriteBaseRot * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
+
         Color c = muzzleFlashSprite.color;
         c.a = 1f;
         muzzleFlashSprite.color = c;
-        muzzleFlashSprite.transform.localRotation = Quaternion.Euler(0f, 90f, Random.Range(0f, 360f));
         yield return new WaitForSeconds(spriteDuration);
         c.a = 0f;
         muzzleFlashSprite.color = c;
@@ -213,7 +273,8 @@ public class GunShoot : MonoBehaviour
             return;
         }
 
-        if (_reloading) return;
+        if (_reloading) { _cancelReload = true; return; }
+        if (Time.time < _nextFireTime) return;
 
         if (roundsInMag <= 0)
         {
@@ -229,6 +290,7 @@ public class GunShoot : MonoBehaviour
 
     private void TryReload()
     {
+        if (Time.time < _nextFireTime) return;
         if (_jammed)
         {
             StartCoroutine(ClearJam());
@@ -236,9 +298,9 @@ public class GunShoot : MonoBehaviour
         }
         if (_reloading) return;
         if (roundsInMag >= magazineSize) return;
-        if (PlayerInventory.Instance.PistolAmmo <= 0) return;
+        if (PlayerInventory.Instance.GetAmmo(ammoType) <= 0) return;
 
-        StartCoroutine(Reload());
+        StartCoroutine(loadPerRound ? ReloadPerRound() : Reload());
     }
 
     private IEnumerator Reload()
@@ -255,7 +317,7 @@ public class GunShoot : MonoBehaviour
 
         yield return gunReload.PlayIn();
 
-        int taken = PlayerInventory.Instance.TakePistolAmmo(magazineSize - roundsInMag);
+        int taken = PlayerInventory.Instance.TakeAmmo(ammoType, magazineSize - roundsInMag);
         roundsInMag += taken;
         if (hit)
         {
@@ -274,17 +336,66 @@ public class GunShoot : MonoBehaviour
         _reloading = false;
     }
 
+    private IEnumerator ReloadPerRound()
+    {
+        int loaded = 0;
+        _reloading = true;
+        _cancelReload = false;
+
+        yield return gunReload.Raise();
+
+        bool jammed = false;
+        while (roundsInMag < magazineSize && PlayerInventory.Instance.GetAmmo(ammoType) > 0)
+        {
+            PlayClip(reloadClip);
+
+            bool hit = false;
+            yield return reloadBar.Run(_reloadAction, r => hit = r, roundBarDuration, () => _cancelReload);
+            if (_cancelReload) break;
+
+            // the shell goes in either way; a miss jams on it
+            roundsInMag += PlayerInventory.Instance.TakeAmmo(ammoType, 1);
+            UpdateTopRound();
+            loaded++;
+
+            if (!hit)
+            {
+                PlayVoice(jamClips);
+                jammed = true;
+                break;
+            }
+        }
+
+        yield return gunReload.Lower();
+
+        if (jammed)
+        {
+            _jammed = true;
+            Jammed?.Invoke();
+            gunSlide.Jam();
+            gunReload.SetJamVisual(true);
+        }
+        else if (loaded > 0)
+        {
+            if (gunSlide.IsLocked) gunSlide.Release();   // was empty: pump goes forward
+            else gunSlide.Pull();                        // already had shells: full rack
+            PlayClip(pumpClip);
+        }
+
+        _reloading = false;
+    }
+
     public void LoadRounds(int count)
     {
         roundsInMag = Mathf.Clamp(count, 0, magazineSize);
         UpdateTopRound();
     }
 
-    private void PlayClip(AudioClip clip)
+    private void PlayClip(AudioClip clip, float volume = 1f)
     {
         if (clip == null || audioSource == null) return;
         audioSource.pitch = 1f;   // Shoot() randomizes pitch, reset for these
-        audioSource.PlayOneShot(clip);
+        audioSource.PlayOneShot(clip, volume);
     }
 
     private void PlayVoice(AudioClip[] clips)
