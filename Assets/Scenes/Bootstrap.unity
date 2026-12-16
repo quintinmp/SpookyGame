@@ -15143,10 +15143,10 @@ MonoBehaviour:
   controller: {fileID: 2841901498961915400}
   input: {fileID: 1691010437310281999}
   characterController: {fileID: 3340168612756082611}
-  maxStamina: 5
+  maxStamina: 12
   regenDelay: 1
   regenRate: 1
-  exhaustedDuration: 4
+  exhaustedDuration: 3
   pantSource: {fileID: 1764718721}
   pantVolume: 0.8
   pantFadeOut: 1

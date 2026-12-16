@@ -77,6 +77,10 @@ public class MonsterChase : MonoBehaviour
 
     [Header("Debug")]
     public bool showHitDebug = true;       // live hit window wedge + hit/miss lines
+    [Tooltip("Logs one report to the Console if this enemy stops getting anywhere")]
+    public bool logWhenStuck = false;
+    [Tooltip("Seconds without progress, on top of its normal idle waits, before it counts as stuck")]
+    public float stuckTime = 6f;
 
     private bool wasChasing;
     private float lastStingTime = -Mathf.Infinity;
@@ -105,6 +109,9 @@ public class MonsterChase : MonoBehaviour
     private PlayerCrouch playerCrouch;
     private bool riserActive;
     private Coroutine riserFade;
+    private Vector3 stuckAnchor;           // where it was when it last made progress
+    private float stuckSince;
+    private bool stuckLogged;
 
     public float Awareness => awareness;
 
@@ -115,6 +122,9 @@ public class MonsterChase : MonoBehaviour
         if (health == null) health = GetComponent<EnemyHealth>();
         if (health != null) health.OnDamaged += HandleDamaged;
         if (health != null) health.OnDied += HandleDied;
+
+        stuckAnchor = transform.position;
+        stuckSince = Time.time;
     }
 
     void OnDisable()
@@ -146,6 +156,8 @@ public class MonsterChase : MonoBehaviour
 
     void Update()
     {
+        if (logWhenStuck && !stuckLogged) CheckStuck();
+
         if (isAttacking || isStaggered) return;
 
         float distance = target != null
@@ -295,14 +307,17 @@ public class MonsterChase : MonoBehaviour
     {
         agent.speed = walkSpeed;
 
-        if (!agent.pathPending && agent.remainingDistance < 0.5f)
+        bool arrived = !agent.pathPending && agent.remainingDistance < 0.5f;
+        if (arrived && !agent.isStopped)
         {
-            if (!agent.isStopped)
-            {
-                agent.isStopped = true;
-                agent.velocity = Vector3.zero;
-            }
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
 
+        // Standing still for any reason counts as waiting, not just arriving. A moved
+        // crate can re-carve the NavMesh and leave it short of its destination.
+        if (arrived || agent.isStopped || agent.velocity.sqrMagnitude < 0.01f)
+        {
             wanderTimer += Time.deltaTime;
             if (wanderTimer >= wanderInterval)
             {
@@ -500,14 +515,21 @@ public class MonsterChase : MonoBehaviour
     {
         agent.speed = investigateSpeed;
 
-        if (!agent.pathPending && agent.remainingDistance < 0.5f)
+        // Pause on arrival, un-pause if it still has distance to cover
+        bool arrived = !agent.pathPending && agent.remainingDistance < 0.5f;
+        if (arrived && !agent.isStopped)
         {
-            if (!agent.isStopped)
-            {
-                agent.isStopped = true;
-                agent.velocity = Vector3.zero;
-            }
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+        }
+        else if (!arrived && agent.isStopped)
+        {
+            agent.isStopped = false;
+        }
 
+        // Also gives up if it can't get there
+        if (arrived || agent.velocity.sqrMagnitude < 0.01f)
+        {
             investigateTimer += Time.deltaTime;
             if (investigateTimer >= investigateWaitTime)
             {
@@ -599,5 +621,101 @@ public class MonsterChase : MonoBehaviour
         yield return new WaitForSeconds(bodyFallDelay);
         if (voiceSource != null && bodyFallClip != null)
             voiceSource.PlayOneShot(bodyFallClip);
+    }
+
+    // ---- Stuck report (debug only, never changes behaviour) ----
+
+    void CheckStuck()
+    {
+        // Moving more than half a metre, or finishing an attack, counts as progress
+        if ((transform.position - stuckAnchor).sqrMagnitude > 0.25f)
+        {
+            stuckAnchor = transform.position;
+            stuckSince = Time.time;
+        }
+        stuckSince = Mathf.Max(stuckSince, lastAttackTime);
+
+        float normalWait = Mathf.Max(wanderInterval, investigateWaitTime);
+        if (Time.time - stuckSince < normalWait + stuckTime) return;
+
+        stuckLogged = true;
+        LogStuckReport();
+    }
+
+    void LogStuckReport()
+    {
+        float distance = target != null
+            ? Vector3.Distance(transform.position, target.position)
+            : Mathf.Infinity;
+        bool canSee = CanSeePlayer(distance);
+        bool chasing = Time.time - lastSeenTime <= loseTrackTime;
+
+        string state = isAttacking ? "Attacking"
+            : isStaggered ? "Staggered"
+            : chasing ? "Chasing"
+            : canSee && awareness >= suspiciousThreshold ? "Suspicious (staring)"
+            : isInvestigating ? "Investigating"
+            : "Wandering";
+
+        string report = $"state: {state}, awareness {awareness:F2}, sees player: {canSee}, player distance {distance:F1}\n"
+            + $"position: {transform.position}, wander timer {wanderTimer:F1}/{wanderInterval}\n";
+        string cause;
+
+        if (!agent.enabled || !agent.isOnNavMesh)
+        {
+            cause = "NOT ON THE NAVMESH";
+            report += $"agent enabled: {agent.enabled}, on NavMesh: {agent.isOnNavMesh}\n";
+        }
+        else
+        {
+            float remaining = agent.remainingDistance;
+            bool hasFurtherToGo = !agent.pathPending && remaining >= 0.5f;
+
+            if (isAttacking || isStaggered)
+                cause = "LOGIC: attack/stagger started and never finished";
+            else if (agent.isStopped && hasFurtherToGo)
+                cause = "LOGIC: agent is paused partway along a path";
+            else if (hasFurtherToGo && remaining <= agent.stoppingDistance + 0.05f)
+                cause = "SETTING: Stopping Distance is too big, it must be under 0.5";
+            else if (agent.speed <= 0.01f)
+                cause = "SETTING: move speed is 0";
+            else if (agent.pathPending)
+                cause = "PATH: still waiting for a path";
+            else if (agent.pathStatus != NavMeshPathStatus.PathComplete)
+                cause = "PATH: can't fully reach its destination";
+            else if (hasFurtherToGo && agent.desiredVelocity.magnitude > 0.1f)
+                cause = "BLOCKED: trying to move but something is holding it (see nearby)";
+            else
+                cause = "UNCLEAR: see details";
+
+            report += $"isStopped: {agent.isStopped}, speed {agent.speed}, "
+                + $"wants to move {agent.desiredVelocity.magnitude:F2}, actually moving {agent.velocity.magnitude:F2}\n"
+                + $"destination: {agent.destination}, remaining {remaining:F2}, stopping distance {agent.stoppingDistance}\n"
+                + $"path: {agent.pathStatus}, has path {agent.hasPath}, pending {agent.pathPending}\n";
+
+            // Cyan line to where it was trying to go (Scene view, or Game view with Gizmos on)
+            Debug.DrawLine(transform.position, agent.destination, Color.cyan, 30f);
+        }
+
+        report += $"nearby: {NearbyColliders()}";
+
+        // Passing gameObject means clicking the log highlights this enemy
+        Debug.LogWarning($"[STUCK] {name}: {cause}\n{report}", gameObject);
+    }
+
+    string NearbyColliders()
+    {
+        float radius = agent.radius + 0.3f;
+        Vector3 bottom = transform.position + Vector3.up * (radius + 0.1f);   // skips most of the floor
+        Vector3 top = transform.position + Vector3.up * Mathf.Max(radius + 0.1f, agent.height - radius);
+
+        string names = "";
+        foreach (Collider c in Physics.OverlapCapsule(bottom, top, radius, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (c.transform.IsChildOf(transform)) continue;
+            if (names != "") names += ", ";
+            names += $"{c.name} ({LayerMask.LayerToName(c.gameObject.layer)})";
+        }
+        return names == "" ? "nothing" : names;
     }
 }

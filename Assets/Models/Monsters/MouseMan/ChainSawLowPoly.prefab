@@ -48,6 +48,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f425101d7f68eac4186b79328f89b01c, type: 2}
+    - target: {fileID: -7511558181221131132, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3265710aa5e96f34dbf686e9b5529bce, type: 2}
+    - target: {fileID: -7511558181221131132, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 142c4b8f13f93e4469c6a6e6a25480fa, type: 2}
     - target: {fileID: 919132149155446097, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
       propertyPath: m_Name
       value: ChainSawLowPoly
@@ -55,5 +67,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4103122073327909047}
   m_SourcePrefab: {fileID: 100100000, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+--- !u!1 &3360394141185889625 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c29193b5e8680fc49ab0cfefbde4c17e, type: 3}
+  m_PrefabInstance: {fileID: 2478085333439047688}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4103122073327909047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3360394141185889625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f8339fa6047a734d951dc975c4ff181, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChainsawRunning
+  exhaustSmoke: {fileID: 0}
+  health: {fileID: 0}
+  shakePosition: 0.01
+  shakeRotation: 1
+  shakeSpeed: 55
