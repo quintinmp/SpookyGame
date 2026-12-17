@@ -6198,7 +6198,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 74.34303
+      value: 75.72
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6206,7 +6206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 21.745419
+      value: 22.42
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6253,6 +6253,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 8f504643de2d51847856bf3f74f00e6e, type: 2}
     - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bfeeb378b5eefa3449590df7c48f1d97, type: 2}
+    - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 3511325375820423461, guid: 2297ab49ff663e34da7bc8b999906aac, type: 3}
+    - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[5]'
       value: 
       objectReference: {fileID: 2100000, guid: 9915efade30f6614b8d5670e6d525f24, type: 2}
@@ -6265,13 +6273,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 8f504643de2d51847856bf3f74f00e6e, type: 2}
     - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      propertyPath: 'm_Materials.Array.data[8]'
+      value: 
+      objectReference: {fileID: -1997135728123250083, guid: 5044ee937080e364eb9a91e12473d8ff, type: 3}
+    - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[9]'
       value: 
       objectReference: {fileID: 2100000, guid: f07583ea300ea4345bb4dd2b34ba4696, type: 2}
     - target: {fileID: -6509604300537316439, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[10]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8ed1383d45663864498cb5a110ccd46d, type: 2}
+      objectReference: {fileID: 2100000, guid: 731c9203546a9a8488b43cbe56a7ee4c, type: 2}
     - target: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_Name
       value: MouseMan
@@ -6385,11 +6397,11 @@ MonoBehaviour:
   wanderInterval: 4
   walkSpeed: 1
   runSpeed: 2.5
-  detectionRange: 10
+  detectionRange: 20
   viewAngle: 120
-  eyeHeight: 1.6
+  eyeHeight: 2.5
   playerAimHeight: 1
-  loseTrackTime: 3
+  loseTrackTime: 4
   sightMask:
     serializedVersion: 2
     m_Bits: 329
@@ -6402,7 +6414,7 @@ MonoBehaviour:
   hitAngle: 60
   damage: 34
   voiceSource: {fileID: 1833448870878480569}
-  spottedSting: {fileID: 8300000, guid: ba3307930a9a5244fb40fb0c70755be4, type: 3}
+  spottedSting: {fileID: 0}
   stingCooldown: 8
   swingClip: {fileID: 8300000, guid: 09dcaaed0084bb944bc64a69d387c4b4, type: 3}
   swingVolume: 2
@@ -6434,6 +6446,8 @@ MonoBehaviour:
   staggerDuration: 0.4
   bodyCollider: {fileID: 8296248529678445053}
   showHitDebug: 1
+  logWhenStuck: 1
+  stuckTime: 6
 --- !u!195 &5784581238171472121
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -6468,7 +6482,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e523c225bf45e054aa081a837c87cd54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 100
+  maxHealth: 120
   hitEffectPrefab: {fileID: 5154630602789873854, guid: 2c7703a1e4d1c8b479edd2e62e072d12, type: 3}
   bloodDecals:
   - {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
@@ -6627,7 +6641,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7bad0dab1809e04db2b92f9a7778dd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersistentID
-  id: 40f9b7d97afa4aba94b8b1c194855f65
+  id: cccf52afdc1e4e3497405e9f2d0be980
 --- !u!114 &8655179677006282981
 MonoBehaviour:
   m_ObjectHideFlags: 0
