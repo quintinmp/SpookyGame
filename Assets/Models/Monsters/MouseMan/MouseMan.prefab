@@ -991,7 +991,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioOcclusion
   occluderLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 0
   clearCutoff: 22000
   blockedCutoff: 1000
   checkInterval: 0.1
@@ -6265,7 +6265,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioOcclusion
   occluderLayers:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 0
   clearCutoff: 22000
   blockedCutoff: 1000
   checkInterval: 0.1
@@ -6541,19 +6541,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.04186257
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9991234
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6561,7 +6561,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -544.798
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -6866,6 +6866,13 @@ MonoBehaviour:
   investigateWaitTime: 4
   staggerDuration: 0.4
   bodyCollider: {fileID: 8296248529678445053}
+  deathStates:
+  - die
+  - die2
+  - die3
+  - die4
+  - die5
+  - die6
   showHitDebug: 1
   logWhenStuck: 1
   stuckTime: 6
@@ -7180,6 +7187,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeadlessRevive
   reviveDelay: 6
   reviveHealth: 100
+  reviveChance: 0.25
+  reviveDelayRange: {x: 3, y: 9}
   headlessController: {fileID: 22100000, guid: fb42870890d958846a72fc79c6b4d676, type: 2}
   getUpDuration: 8
   headlessRunSpeed: 4
