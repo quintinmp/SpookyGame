@@ -75,6 +75,9 @@ public class MonsterChase : MonoBehaviour
     public float staggerDuration = 0.8f;   // roughly the Hit clip length
     [SerializeField] private Collider bodyCollider;   // root capsule: blocks the player, off at death
 
+    [Header("Death")]
+    [SerializeField] private string[] deathStates = { "Death" }; 
+
     [Header("Debug")]
     public bool showHitDebug = true;       // live hit window wedge + hit/miss lines
     [Tooltip("Logs one report to the Console if this enemy stops getting anywhere")]
@@ -597,7 +600,8 @@ public class MonsterChase : MonoBehaviour
         animator.ResetTrigger("Attack");
         animator.ResetTrigger("Hit");
         animator.SetFloat("Speed", 0f);
-        animator.SetTrigger("Die");
+        string state = deathStates[Random.Range(0, deathStates.Length)];
+        animator.CrossFade(state, 0.1f);
 
         if (voiceSource != null && deathClip != null)
         {

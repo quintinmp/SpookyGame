@@ -5,6 +5,8 @@ public class HeadlessRevive : MonoBehaviour
 {
     [SerializeField] private float reviveDelay = 4f;
     [SerializeField] private int reviveHealth = 100;
+    [SerializeField, Range(0f, 1f)] private float reviveChance = 1f;
+    [SerializeField] private Vector2 reviveDelayRange = new Vector2(3f, 8f);   // min, max seconds
     [SerializeField] private RuntimeAnimatorController headlessController;
     [SerializeField] private float getUpDuration = 2f;    // roughly the GetUp clip length
     [SerializeField] private float headlessRunSpeed = 4f;
@@ -17,14 +19,16 @@ public class HeadlessRevive : MonoBehaviour
 
     public void Begin()
     {
-        if (started) return;   // only ever comes back once
+        if (started) return;   // only ever rolls once
         started = true;
+
+        if (Random.value > reviveChance) return;   // stays dead
         StartCoroutine(ReviveRoutine());
     }
 
     IEnumerator ReviveRoutine()
     {
-        yield return new WaitForSeconds(reviveDelay);
+        yield return new WaitForSeconds(Random.Range(reviveDelayRange.x, reviveDelayRange.y));
 
         Animator animator = GetComponent<Animator>();
 

@@ -62,6 +62,9 @@ public class Hitbox : MonoBehaviour
         FlyingParts flying = GetComponentInParent<FlyingParts>();
         if (flying != null) flying.Launch(direction);
 
+        GibBurst gibs = GetComponentInParent<GibBurst>();
+        if (gibs != null) gibs.Burst(direction);
+
         HeadlessRevive revive = GetComponentInParent<HeadlessRevive>();
         if (revive != null) revive.Begin();
     }

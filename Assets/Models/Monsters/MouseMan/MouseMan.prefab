@@ -6626,15 +6626,15 @@ PrefabInstance:
     - target: {fileID: 1630794972795428178, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8f504643de2d51847856bf3f74f00e6e, type: 2}
+      objectReference: {fileID: 2100000, guid: 74393aa6695187c4c91fbf849a92973d, type: 2}
     - target: {fileID: 1630794972795428178, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 9915efade30f6614b8d5670e6d525f24, type: 2}
+      objectReference: {fileID: 2100000, guid: b518e3c7ba16a924a8935ff60153e07d, type: 2}
     - target: {fileID: 1630794972795428178, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 8f504643de2d51847856bf3f74f00e6e, type: 2}
+      objectReference: {fileID: 2100000, guid: 74393aa6695187c4c91fbf849a92973d, type: 2}
     - target: {fileID: 1630794972795428178, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
@@ -6783,6 +6783,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7812851157148491853}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2156355355762693369}
   m_SourcePrefab: {fileID: 100100000, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
 --- !u!4 &1767584423053933490 stripped
 Transform:
@@ -7185,6 +7188,30 @@ MonoBehaviour:
   headlessSwingClip: {fileID: 8300000, guid: 4083a93467cba0249a6ad70dbf441faf, type: 3}
   headlessChaseClips:
   - {fileID: 8300000, guid: 40ae9fd5a4f42994283a32aed0178fd2, type: 3}
+--- !u!114 &2156355355762693369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4826513615778361506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faec914426f37e14cb97cfd54bd76791, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GibBurst
+  gibPrefabs:
+  - {fileID: 8425734604417940822, guid: 240a03213f4b53f40812a492a10e947f, type: 3}
+  - {fileID: 2791888529302179190, guid: f9cd7670fdd9b34408384d2c83e4e861, type: 3}
+  - {fileID: 6075574916243656037, guid: ac06e08605c091f4a95814bd50ab64e5, type: 3}
+  - {fileID: 9054036438570152810, guid: 1e63d20db2229a740b28f48fdcf5784b, type: 3}
+  spawnPoint: {fileID: 3438360386043795827}
+  countRange: {x: 6, y: 10}
+  upSpeed: 3
+  pushSpeed: 2
+  randomSpeed: 2.5
+  spin: 15
+  spawnSpread: 0.1
 --- !u!4 &5309999199280851480 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
