@@ -24,9 +24,9 @@ RenderSettings:
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 0
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -2736,6 +2736,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 869131819568062213, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.1081533
+      objectReference: {fileID: 0}
+    - target: {fileID: 869131819568062213, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.174
+      objectReference: {fileID: 0}
     - target: {fileID: 1175974479175282817, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: MaxDistance
       value: 8
@@ -2752,13 +2760,21 @@ PrefabInstance:
       propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1535494568780950560, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a5a3823a61e2c3840b5868db35d88fa1, type: 2}
+    - target: {fileID: 1787947587460034627, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -11.601
+      objectReference: {fileID: 0}
     - target: {fileID: 1794997238938446223, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 65.82476
       objectReference: {fileID: 0}
     - target: {fileID: 1794997238938446223, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.1000004
+      value: 3.119663
       objectReference: {fileID: 0}
     - target: {fileID: 1794997238938446223, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2796,6 +2812,10 @@ PrefabInstance:
       propertyPath: m_RenderingLayerMask
       value: 256
       objectReference: {fileID: 0}
+    - target: {fileID: 2124386091630014049, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8fd582f52e0365d4ca442858ba87c2a3, type: 2}
     - target: {fileID: 2716668882936586661, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_Name
       value: Elevator
@@ -2820,6 +2840,14 @@ PrefabInstance:
       propertyPath: m_PlayOnAwake
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7209141658676815203, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9b404777ef18bd449b9b36fc1b3d150c, type: 2}
+    - target: {fileID: 9212768807237649250, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 890d3fef0e3877f4e9c5d3f043311697, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4093,6 +4121,7 @@ MonoBehaviour:
   pumpClip: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   pumpClipVolume: 0.2
   pumpDelay: 0.35
+  headBurstPellets: 3
   debugBloodDecals: 0
   debugBloodPrefab: {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
 --- !u!114 &855650765
@@ -4415,19 +4444,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 76.60001
+      value: -15.23
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.896
+      value: -5.95
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.05
+      value: -17.71
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.86108816
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalRotation.x
@@ -4435,7 +4464,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.50845563
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430818, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: m_LocalRotation.z
@@ -4463,7 +4492,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: field of view
-      value: 75
+      value: 60.000004
       objectReference: {fileID: 0}
     - target: {fileID: 9005220659476430821, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
       propertyPath: far clip plane
@@ -4477,6 +4506,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainCamera
       objectReference: {fileID: 0}
+    - target: {fileID: 9018249871969862650, guid: 2d3a85ecde41a8246a79669975912b74, type: 3}
+      propertyPath: CustomBlends
+      value: 
+      objectReference: {fileID: 11400000, guid: db8776c737a8875498523819b7af7e4d, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15143,10 +15176,10 @@ MonoBehaviour:
   controller: {fileID: 2841901498961915400}
   input: {fileID: 1691010437310281999}
   characterController: {fileID: 3340168612756082611}
-  maxStamina: 5
+  maxStamina: 12
   regenDelay: 1
   regenRate: 1
-  exhaustedDuration: 4
+  exhaustedDuration: 3
   pantSource: {fileID: 1764718721}
   pantVolume: 0.8
   pantFadeOut: 1

@@ -98,4 +98,9 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         isDead = true;
         currentHealth = 0;
     }
+    public void Revive(int health)
+    {
+        isDead = false;
+        currentHealth = Mathf.Clamp(health, 1, maxHealth);
+    }
 }

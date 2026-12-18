@@ -1,0 +1,64 @@
+using System.Collections;
+using UnityEngine;
+
+public class HeadlessRevive : MonoBehaviour
+{
+    [SerializeField] private float reviveDelay = 4f;
+    [SerializeField] private int reviveHealth = 100;
+    [SerializeField, Range(0f, 1f)] private float reviveChance = 1f;
+    [SerializeField] private Vector2 reviveDelayRange = new Vector2(3f, 8f);   // min, max seconds
+    [SerializeField] private RuntimeAnimatorController headlessController;
+    [SerializeField] private float getUpDuration = 2f;    // roughly the GetUp clip length
+    [SerializeField] private float headlessRunSpeed = 4f;
+    [SerializeField] private AudioSource silenceOnRevive;
+    [SerializeField] private AudioClip headlessDeathClip;
+    [SerializeField] private AudioClip headlessSwingClip;
+    [SerializeField] private AudioClip[] headlessChaseClips;
+
+    private bool started;
+
+    public void Begin()
+    {
+        if (started) return;   // only ever rolls once
+        started = true;
+
+        if (Random.value > reviveChance) return;   // stays dead
+        StartCoroutine(ReviveRoutine());
+    }
+
+    IEnumerator ReviveRoutine()
+    {
+        yield return new WaitForSeconds(Random.Range(reviveDelayRange.x, reviveDelayRange.y));
+
+        Animator animator = GetComponent<Animator>();
+
+        // Where the body is actually lying (read before the swap resets the pose)
+        Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+        Vector3? lying = hips != null ? hips.position : (Vector3?)null;
+
+        if (headlessController != null) animator.runtimeAnimatorController = headlessController;
+        yield return null;
+
+        // Move the root under the body in the same frame the get-up starts
+        if (lying.HasValue)
+            transform.position = new Vector3(lying.Value.x, transform.position.y, lying.Value.z);
+        animator.Play("GetUp");
+
+        yield return new WaitForSeconds(getUpDuration);
+
+        MonsterChase chase = GetComponent<MonsterChase>();
+        chase.runSpeed = headlessRunSpeed;
+        chase.deathClip = headlessDeathClip;
+        chase.swingClip = headlessSwingClip;
+        chase.chaseClips = headlessChaseClips;
+
+        GetComponent<EnemyHealth>().Revive(reviveHealth);
+        chase.Revive();
+
+        if (silenceOnRevive != null)
+        {
+            silenceOnRevive.Stop();
+            silenceOnRevive.enabled = false;   // nothing can start it again
+        }
+    }
+}

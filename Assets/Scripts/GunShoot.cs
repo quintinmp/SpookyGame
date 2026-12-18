@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
@@ -63,6 +64,7 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private AudioClip pumpClip;        // set = pump action (racks after shots and reloads)
     [SerializeField] private float pumpClipVolume = 1f;
     [SerializeField] private float pumpDelay = 0.25f;   // time after the shot before the pump racks
+    [SerializeField] private int headBurstPellets = 0;   // 0 = never bursts heads; shotgun 2-3
 
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
@@ -84,6 +86,7 @@ public class GunShoot : MonoBehaviour
     private Quaternion _spriteBaseRot;
     private bool _cancelReload;
     private float _nextFireTime;
+    private readonly Dictionary<Hitbox, int> _headHits = new Dictionary<Hitbox, int>();
 
     private void Start()
     {
@@ -132,8 +135,16 @@ public class GunShoot : MonoBehaviour
         NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
+        _headHits.Clear();
         for (int i = 0; i < pellets; i++)
             FirePellet(spread);
+
+        if (headBurstPellets > 0)
+        {
+            foreach (var pair in _headHits)
+                if (pair.Value >= headBurstPellets && pair.Key.IsDead)
+                    pair.Key.HeadBurst(playerCamera.transform.forward);
+        }
 
     }
 
@@ -185,6 +196,9 @@ public class GunShoot : MonoBehaviour
 
             if (hit.collider.TryGetComponent(out Hitbox hitbox))
             {
+                if (headBurstPellets > 0 && hitbox.IsHead)
+                    _headHits[hitbox] = _headHits.TryGetValue(hitbox, out int count) ? count + 1 : 1;
+
                 hitbox.TakeHit(damage, hit.point, direction);
                 if (hitbox.HitEffectOverride != null)
                     effectPrefab = hitbox.HitEffectOverride;
