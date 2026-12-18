@@ -115,6 +115,7 @@ public class MonsterChase : MonoBehaviour
     private Vector3 stuckAnchor;           // where it was when it last made progress
     private float stuckSince;
     private bool stuckLogged;
+    private AnimatronicLook headLook;
 
     public float Awareness => awareness;
 
@@ -142,6 +143,7 @@ public class MonsterChase : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
         footsteps = GetComponent<AudioSource>();
+        headLook = GetComponent<AnimatronicLook>();
         startPosition = transform.position;
         wanderTimer = wanderInterval;
 
@@ -184,6 +186,9 @@ public class MonsterChase : MonoBehaviour
         wasChasing = chasing;
 
         bool suspicious = !chasing && canSee && awareness >= suspiciousThreshold;
+
+        if (headLook != null)
+            headLook.SetTracking(canSee && (chasing || awareness >= suspiciousThreshold));
 
         // Lost sight while suspicious: go check where it last saw something
         if (sawLastFrame && !canSee && !chasing && awareness >= suspiciousThreshold)
@@ -587,6 +592,7 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDied()
     {
+        if (headLook != null) headLook.SetTracking(false);
         StopRiser();
         StopAllCoroutines();
         isAttacking = false;
