@@ -53,9 +53,15 @@ public class ChainsawRunning : MonoBehaviour
 
     private void Stop()
     {
+        if (!_running) return;   // already stopped; a second death leaves it alone
         _running = false;
-        transform.localPosition = _basePos;
-        transform.localRotation = _baseRot;
+
+        // Only snap back while it's still held. Once dropped, local = world, which would teleport it.
+        if (transform.parent != null)
+        {
+            transform.localPosition = _basePos;
+            transform.localRotation = _baseRot;
+        }
 
         if (exhaustSmoke != null)
             exhaustSmoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);

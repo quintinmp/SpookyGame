@@ -622,6 +622,23 @@ public class MonsterChase : MonoBehaviour
         if (voiceSource != null && bodyFallClip != null)
             voiceSource.PlayOneShot(bodyFallClip);
     }
+    public void Revive()
+    {
+        enabled = true;                                   // OnEnable re-subscribes to health/hearing
+        if (bodyCollider != null) bodyCollider.enabled = true;
+
+        agent.enabled = true;
+        agent.Warp(transform.position);
+        agent.isStopped = false;
+
+        // Comes back already hunting the player
+        awareness = 1f;
+        lastSeenTime = Time.time;
+        lastKnownPosition = target != null ? target.position : transform.position;
+        isInvestigating = false;
+
+        if (ambientSource != null) ambientSource.Play();
+    }
 
     // ---- Stuck report (debug only, never changes behaviour) ----
 

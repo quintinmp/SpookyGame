@@ -4121,6 +4121,7 @@ MonoBehaviour:
   pumpClip: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   pumpClipVolume: 0.2
   pumpDelay: 0.35
+  headBurstPellets: 3
   debugBloodDecals: 0
   debugBloodPrefab: {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
 --- !u!114 &855650765
