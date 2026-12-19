@@ -55,8 +55,18 @@ namespace StarterAssets
 		[Tooltip("How far in degrees can you move the camera down")]
 		public float BottomClamp = -90.0f;
 
-		// cinemachine
-		private float _cinemachineTargetPitch;
+        [Header("Gamepad Look")]
+        [Tooltip("Degrees per second at full stick tilt")]
+        public float GamepadYawSpeed = 180f;
+        public float GamepadPitchSpeed = 120f;
+        [Tooltip("1 = linear, 2-3 = finer small movements, same top speed")]
+        [Range(1f, 4f)] public float GamepadResponseCurve = 2f;
+        // set each frame by AimLook (1 = no change)
+        public float MouseLookScale { get; set; } = 1f;
+        public float GamepadLookScale { get; set; } = 1f;
+
+        // cinemachine
+        private float _cinemachineTargetPitch;
 
 		// player
 		private float _speed;
@@ -180,28 +190,32 @@ namespace StarterAssets
         }
 
         private void CameraRotation()
-		{
-			// if there is an input
-			if (_input.look.sqrMagnitude >= _threshold)
-			{
-				//Don't multiply mouse input by Time.deltaTime
-				float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
-				
-				_cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
+        {
+            Vector2 look = _input.look;
+            if (look.sqrMagnitude < _threshold) return;
 
-				// clamp our pitch rotation
-				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
+            float pitch, yaw;
+            if (IsCurrentDeviceMouse)
+            {
+                pitch = look.y * RotationSpeed * MouseLookScale;
+                yaw = look.x * RotationSpeed * MouseLookScale;
+            }
+            else
+            {
+                float mag = Mathf.Clamp01(look.magnitude);
+                Vector2 curved = look.normalized * Mathf.Pow(mag, GamepadResponseCurve);
+                pitch = curved.y * GamepadPitchSpeed * GamepadLookScale * Time.deltaTime;
+                yaw = curved.x * GamepadYawSpeed * GamepadLookScale * Time.deltaTime;
+            }
 
-				// Update Cinemachine camera target pitch
-				CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
+            _cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch + pitch, BottomClamp, TopClamp);
+            CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
 
-				// rotate the player left and right
-				transform.Rotate(Vector3.up * _rotationVelocity);
-			}
-		}
+            _rotationVelocity = yaw;
+            transform.Rotate(Vector3.up * yaw);
+        }
 
-		private void Move()
+        private void Move()
 		{
             Vector2 move = MovementLocked ? Vector2.zero : _input.move;
             bool sprint = !MovementLocked && _input.sprint;

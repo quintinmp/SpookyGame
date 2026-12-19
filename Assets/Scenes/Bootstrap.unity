@@ -4177,8 +4177,8 @@ MonoBehaviour:
   decalOffset: 0.01
   hitEffectPrefab: {fileID: 5154630602789873854, guid: e872836f8bd9ee24e8d18d11f2656d89, type: 3}
   weaponEquip: {fileID: 5545148910839522468}
-  gunshotNoiseRadius: 25
-  damage: 4
+  gunshotNoiseRadius: 40
+  damage: 6
   pellets: 8
   playerInput: {fileID: 845216560479548184}
   fireRumble:
@@ -4187,7 +4187,7 @@ MonoBehaviour:
     duration: 0.16
   shootMask:
     serializedVersion: 2
-    m_Bits: 521
+    m_Bits: 2569
   equipClip: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   equipClipVolume: 0.4
   impactPush: 60
@@ -11996,6 +11996,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8762286023885395077, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1822404283}
+    - targetCorrespondingSourceObject: {fileID: 8762286023885395077, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1822404284}
   m_SourcePrefab: {fileID: 100100000, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
 --- !u!4 &1822404280 stripped
 Transform:
@@ -12051,6 +12054,32 @@ MonoBehaviour:
   vcam: {fileID: 1822404281}
   aimDownSights: {fileID: 465633692687074116}
   aimFovMultiplier: 0.7
+--- !u!114 &1822404284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 56650325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f0ef4e5f99733b49a8c16cb73040515, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AimLook
+  controller: {fileID: 2841901498961915400}
+  aimDownSights: {fileID: 465633692687074116}
+  weaponEquip: {fileID: 5545148910839522468}
+  playerCamera: {fileID: 1073531926}
+  gamepadAimScale: 0.55
+  mouseAimScale: 0.8
+  friction: 1
+  frictionScale: 0.6
+  frictionRange: 40
+  frictionRadius: 0.25
+  frictionMask:
+    serializedVersion: 2
+    m_Bits: 2569
+  frictionBlendSpeed: 8
 --- !u!1 &1845658988
 GameObject:
   m_ObjectHideFlags: 0
@@ -14350,6 +14379,9 @@ MonoBehaviour:
   CinemachineCameraTarget: {fileID: 6841816586001506853}
   TopClamp: 89
   BottomClamp: -89
+  GamepadYawSpeed: 180
+  GamepadPitchSpeed: 120
+  GamepadResponseCurve: 2
 --- !u!4 &2941205498882111029
 Transform:
   m_ObjectHideFlags: 0
@@ -14633,6 +14665,10 @@ PrefabInstance:
       value: -0.08
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: damage
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: fireClip
       value: 
       objectReference: {fileID: 8300000, guid: 0f4e73b3119fb824ab970984ee242eab, type: 3}
@@ -14702,7 +14738,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: shootMask.m_Bits
-      value: 521
+      value: 2569
+      objectReference: {fileID: 0}
+    - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: gunshotNoiseRadius
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: fireRumble.duration

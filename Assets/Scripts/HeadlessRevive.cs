@@ -14,6 +14,11 @@ public class HeadlessRevive : MonoBehaviour
     [SerializeField] private AudioClip headlessDeathClip;
     [SerializeField] private AudioClip headlessSwingClip;
     [SerializeField] private AudioClip[] headlessChaseClips;
+    [SerializeField] private ParticleSystem reviveParticles;
+    [SerializeField] private ParticleSystem reviveParticles2;
+    [SerializeField] private float particleStopDelay = 0.5f;   // how long they keep going after the second death
+
+    private EnemyHealth health;
 
     private bool started;
 
@@ -52,7 +57,13 @@ public class HeadlessRevive : MonoBehaviour
         chase.swingClip = headlessSwingClip;
         chase.chaseClips = headlessChaseClips;
 
-        GetComponent<EnemyHealth>().Revive(reviveHealth);
+        health = GetComponent<EnemyHealth>();
+        health.Revive(reviveHealth);
+        health.OnDied += HandleSecondDeath;
+        chase.Revive();
+
+        if (reviveParticles != null) reviveParticles.Play();
+        if (reviveParticles2 != null) reviveParticles2.Play();
         chase.Revive();
 
         if (silenceOnRevive != null)
@@ -60,5 +71,23 @@ public class HeadlessRevive : MonoBehaviour
             silenceOnRevive.Stop();
             silenceOnRevive.enabled = false;   // nothing can start it again
         }
+    }
+
+    void HandleSecondDeath()
+    {
+        health.OnDied -= HandleSecondDeath;
+        if (reviveParticles != null) StartCoroutine(StopParticles());
+    }
+
+    IEnumerator StopParticles()
+    {
+        yield return new WaitForSeconds(particleStopDelay);
+        reviveParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        reviveParticles2.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
+    void OnDisable()
+    {
+        if (health != null) health.OnDied -= HandleSecondDeath;
     }
 }
