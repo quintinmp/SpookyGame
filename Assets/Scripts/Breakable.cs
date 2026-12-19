@@ -12,6 +12,7 @@ public class Breakable : MonoBehaviour
     [SerializeField] private UnityEngine.Audio.AudioMixerGroup outputGroup;
 
     private bool _broken;
+    public event System.Action<Breakable> Broken;
 
     public bool StopsBullets => stopsBullets;
 
@@ -20,6 +21,7 @@ public class Breakable : MonoBehaviour
     {
         if (_broken) return;   // several shotgun pellets can hit at once
         _broken = true;
+        Broken?.Invoke(this);
 
         if (breakClips != null && breakClips.Length > 0)
         {
@@ -37,5 +39,11 @@ public class Breakable : MonoBehaviour
         }
 
         gameObject.SetActive(false);
+    }
+
+    public void ResetBreakable()
+    {
+        _broken = false;
+        gameObject.SetActive(true);
     }
 }
