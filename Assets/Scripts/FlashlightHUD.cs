@@ -22,7 +22,7 @@ public class FlashlightHUD : MonoBehaviour
 
     private void Update()
     {
-        bool show = PlayerInventory.Instance.HasFlashlight && !MenuState.AnyOpen;
+        bool show = PlayerInventory.Instance.HasFlashlight && !MenuState.AnyOpen && !HUDState.Hidden;
 
         float iconTarget = !show ? 0f : flashlightToggle.IsOn ? 1f : offAlpha;
         float buttonTarget = show ? 1f : 0f;

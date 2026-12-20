@@ -23,7 +23,7 @@ public class GunHUD : MonoBehaviour
     private void Update()
     {
         bool holding = ThrowableHolder.Instance != null && ThrowableHolder.Instance.IsHolding;
-        bool show = PlayerInventory.Instance.HasGun && !MenuState.AnyOpen && !holding;
+        bool show = PlayerInventory.Instance.HasGun && !MenuState.AnyOpen && !holding && !HUDState.Hidden;
 
         float iconTarget = !show ? 0f : weaponEquip.IsEquipped ? 1f : holsteredAlpha;
         float glyphTarget = show ? 1f : 0f;

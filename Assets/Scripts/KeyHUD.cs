@@ -42,7 +42,7 @@ public class KeyHUD : MonoBehaviour
 
 	private void Update()
 	{
-		bool show = spawned.Count > 0 && !MenuState.AnyOpen;
+		bool show = spawned.Count > 0 && !MenuState.AnyOpen && !HUDState.Hidden;
 		group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, fadeSpeed * Time.unscaledDeltaTime);
 	}
 

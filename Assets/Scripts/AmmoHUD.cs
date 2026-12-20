@@ -43,7 +43,7 @@ public class AmmoHUD : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         GunShoot gunShoot = weaponEquip.Current;
         // Whole HUD: shown while equipped, hidden in menus
-        float target = weaponEquip.IsEquipped && !MenuState.AnyOpen ? 1f : 0f;
+        float target = weaponEquip.IsEquipped && !MenuState.AnyOpen && !HUDState.Hidden ? 1f : 0f;
         canvasGroup.alpha = Mathf.MoveTowards(canvasGroup.alpha, target, fadeSpeed * dt);
 
         int mag = gunShoot.RoundsInMag;
