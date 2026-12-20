@@ -79,6 +79,7 @@ public class GunShoot : MonoBehaviour
 
     private bool _galleryMode;
     public bool IsEquipped => weaponEquip.IsEquipped;
+    public bool FiringLocked { get; set; }   // set by things like the gallery; blocks shoot and reload
     private Coroutine _recoilCurrent;
     private InputAction _shootAction;
     private InputAction _reloadAction;
@@ -103,7 +104,7 @@ public class GunShoot : MonoBehaviour
     {
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
 
-        if (inputActive && weaponEquip.IsEquipped)
+        if (inputActive && weaponEquip.IsEquipped && !FiringLocked)
         {
             if (_reloadAction.WasPressedThisFrame())
             {
@@ -136,7 +137,7 @@ public class GunShoot : MonoBehaviour
             audioSource.PlayOneShot(fireClip, randomVolume);
         }
 
-        NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
+        if (!_galleryMode) NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
         _headHits.Clear();
