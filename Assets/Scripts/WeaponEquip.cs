@@ -33,6 +33,7 @@ public class WeaponEquip : MonoBehaviour
     public bool IsEquipped => _equipped;
     public GunShoot Current => guns[_slot];
     public IReadOnlyList<GunShoot> Guns => guns;
+    public int CurrentSlot => _slot;
 
     private void Start()
     {
