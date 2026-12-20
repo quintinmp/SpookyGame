@@ -6975,7 +6975,7 @@ MonoBehaviour:
   hitWindow: 1.2
   hitRange: 4
   hitAngle: 60
-  damage: 34
+  damage: 25
   voiceSource: {fileID: 1833448870878480569}
   spottedSting: {fileID: 0}
   stingCooldown: 8

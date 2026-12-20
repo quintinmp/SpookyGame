@@ -1042,6 +1042,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1293712651}
     m_Modifications:
     - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
+      propertyPath: damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
       propertyPath: hitRange
       value: 3
       objectReference: {fileID: 0}
@@ -144537,6 +144541,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1293712651}
     m_Modifications:
     - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
+      propertyPath: damage
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
       propertyPath: hitRange
       value: 3
       objectReference: {fileID: 0}
@@ -163170,6 +163178,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1293712651}
     m_Modifications:
+    - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
+      propertyPath: damage
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 571145073756843512, guid: 30c779d8c2b1b57449249f38fa4fed76, type: 3}
       propertyPath: hitRange
       value: 3

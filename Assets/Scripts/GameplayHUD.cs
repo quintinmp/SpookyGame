@@ -11,7 +11,17 @@ public class GameplayHUD : MonoBehaviour
     private class Arm
     {
         public CanvasGroup icon;
+        public TextMeshProUGUI count;                                 // optional, child of the icon so it fades with it
         [Range(0f, 1f)] public float inactiveAlpha = 0.3f;
+
+        private int _lastCount = -1;
+
+        public void SetCount(int value)
+        {
+            if (count == null || value == _lastCount) return;
+            count.text = value.ToString();
+            _lastCount = value;
+        }
 
         public void Init()
         {
@@ -27,6 +37,15 @@ public class GameplayHUD : MonoBehaviour
         }
     }
 
+    [System.Serializable]
+    private class PulseState
+    {
+        [Range(0f, 1f)] public float minHealth;   // applies at or above this health
+        public float bpm;
+        [Range(0f, 1f)] public float irregularity;
+        public Color color;
+    }
+
     [SerializeField] private WeaponEquip weaponEquip;
     [SerializeField] private FlashlightToggle flashlightToggle;
     [SerializeField] private CanvasGroup root;
@@ -38,7 +57,24 @@ public class GameplayHUD : MonoBehaviour
     [Tooltip("Slot order, same as WeaponEquip guns: 0 = pistol (left), 1 = shotgun (right)")]
     [SerializeField] private Arm[] gunArms = new Arm[2];
     [SerializeField] private Arm healArm;                             // down
-    [SerializeField] private TextMeshProUGUI healCountText;           // inside the heal icon's group
+
+    [Header("Health")]
+    [SerializeField] private PlayerHealth playerHealth;
+    [SerializeField] private ECGGraphic ecg;
+    [Tooltip("Highest health first. The first state whose Min Health is met is used.")]
+    [SerializeField]
+    private PulseState[] pulseStates =
+    {
+        new PulseState { minHealth = 0.66f, bpm = 70f,  irregularity = 0f,   color = new Color(0.3f, 0.9f, 0.4f) },
+        new PulseState { minHealth = 0.33f, bpm = 110f, irregularity = 0.1f, color = new Color(0.95f, 0.8f, 0.2f) },
+        new PulseState { minHealth = 0f,    bpm = 150f, irregularity = 0.5f, color = new Color(0.9f, 0.15f, 0.15f) },
+    };
+
+    [Header("Stamina")]
+    [SerializeField] private PlayerStamina playerStamina;
+    [SerializeField] private Image staminaFill;                       // Image Type: Filled, Horizontal
+    [SerializeField] private Color staminaColor = Color.white;
+    [SerializeField] private Color exhaustedColor = new Color(0.8f, 0.1f, 0.1f);
 
     [Header("Right Panel - Ammo")]
     [SerializeField] private CanvasGroup ammoGroup;
@@ -61,7 +97,8 @@ public class GameplayHUD : MonoBehaviour
     private Vector3 _magBaseScale;
     private float _magPulse = -1f;   // elapsed time, -1 = not pulsing
     private ThrowablePickup _lastHeld;
-    private int _lastHeals = -1;
+    private int _pulseIndex = -1;   // -2 = dead
+    private float _lastHealth = -1f;
 
     private void OnEnable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired += OnDryFired; }
     private void OnDisable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired -= OnDryFired; }
@@ -73,6 +110,7 @@ public class GameplayHUD : MonoBehaviour
         foreach (Arm arm in gunArms) arm.Init();
         healArm.Init();
         dpadCross.alpha = 0f;
+
         ammoGroup.alpha = 0f;
         reloadButtonGroup.alpha = 0f;
         throwableGroup.alpha = 0f;
@@ -96,6 +134,8 @@ public class GameplayHUD : MonoBehaviour
         bool gunOut = weaponEquip.IsEquipped && !holding;
 
         TickDPad(gunOut, step);
+        TickStamina();
+        TickHealth();
         TickAmmo(gunOut, dt, step);
         TickThrowable(held, step);
     }
@@ -108,17 +148,60 @@ public class GameplayHUD : MonoBehaviour
 
         flashlightArm.Tick(inv.HasFlashlight, flashlightToggle.IsOn, step);
 
+        // Guns: count is the total for that gun (loaded + reserve)
         for (int i = 0; i < gunArms.Length; i++)
+        {
+            GunShoot gun = weaponEquip.Guns[i];
+            gunArms[i].SetCount(gun.RoundsInMag + inv.GetAmmo(gun.AmmoType));
             gunArms[i].Tick(inv.HasWeapon(i), gunOut && weaponEquip.CurrentSlot == i, step);
+        }
 
         // Heal: shown at full while carrying any, hidden at 0
         int heals = inv.Heals;
-        if (heals != _lastHeals) { healCountText.text = heals.ToString(); _lastHeals = heals; }
+        healArm.SetCount(heals);
         healArm.Tick(heals > 0, true, step);
+
         // Cross: shown while anything on the D-pad is owned
         bool anyOwned = inv.HasFlashlight || heals > 0;
         for (int i = 0; i < gunArms.Length; i++) anyOwned |= inv.HasWeapon(i);
         dpadCross.alpha = Mathf.MoveTowards(dpadCross.alpha, anyOwned ? 1f : 0f, step);
+    }
+
+    // ---------- Health ----------
+
+    private void TickHealth()
+    {
+        // Spike on damage only (heals and the first frame don't)
+        float health = playerHealth.HealthPercent;
+        if (_lastHealth >= 0f && health < _lastHealth) ecg.Spike();
+        _lastHealth = health;
+
+        int index = playerHealth.IsDead ? -2 : PickPulseState(health);
+        if (index == _pulseIndex) return;
+        _pulseIndex = index;
+
+        ecg.Flatline = index == -2;
+        if (index < 0) return;   // dead: keep the last color, line goes flat
+
+        PulseState state = pulseStates[index];
+        ecg.BeatsPerMinute = state.bpm;
+        ecg.Irregularity = state.irregularity;
+        ecg.color = state.color;
+    }
+
+    private int PickPulseState(float health)
+    {
+        for (int i = 0; i < pulseStates.Length; i++)
+            if (health >= pulseStates[i].minHealth) return i;
+        return pulseStates.Length - 1;
+    }
+
+    // ---------- Stamina ----------
+
+    private void TickStamina()
+    {
+        staminaFill.fillAmount = playerStamina.Stamina01;
+        staminaFill.color = playerStamina.IsExhausted ? exhaustedColor : staminaColor;
     }
 
     // ---------- Ammo ----------
