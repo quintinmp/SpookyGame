@@ -34917,11 +34917,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e90e3c32eb531af4eb4d3ca2f6d93f69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TokenBin
-  areaCenter: {x: 0, y: 0, z: 0}
-  areaSize: {x: 1, y: 1.4, z: 1.2}
+  areaCenter: {x: 0, y: 0.8, z: -0.5}
+  areaSize: {x: 1, y: 4, z: 2}
   mask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 128
   collectSound: {fileID: 8300000, guid: b3e58d0f4985b5c44970c0b51df07654, type: 3}
   collectVolume: 0.8
 --- !u!1 &1727838523
