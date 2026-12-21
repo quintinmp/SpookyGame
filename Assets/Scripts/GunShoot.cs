@@ -65,6 +65,7 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private float pumpClipVolume = 1f;
     [SerializeField] private float pumpDelay = 0.25f;   // time after the shot before the pump racks
     [SerializeField] private int headBurstPellets = 0;   // 0 = never bursts heads; shotgun 2-3
+    [SerializeField] private float autoFireRate = 10f;   // shots per second with the AutoFire dev cheat
 
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
@@ -79,6 +80,7 @@ public class GunShoot : MonoBehaviour
 
     private bool _galleryMode;
     public bool IsEquipped => weaponEquip.IsEquipped;
+    private bool AutoFire => DevCheats.IsOn(DevCheat.AutoFire);
     public bool FiringLocked { get; set; }   // set by things like the gallery; blocks shoot and reload
     private Coroutine _recoilCurrent;
     private InputAction _shootAction;
@@ -102,6 +104,7 @@ public class GunShoot : MonoBehaviour
 
     private void Update()
     {
+        FillIfNoReload();
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
 
         if (inputActive && weaponEquip.IsEquipped && !FiringLocked)
@@ -111,7 +114,9 @@ public class GunShoot : MonoBehaviour
                 if (!_galleryMode) TryReload();
             }
             else if (_shootAction.WasPressedThisFrame())
-                TryShoot();
+                TryShoot(false);
+            else if (AutoFire && _shootAction.IsPressed())
+                TryShoot(true);
         }
     }
 
@@ -125,7 +130,7 @@ public class GunShoot : MonoBehaviour
             gunSlide.Pull(!_galleryMode && roundsInMag == 0);
             gunEject.Eject();
         }
-        _nextFireTime = Time.time + fireCooldown;
+        _nextFireTime = Time.time + (AutoFire ? 1f / Mathf.Max(autoFireRate, 0.01f) : fireCooldown);
         muzzleFlash.Play();
         if (Rumble.Instance != null) Rumble.Instance.Play(fireRumble);
         StartCoroutine(MuzzleLight());
@@ -137,7 +142,7 @@ public class GunShoot : MonoBehaviour
             audioSource.PlayOneShot(fireClip, randomVolume);
         }
 
-        if (!_galleryMode) NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
+        if (!_galleryMode && !DevCheats.IsOn(DevCheat.Invisible)) NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
         _headHits.Clear();
@@ -286,7 +291,7 @@ public class GunShoot : MonoBehaviour
         c.a = 0f;
         muzzleFlashSprite.color = c;
     }
-    private void TryShoot()
+    private void TryShoot(bool held)
     {
         if (_galleryMode)
         {
@@ -297,22 +302,24 @@ public class GunShoot : MonoBehaviour
 
         if (_jammed)
         {
+            if (held) return;
             PlayClip(dryFireClip);
             DryFired?.Invoke();
             return;
         }
 
-        if (_reloading) { _cancelReload = true; return; }
+        if (_reloading) { if (!held) _cancelReload = true; return; }
         if (Time.time < _nextFireTime) return;
 
         if (roundsInMag <= 0)
         {
+            if (held) return;
             PlayClip(dryFireClip);
             DryFired?.Invoke();
             return;
         }
 
-        roundsInMag--;
+        if (!DevCheats.IsOn(DevCheat.NoReload)) roundsInMag--;
         UpdateTopRound();
         Shoot();
     }
@@ -327,7 +334,7 @@ public class GunShoot : MonoBehaviour
         }
         if (_reloading) return;
         if (roundsInMag >= magazineSize) return;
-        if (PlayerInventory.Instance.GetAmmo(ammoType) <= 0) return;
+        if (ReserveAmmo() <= 0) return;
 
         StartCoroutine(loadPerRound ? ReloadPerRound() : Reload());
     }
@@ -346,7 +353,7 @@ public class GunShoot : MonoBehaviour
 
         yield return gunReload.PlayIn();
 
-        int taken = PlayerInventory.Instance.TakeAmmo(ammoType, magazineSize - roundsInMag);
+        int taken = TakeReserve(magazineSize - roundsInMag);
         roundsInMag += taken;
         if (hit)
         {
@@ -374,7 +381,7 @@ public class GunShoot : MonoBehaviour
         yield return gunReload.Raise();
 
         bool jammed = false;
-        while (roundsInMag < magazineSize && PlayerInventory.Instance.GetAmmo(ammoType) > 0)
+        while (roundsInMag < magazineSize && ReserveAmmo() > 0)
         {
             PlayClip(reloadClip);
 
@@ -383,7 +390,7 @@ public class GunShoot : MonoBehaviour
             if (_cancelReload) break;
 
             // the shell goes in either way; a miss jams on it
-            roundsInMag += PlayerInventory.Instance.TakeAmmo(ammoType, 1);
+            roundsInMag += TakeReserve(1);
             UpdateTopRound();
             loaded++;
 
@@ -440,7 +447,7 @@ public class GunShoot : MonoBehaviour
         yield return new WaitForSeconds(clearJamDuration);
 
         gunReload.SetJamVisual(false);
-        roundsInMag--;                       // the jammed round is lost
+        if (!DevCheats.IsOn(DevCheat.NoReload)) roundsInMag--;                     // the jammed round is lost
         gunSlide.Pull(roundsInMag == 0);     // rack; locks back if that was the last round
         gunEject.Eject();
         UpdateTopRound();
@@ -473,6 +480,23 @@ public class GunShoot : MonoBehaviour
             path = t.name + "/" + path;
         }
         return path;
+    }
+
+    // Reserve ammo, or endless with the dev cheat on
+    private int ReserveAmmo() =>
+        DevCheats.IsOn(DevCheat.InfiniteAmmo) ? magazineSize : PlayerInventory.Instance.GetAmmo(ammoType);
+
+    private int TakeReserve(int count) =>
+        DevCheats.IsOn(DevCheat.InfiniteAmmo) ? count : PlayerInventory.Instance.TakeAmmo(ammoType, count);
+
+    // No reload cheat: an empty gun gets filled once, then never drains
+    private void FillIfNoReload()
+    {
+        if (!DevCheats.IsOn(DevCheat.NoReload)) return;
+        if (roundsInMag > 0 || _galleryMode || _reloading || _jammed) return;
+
+        LoadRounds(magazineSize);
+        if (gunSlide.IsLocked) gunSlide.Release();
     }
     public int RoundsInMag => roundsInMag;
     public int MagazineSize => magazineSize;

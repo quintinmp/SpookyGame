@@ -166,12 +166,14 @@ public class MonsterChase : MonoBehaviour
         if (logWhenStuck && !stuckLogged) CheckStuck();
 
         if (isAttacking || isStaggered) return;
+        bool invisible = DevCheats.IsOn(DevCheat.Invisible);
+        if (invisible) lastSeenTime = -Mathf.Infinity;   // drops any chase in progress
 
         float distance = target != null
             ? Vector3.Distance(transform.position, target.position)
             : Mathf.Infinity;
 
-        bool canSee = CanSeePlayer(distance);
+        bool canSee = !invisible && CanSeePlayer(distance);
         bool alreadyChasing = Time.time - lastSeenTime <= loseTrackTime;
 
         UpdateAwareness(canSee, distance, alreadyChasing);
@@ -564,7 +566,7 @@ public class MonsterChase : MonoBehaviour
         StopRiser();
 
         // Getting shot reveals the player's position
-        if (target != null)
+        if (target != null && !DevCheats.IsOn(DevCheat.Invisible))
         {
             awareness = 1f;
             lastSeenTime = Time.time;

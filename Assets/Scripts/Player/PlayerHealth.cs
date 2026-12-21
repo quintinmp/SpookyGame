@@ -33,7 +33,8 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead) return;
 
-        currentHealth = Mathf.Max(currentHealth - amount, 0);
+        int minHealth = DevCheats.IsOn(DevCheat.Invincible) ? 1 : 0;
+        currentHealth = Mathf.Max(currentHealth - amount, minHealth);
         Debug.Log($"Player hit for {amount}. Health: {currentHealth}/{maxHealth}");
         OnHealthChanged?.Invoke(HealthPercent);
 

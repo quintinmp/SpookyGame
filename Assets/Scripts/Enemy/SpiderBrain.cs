@@ -209,11 +209,19 @@ public class SpiderBrain : MonoBehaviour
         if (!FindPlayer()) return;
 
         bool playerAlive = playerHealth == null || !playerHealth.IsDead;
-        bool canSee = playerAlive && CanSeePlayer();
+        bool invisible = DevCheats.IsOn(DevCheat.Invisible);
+        bool canSee = playerAlive && !invisible && CanSeePlayer();
         UpdateAwareness(canSee);
 
         if (attack != null && attack.IsBusy) return;    // let it finish the lunge
         if (movement.IsLeaping) return;
+
+        // Drop any hunt, unless it's mid-fall from a ceiling drop
+        if (invisible && state != State.Roam && state != State.Investigate && !movement.IsFalling)
+        {
+            awareness = 0f;
+            StartRoaming();
+        }
 
         UpdateState(canSee, playerAlive);
         movement.WatchTarget = null;
@@ -390,6 +398,7 @@ public class SpiderBrain : MonoBehaviour
     // Getting shot gives the player away
     private void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        if (DevCheats.IsOn(DevCheat.Invisible)) return;
         if (!FindPlayer()) return;
         awareness = 1f;
         lastSeen = Time.time;

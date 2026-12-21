@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Shared dev spawn state: how many per press, and everything the dev tools spawned.
+// Static, never saved, reset each play. Board buttons and a future menu both use this.
+public static class DevSpawn
+{
+    public static int Count { get; private set; } = 1;
+    public static readonly List<GameObject> Spawned = new List<GameObject>();
+    public static event System.Action Changed;
+
+    public static void SetCount(int count)
+    {
+        Count = Mathf.Max(1, count);
+        Changed?.Invoke();
+    }
+
+    public static void Track(GameObject enemy)
+    {
+        Spawned.RemoveAll(e => e == null);
+        Spawned.Add(enemy);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetAll()
+    {
+        Count = 1;
+        Spawned.Clear();
+        Changed = null;
+    }
+}

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Add new cheats to the END of this list (buttons save their choice by position).
-public enum DevCheat { Invincible }
+public enum DevCheat { Invincible, InfiniteAmmo, NoReload, AutoFire, InfiniteStamina, Invisible }
 
 // Holds which dev cheats are on. State is static, so it survives scene loads and deaths,
 // and it is never saved. Put one on an object in Bootstrap for the on-screen label.

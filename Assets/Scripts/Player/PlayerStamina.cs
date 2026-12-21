@@ -36,6 +36,13 @@ public class PlayerStamina : MonoBehaviour
 
     private void Update()
     {
+        if (DevCheats.IsOn(DevCheat.InfiniteStamina))
+        {
+            stamina = maxStamina;
+            if (IsExhausted) Recover();   // turning it on mid-pant ends the panting
+            return;
+        }
+
         if (IsExhausted)
         {
             stamina = Mathf.Min(maxStamina, stamina + exhaustedRegenRate * Time.deltaTime);
