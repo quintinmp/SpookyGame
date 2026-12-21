@@ -69,6 +69,7 @@ public class GunShoot : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
     [SerializeField] private GameObject debugBloodPrefab;
+    [SerializeField] private bool debugHits;
 
     public event System.Action DryFired;   // trigger pulled with nothing to fire (empty or jammed)
     public event System.Action Jammed;     // a reload just jammed the gun
@@ -76,7 +77,9 @@ public class GunShoot : MonoBehaviour
     public float EquipClipVolume => equipClipVolume;
     public AmmoType AmmoType => ammoType;
 
-
+    private bool _galleryMode;
+    public bool IsEquipped => weaponEquip.IsEquipped;
+    public bool FiringLocked { get; set; }   // set by things like the gallery; blocks shoot and reload
     private Coroutine _recoilCurrent;
     private InputAction _shootAction;
     private InputAction _reloadAction;
@@ -101,10 +104,12 @@ public class GunShoot : MonoBehaviour
     {
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
 
-        if (inputActive && weaponEquip.IsEquipped)
+        if (inputActive && weaponEquip.IsEquipped && !FiringLocked)
         {
             if (_reloadAction.WasPressedThisFrame())
-                TryReload();
+            {
+                if (!_galleryMode) TryReload();
+            }
             else if (_shootAction.WasPressedThisFrame())
                 TryShoot();
         }
@@ -117,7 +122,7 @@ public class GunShoot : MonoBehaviour
         if (pumpClip != null) StartCoroutine(PumpAfterShot());
         else
         {
-            gunSlide.Pull(roundsInMag == 0);
+            gunSlide.Pull(!_galleryMode && roundsInMag == 0);
             gunEject.Eject();
         }
         _nextFireTime = Time.time + fireCooldown;
@@ -132,7 +137,7 @@ public class GunShoot : MonoBehaviour
             audioSource.PlayOneShot(fireClip, randomVolume);
         }
 
-        NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
+        if (!_galleryMode) NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
         _headHits.Clear();
@@ -150,7 +155,7 @@ public class GunShoot : MonoBehaviour
 
     private IEnumerator PumpAfterShot()
     {
-        bool empty = roundsInMag == 0;
+        bool empty = !_galleryMode && roundsInMag == 0;
         yield return new WaitForSeconds(pumpDelay);
         PlayClip(pumpClip, pumpClipVolume);
         gunSlide.Pull(empty);
@@ -170,6 +175,9 @@ public class GunShoot : MonoBehaviour
         {
             if (!Physics.Raycast(origin, direction, out hit, remaining, shootMask, QueryTriggerInteraction.Ignore))
                 return;
+
+            if (debugHits)
+                Debug.Log($"[GunShoot] Hit '{GetPath(hit.collider.transform)}' at {hit.distance:0.00}m, layer {LayerMask.LayerToName(hit.collider.gameObject.layer)}", hit.collider);
 
             HangingSway sway = hit.collider.GetComponentInParent<HangingSway>();
             if (sway != null) sway.Push(direction, impactPush);
@@ -280,6 +288,13 @@ public class GunShoot : MonoBehaviour
     }
     private void TryShoot()
     {
+        if (_galleryMode)
+        {
+            if (Time.time < _nextFireTime) return;
+            Shoot();
+            return;
+        }
+
         if (_jammed)
         {
             PlayClip(dryFireClip);
@@ -436,6 +451,28 @@ public class GunShoot : MonoBehaviour
     private void UpdateTopRound()
     {
         if (topRound != null) topRound.enabled = roundsInMag > 0;
+    }
+    public void BeginGallery()
+    {
+        _galleryMode = true;
+        if (gunSlide.IsLocked) gunSlide.Release();   // empty mag going in: slide forward for the game
+    }
+
+    public void EndGallery()
+    {
+        _galleryMode = false;
+        if (roundsInMag == 0) gunSlide.Pull(true);   // real mag was empty: lock back again
+    }
+
+    private static string GetPath(Transform t)
+    {
+        string path = t.name;
+        while (t.parent != null)
+        {
+            t = t.parent;
+            path = t.name + "/" + path;
+        }
+        return path;
     }
     public int RoundsInMag => roundsInMag;
     public int MagazineSize => magazineSize;

@@ -14,7 +14,8 @@ public class PlayerStamina : MonoBehaviour
     [SerializeField] private float maxStamina = 5f;          // seconds of sprint from full
     [SerializeField] private float regenDelay = 1f;          // wait after sprinting before refilling
     [SerializeField] private float regenRate = 1f;           // stamina per second
-    [SerializeField] private float exhaustedDuration = 4f;   // recovery time after running out
+    [SerializeField] private float exhaustedRegenRate = 0.5f;               // refill speed while exhausted
+    [SerializeField, Range(0f, 1f)] private float sprintThreshold = 0.25f;  // fraction needed before sprint unlocks
 
     [Header("Panting")]
     [SerializeField] private AudioSource pantSource;         // looping, Play On Awake off
@@ -26,7 +27,6 @@ public class PlayerStamina : MonoBehaviour
 
     private float stamina;
     private float regenTimer;
-    private float exhaustedTimer;
     private Coroutine fadeRoutine;
 
     private void Start()
@@ -38,8 +38,8 @@ public class PlayerStamina : MonoBehaviour
     {
         if (IsExhausted)
         {
-            exhaustedTimer -= Time.deltaTime;
-            if (exhaustedTimer <= 0f) Recover();
+            stamina = Mathf.Min(maxStamina, stamina + exhaustedRegenRate * Time.deltaTime);
+            if (stamina >= maxStamina * sprintThreshold) Recover();
             return;
         }
 
@@ -71,7 +71,6 @@ public class PlayerStamina : MonoBehaviour
     {
         stamina = 0f;
         IsExhausted = true;
-        exhaustedTimer = exhaustedDuration;
 
         if (pantSource != null)
         {
@@ -84,7 +83,7 @@ public class PlayerStamina : MonoBehaviour
     private void Recover()
     {
         IsExhausted = false;
-        stamina = maxStamina;
+        regenTimer = 0f;   // keep refilling at the normal rate from here
 
         if (pantSource != null)
         {

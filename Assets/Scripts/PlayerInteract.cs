@@ -1,73 +1,43 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Camera raycast + interact press. Shows nothing itself: InteractMarkers reads Focused to draw the prompt.
 public class PlayerInteract : MonoBehaviour
 {
     public float interactRange = 3f;
     public Camera playerCamera;
-    [SerializeField] private TextMeshProUGUI promptUI;
     [SerializeField] private PlayerInput playerInput;
 
     private InputAction _interactAction;
-    private string _lastPrompt;
-    private string _lastGlyph;
+
+    public IInteractable Focused { get; private set; }        // under the crosshair and in range, or null
+    public Collider FocusedCollider { get; private set; }
+    public bool IsActive { get; private set; }                // false while player input is off
+    public Camera Camera => playerCamera;
 
     void Start()
     {
-        if (promptUI != null) promptUI.enabled = false;
         _interactAction = playerInput.actions["Interact"];
     }
 
     void Update()
     {
-        bool inputActive = playerInput.enabled && playerInput.inputIsActive;
-        if (!inputActive)
-        {
-            promptUI.enabled = false;
-            return;
-        }
+        Focused = null;
+        FocusedCollider = null;
+
+        IsActive = playerInput.enabled && playerInput.inputIsActive;
+        if (!IsActive) return;
 
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange)
             && hit.collider.TryGetComponent(out IInteractable interactable))
         {
-            string prompt = interactable.InteractPrompt;
-
-            if (string.IsNullOrEmpty(prompt))
-            {
-                promptUI.enabled = false;
-            }
-            else
-            {
-                string glyph = interactable.ShowButton ? CurrentInteractGlyph() : null;
-
-                if (prompt != _lastPrompt || glyph != _lastGlyph)
-                {
-                    promptUI.text = string.IsNullOrEmpty(glyph)
-                        ? prompt
-                        : $"<sprite name=\"{glyph}\"> {prompt}";
-                    _lastPrompt = prompt;
-                    _lastGlyph = glyph;
-                }
-                promptUI.enabled = true;
-            }
+            Focused = interactable;
+            FocusedCollider = hit.collider;
 
             if (_interactAction.WasPressedThisFrame())
                 interactable.Interact();
         }
-        else
-        {
-            promptUI.enabled = false;
-        }
-    }
-
-    // TMP sprite name = the Sprite's name, so the TMP Sprite Asset must contain that sprite
-    string CurrentInteractGlyph()
-    {
-        if (InputDeviceWatcher.Instance == null) return null;
-        Sprite sprite = InputDeviceWatcher.Instance.GetSprite("Interact");
-        return sprite != null ? sprite.name : null;
     }
 }

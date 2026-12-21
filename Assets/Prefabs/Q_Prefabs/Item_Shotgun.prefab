@@ -1779,7 +1779,7 @@ MonoBehaviour:
   amount: 3
   keyId: 
   displayName: 
-  prompt: Take Shotgun
+  prompt: Take
   pickupSound: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   pickupVolume: 0.4
 --- !u!65 &5602489071819061898

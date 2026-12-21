@@ -18,6 +18,9 @@ public class FlashlightToggle : MonoBehaviour
 
     private InputAction _toggleAction;
     private bool _isOn = false;
+    private bool _wasOn;
+
+    public bool Locked { get; private set; }
 
     public bool IsOn => _isOn;
 
@@ -37,15 +40,19 @@ public class FlashlightToggle : MonoBehaviour
 
     private void Update()
     {
+        if (Locked) return;
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
 
         if (inputActive && PlayerInventory.Instance.HasFlashlight && _toggleAction.WasPressedThisFrame())
             Toggle();
     }
 
-    private void Toggle()
+    private void Toggle() => SetOn(!_isOn);
+
+    private void SetOn(bool on)
     {
-        _isOn = !_isOn;
+        if (on == _isOn) return;
+        _isOn = on;
         flashlight.enabled = _isOn;
 
         if (_isOn) flashlightEquip.Equip();
@@ -75,5 +82,19 @@ public class FlashlightToggle : MonoBehaviour
         }
 
         flashlight.enabled = originalState;
+    }
+    // Puts the flashlight away and locks toggling. Remembers if it was on.
+    public void ForceOff()
+    {
+        _wasOn = _isOn;
+        Locked = true;
+        StopAllCoroutines();   // a running flicker would turn it back on when it ends
+        SetOn(false);
+    }
+
+    public void ReleaseForceOff()
+    {
+        Locked = false;
+        if (_wasOn) SetOn(true);
     }
 }

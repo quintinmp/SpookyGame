@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,8 @@ public class MainMenu : MonoBehaviour
         public TMP_Text label;
     }
 
+    [SerializeField] private UISounds uiSounds;
+
     [Header("Panels")]
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject loadPanel;
@@ -28,8 +31,18 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private SlotButton[] slots = new SlotButton[SaveSystem.SlotCount];   // slot 1, 2, 3 in order
     [SerializeField] private Button backButton;
 
+    [Header("Reveal")]
+    [SerializeField] private CanvasGroup menuGroup;       // on the Canvas: only controls input now
+    [SerializeField] private CanvasGroup titleGroup;      // add a CanvasGroup to the title text
+    [SerializeField] private float revealDelay = 0.75f;   // pause after the scene fade
+    [SerializeField] private float titleFade = 1f;
+    [SerializeField] private float titleToButtons = 0.4f;
+    [SerializeField] private float buttonFade = 0.2f;
+    [SerializeField] private float buttonStagger = 0.12f;
+
     private int continueSlot;
     private bool busy;
+    private CanvasGroup[] buttonGroups;
 
     void Start()
     {
@@ -49,7 +62,22 @@ public class MainMenu : MonoBehaviour
         continueButton.interactable = continueSlot != 0;
         loadGameButton.interactable = continueSlot != 0;   // any save exists
 
-        ShowMain(continueButton.interactable ? continueButton : newGameButton);
+        menuGroup.interactable = false;
+        menuGroup.blocksRaycasts = false;
+        titleGroup.alpha = 0f;
+
+        // One CanvasGroup per button, top to bottom (added automatically if missing)
+        Button[] order = { continueButton, newGameButton, loadGameButton, quitButton };
+        buttonGroups = new CanvasGroup[order.Length];
+        for (int i = 0; i < order.Length; i++)
+        {
+            CanvasGroup g = order[i].GetComponent<CanvasGroup>();
+            if (g == null) g = order[i].gameObject.AddComponent<CanvasGroup>();
+            g.alpha = 0f;
+            buttonGroups[i] = g;
+        }
+
+        StartCoroutine(Reveal(continueButton.interactable ? continueButton : newGameButton));
     }
 
     void Update()
@@ -59,7 +87,45 @@ public class MainMenu : MonoBehaviour
         if (EventSystem.current != null &&
             EventSystem.current.currentInputModule is InputSystemUIInputModule module &&
             module.cancel != null && module.cancel.action.WasPressedThisFrame())
+{
+            if (uiSounds != null) uiSounds.PlayBack();
             CloseLoadPanel();
+        }
+    }
+
+    IEnumerator Reveal(Button select)
+    {
+        loadPanel.SetActive(false);
+        mainPanel.SetActive(true);
+
+        while (BootstrapLoader.Instance != null && BootstrapLoader.Instance.IsLoading)
+            yield return null;
+        yield return new WaitForSeconds(revealDelay);
+
+        yield return FadeGroup(titleGroup, titleFade);
+        yield return new WaitForSeconds(titleToButtons);
+
+        // Each button starts its fade a moment after the one above it
+        foreach (CanvasGroup g in buttonGroups)
+        {
+            StartCoroutine(FadeGroup(g, buttonFade));
+            yield return new WaitForSeconds(buttonStagger);
+        }
+        yield return new WaitForSeconds(buttonFade);
+
+        menuGroup.interactable = true;
+        menuGroup.blocksRaycasts = true;
+        ShowMain(select);
+    }
+
+    IEnumerator FadeGroup(CanvasGroup g, float duration)
+    {
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            g.alpha = t / duration;
+            yield return null;
+        }
+        g.alpha = 1f;
     }
 
     // ---------- Panels ----------

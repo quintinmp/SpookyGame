@@ -32,6 +32,7 @@ public class SaveData
     public List<string> keys = new List<string>();
     public int health;
     public int heals;
+    public int tokens;
 }
 
 [Serializable] public struct BoolEntry { public string key; public bool value; }

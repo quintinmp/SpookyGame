@@ -129,6 +129,6 @@ MonoBehaviour:
   amount: 1
   keyId: 
   displayName: 
-  prompt: Take Heal
+  prompt: Take
   pickupSound: {fileID: 8300000, guid: 59b4ffbda439d8240a5ed01de2ca7c7f, type: 3}
   pickupVolume: 0.6

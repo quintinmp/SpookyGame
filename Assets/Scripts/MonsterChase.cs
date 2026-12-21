@@ -17,6 +17,7 @@ public class MonsterChase : MonoBehaviour
     public float playerAimHeight = 1.0f;
     public float loseTrackTime = 3f;
     public LayerMask sightMask = ~0;
+    public float trackAfterLostTime = 1.5f;
 
     [Header("Attack")]
     public float attackRange = 1.8f;
@@ -74,6 +75,7 @@ public class MonsterChase : MonoBehaviour
     [Header("Hit Reaction")]
     public float staggerDuration = 0.8f;   // roughly the Hit clip length
     [SerializeField] private Collider bodyCollider;   // root capsule: blocks the player, off at death
+    [SerializeField] private string[] hitStates = { "Hit" };
 
     [Header("Death")]
     [SerializeField] private string[] deathStates = { "Death" }; 
@@ -180,9 +182,14 @@ public class MonsterChase : MonoBehaviour
             lastKnownPosition = target.position;
             isInvestigating = false;
         }
+        else if (target != null && Time.time - lastSeenTime <= trackAfterLostTime)
+        {
+            lastKnownPosition = target.position;
+        }
 
         bool chasing = Time.time - lastSeenTime <= loseTrackTime;
         if (chasing && !wasChasing) OnSpotted();
+        if (!chasing && wasChasing) StartInvestigate(lastKnownPosition);
         wasChasing = chasing;
 
         bool suspicious = !chasing && canSee && awareness >= suspiciousThreshold;
@@ -397,6 +404,11 @@ public class MonsterChase : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Max(0f, attackDuration - (Time.time - attackStart)));
 
         lastAttackTime = Time.time;
+        if (target != null && (playerHealth == null || !playerHealth.IsDead))
+        {
+            lastSeenTime = Time.time;
+            lastKnownPosition = target.position;
+        }
         isAttacking = false;
         agent.isStopped = false;
     }
@@ -581,10 +593,15 @@ public class MonsterChase : MonoBehaviour
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
         animator.SetFloat("Speed", 0f);
-        animator.SetTrigger("Hit");
+        string hitState = hitStates[Random.Range(0, hitStates.Length)];
+        animator.CrossFade(hitState, 0.1f, 0, 0f);
 
         yield return new WaitForSeconds(staggerDuration);
-
+        if (target != null && (playerHealth == null || !playerHealth.IsDead))
+        {
+            lastSeenTime = Time.time;
+            lastKnownPosition = target.position;
+        }
         isStaggered = false;
         agent.isStopped = false;
         staggerCoroutine = null;

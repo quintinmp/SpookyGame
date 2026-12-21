@@ -7,6 +7,8 @@ public class ScreenFade : MonoBehaviour
     public static ScreenFade Instance { get; private set; }
 
     [SerializeField] private Image fadeImage;
+    [Tooltip("<1 = rushes through the faint part and lingers near black (good for dark scenes), 1 = linear, >1 = the opposite")]
+    [SerializeField, Range(0.2f, 3f)] private float curve = 0.5f;
 
     public bool IsFading { get; private set; }
 
@@ -23,13 +25,16 @@ public class ScreenFade : MonoBehaviour
         IsFading = true;
         float elapsed = 0f;
         Color c = fadeImage.color;
+        bool toBlack = to > from;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / duration;
-            t = t * t;             
-            c.a = Mathf.Lerp(from, to, t);
+            float t = Mathf.Clamp01(elapsed / duration);
+
+            // darkness from 0 (clear) to 1 (black); fade in plays fade out backwards
+            float d = toBlack ? Mathf.Pow(t, curve) : Mathf.Pow(1f - t, curve);
+            c.a = Mathf.Lerp(Mathf.Min(from, to), Mathf.Max(from, to), d);
             fadeImage.color = c;
             yield return null;
         }

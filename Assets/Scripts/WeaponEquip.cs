@@ -25,10 +25,15 @@ public class WeaponEquip : MonoBehaviour
     private InputAction _toggleAction;
     private InputAction[] _slotActions;
     private int _slot;
+    private int _prevSlot;
+    private bool _prevEquipped;
+
+    public bool SwitchingLocked { get; private set; }
 
     public bool IsEquipped => _equipped;
     public GunShoot Current => guns[_slot];
     public IReadOnlyList<GunShoot> Guns => guns;
+    public int CurrentSlot => _slot;
 
     private void Start()
     {
@@ -48,6 +53,7 @@ public class WeaponEquip : MonoBehaviour
     {
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
         if (!inputActive) return;
+        if (SwitchingLocked) return;
 
         if (PlayerInventory.Instance.HasWeapon(_slot) && _toggleAction.WasPressedThisFrame())
             Toggle();
@@ -157,5 +163,44 @@ public class WeaponEquip : MonoBehaviour
     {
         transform.localRotation = Quaternion.Euler(_angle, 0f, 0f);
         transform.localPosition = _restPos + Vector3.down * _drop;
+    }
+    // Draws the gun in this slot and locks switching. Remembers what you had out.
+    public void ForceGun(GunShoot gun)
+    {
+        int slot = System.Array.IndexOf(guns, gun);
+        if (slot < 0) return;
+
+        _prevSlot = _slot;
+        _prevEquipped = _equipped;
+        SwitchingLocked = true;
+
+        if (throwableHolder != null && throwableHolder.IsHolding) throwableHolder.Drop();
+
+        if (_equipped && slot == _slot) return;
+        if (_equipped) Run(Swap(slot));
+        else
+        {
+            SetGun(slot);
+            Equip();
+        }
+    }
+
+    // Unlocks switching and puts back whatever you had before
+    public void ReleaseForcedGun()
+    {
+        SwitchingLocked = false;
+
+        if (_prevEquipped)
+        {
+            if (_prevSlot != _slot) Run(Swap(_prevSlot));
+        }
+        else Run(LowerTo(_prevSlot));
+    }
+
+    private IEnumerator LowerTo(int slot)
+    {
+        _equipped = false;
+        yield return Move(unequipAngle, unequipDrop);
+        SetGun(slot);
     }
 }

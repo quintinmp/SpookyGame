@@ -153,5 +153,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
   itemType: 1
   amount: 15
-  prompt: Take Flashlight
+  keyId: 
+  displayName: 
+  prompt: Take
   pickupSound: {fileID: 8300000, guid: 94935c4e939c1044cb41d8ddc71b9dab, type: 3}
+  pickupVolume: 1

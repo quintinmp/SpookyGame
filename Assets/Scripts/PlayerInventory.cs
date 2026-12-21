@@ -15,6 +15,7 @@ public class PlayerInventory : MonoBehaviour
     [SerializeField] private GunShoot shotgunShoot;
     [SerializeField] private bool hasShotgun;
     [SerializeField] private int heals;
+    [SerializeField] private int tokens;
 
     [Header("Keys")]
     [SerializeField] private List<string> startingKeys = new List<string>(); // for testing
@@ -32,6 +33,7 @@ public class PlayerInventory : MonoBehaviour
     public bool HasWeapon(int slot) => slot == 0 ? hasGun : slot == 1 && hasShotgun;
     public int LoadedShotgunRounds => shotgunShoot != null ? shotgunShoot.RoundsInMag : 0;
     public int Heals => heals;
+    public int Tokens => tokens;
 
     void Awake()
     {
@@ -90,12 +92,13 @@ public class PlayerInventory : MonoBehaviour
         return true;
     }
     public void RestoreState(bool gun, bool flashlight, int ammo, int rounds, IEnumerable<string> savedKeys,
-                             bool shotgun = false, int shells = 0, int shotgunRounds = 0, int healCount = 0)
+                             bool shotgun = false, int shells = 0, int shotgunRounds = 0, int healCount = 0, int tokenCount = 0)
     {
         hasGun = gun;
         hasFlashlight = flashlight;
         pistolAmmo = ammo;
         heals = healCount;
+        tokens = tokenCount;
         if (gunShoot != null) gunShoot.LoadRounds(rounds);
 
         hasShotgun = shotgun;
@@ -105,5 +108,11 @@ public class PlayerInventory : MonoBehaviour
         keys.Clear();
         foreach (string k in savedKeys) keys.Add(k);
         KeysChanged?.Invoke();
+    }
+
+    public void AddTokens(int amount)
+    {
+        tokens += amount;
+        Debug.Log($"[Inventory] +{amount} tokens ({tokens} total)");
     }
 }

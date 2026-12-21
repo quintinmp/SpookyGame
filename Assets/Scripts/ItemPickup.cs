@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ItemPickup : MonoBehaviour, IInteractable
 {
-    public enum ItemType { Pistol, Flashlight, Ammo, Key, Shotgun, ShellAmmo, Heal }
+    public enum ItemType { Pistol, Flashlight, Ammo, Key, Shotgun, ShellAmmo, Heal, Token }
 
     [SerializeField] private ItemType itemType;
     [SerializeField] private int amount = 15;
@@ -16,6 +16,8 @@ public class ItemPickup : MonoBehaviour, IInteractable
     private PersistentID pid;
 
     public string InteractPrompt => prompt;
+    public ItemType Type => itemType;
+    public int Amount => amount;
 
     void Awake()
     {
@@ -23,7 +25,10 @@ public class ItemPickup : MonoBehaviour, IInteractable
             Destroy(gameObject);
     }
 
-    public void Interact()
+    public void Interact() => Collect(false);
+
+    // quiet = no popup or sound (the caller shows one combined message, e.g. the token bin)
+    public void Collect(bool quiet)
     {
         switch (itemType)
         {
@@ -34,15 +39,19 @@ public class ItemPickup : MonoBehaviour, IInteractable
             case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
             case ItemType.ShellAmmo: PlayerInventory.Instance.AddAmmo(AmmoType.Shells, amount); break;
             case ItemType.Heal: PlayerInventory.Instance.AddHeals(amount); break;
+            case ItemType.Token: PlayerInventory.Instance.AddTokens(amount); break;
         }
-
-        if (PickupPopup.Instance != null)
-            PickupPopup.Instance.Show(PopupMessage());
 
         if (pid != null) pid.SetBool("pickup.taken", true);
 
-        if (pickupSound != null)
-            AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+        if (!quiet)
+        {
+            if (PickupPopup.Instance != null)
+                PickupPopup.Instance.Show(PopupMessage());
+
+            if (pickupSound != null)
+                AudioSource.PlayClipAtPoint(pickupSound, transform.position, pickupVolume);
+        }
 
         Destroy(gameObject);
     }
@@ -57,6 +66,9 @@ public class ItemPickup : MonoBehaviour, IInteractable
 
         if (itemType == ItemType.Heal)
             return amount > 1 ? $"Picked up {amount} Heals" : "Picked up a Heal";
+
+        if (itemType == ItemType.Token)
+            return amount > 1 ? $"Picked up {amount} Tokens" : "Picked up a Token";
 
         string name = !string.IsNullOrEmpty(displayName) ? displayName : itemType switch
         {
