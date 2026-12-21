@@ -161,6 +161,12 @@ public class SpiderLegs : MonoBehaviour
 
     private void OnEnable()
     {
+        Replant();
+    }
+
+    // Call after teleporting: puts every foot straight down where it belongs
+    public void Replant()
+    {
         lastPosition = transform.position;
         velocity = Vector3.zero;
         lastForward = transform.forward;

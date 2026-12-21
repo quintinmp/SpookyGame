@@ -1,11 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 // Decides what the spider does: roam, notice the player, investigate, hunt.
 // SpiderMovement does the moving and SpiderAttack does the hurting.
 [RequireComponent(typeof(SpiderMovement))]
 public class SpiderBrain : MonoBehaviour
 {
-    public enum State { Roam, Suspicious, Investigate, Hunt }
+    public enum State { Roam, Suspicious, Investigate, Hunt, Retreat }
     private enum Plan { Rush, Climb, HangThere, Fall, Recover }
 
     [Header("Shown for testing, don't edit")]
@@ -59,6 +61,77 @@ public class SpiderBrain : MonoBehaviour
     [SerializeField] private float landDistance = 1f;
     [SerializeField] private float landRecover = 0.6f;
 
+    [Header("Hunting in a group")]
+    [Tooltip("Widest gap it tries to keep between spiders around the player, in degrees")]
+    [SerializeField] private float spreadAngle = 70f;
+    [Tooltip("How far out it circles while getting to its side")]
+    [SerializeField] private float flankRadius = 4f;
+    [Tooltip("Gives up circling and goes straight in after this long")]
+    [SerializeField] private float flankTime = 4f;
+    [Tooltip("Most spiders climbing for a drop at the same time")]
+    [SerializeField] private int maxClimbers = 2;
+
+    [Header("Approach")]
+    [Tooltip("How far it angles side to side while rushing, in degrees. 0 = straight")]
+    [SerializeField] private float zigzag = 20f;
+    [Tooltip("Same, but for a few seconds after being shot")]
+    [SerializeField] private float zigzagHurt = 50f;
+    [SerializeField] private Vector2 zigzagTime = new Vector2(0.4f, 1f);
+
+    [Header("Dodging (on the floor, after being hit)")]
+    [SerializeField, Range(0f, 1f)] private float dodgeChance = 0.7f;
+    [SerializeField] private float dodgeDistance = 1.8f;
+    [SerializeField] private float dodgeCooldown = 2f;
+
+    [Header("Retreating")]
+    [Tooltip("Runs and hides after taking this much damage. 0 = never")]
+    [SerializeField] private int retreatDamage = 50;
+    [Tooltip("Most times it will run away in its life")]
+    [SerializeField] private int maxRetreats = 2;
+    [SerializeField] private float retreatSpeed = 5.5f;
+    [Tooltip("Stays hidden this long before coming back")]
+    [SerializeField] private Vector2 hideTime = new Vector2(3f, 7f);
+    [Tooltip("Attacks if the player finds it and is this close")]
+    [SerializeField] private float corneredRange = 4f;
+
+    // Player is standing on something the floor doesn't lead to
+    private bool playerIsUp;
+    private RaycastHit playerSurface;
+    private float nextUpCheck;
+
+    [Header("Getting unstuck")]
+    [Tooltip("Counts as stuck if it's trying to get somewhere but stays within this many meters")]
+    [SerializeField] private float stuckRadius = 2f;
+    [Tooltip("For this long, not counting rests")]
+    [SerializeField] private float stuckTime = 6f;
+    [Tooltip("Off = only jumps free when the player can't see it")]
+    [SerializeField] private bool jumpInView = true;
+    [SerializeField] private bool logWhenStuck = true;
+
+    private Vector3 stuckAnchor;
+    private float stuckTimer;
+    private int stuckStage;
+    private bool tryingToMove;      // set by whatever it's doing this frame
+    private bool nowhereToGo;       // the map has nothing it can reach from here
+
+    private float zigTimer;
+    private int zigSide = 1;
+    private Vector3 zigPoint;
+    private bool zigging;
+
+    private bool wantsDodge;
+    private float nextDodge;
+    private float lastHurt = -Mathf.Infinity;
+    private int damageTaken, retreats, relocations;
+
+    private Vector3 hidePoint, hideNormal;
+    private bool hidden;
+    private float retreatTimer, exposedTimer;
+
+    private static readonly List<SpiderBrain> all = new List<SpiderBrain>();
+    private float side;             // which side of the player it's taking, in degrees
+    private float flankTimer;
+
     private SpiderMovement movement;
     private SpiderLegs legs;
     private SpiderAttack attack;
@@ -103,6 +176,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void OnEnable()
     {
+        all.Add(this);
         if (hearing != null) hearing.Heard += HandleNoise;
         if (health != null)
         {
@@ -113,6 +187,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void OnDisable()
     {
+        all.Remove(this);
         if (hearing != null) hearing.Heard -= HandleNoise;
         if (health != null)
         {
@@ -123,7 +198,10 @@ public class SpiderBrain : MonoBehaviour
 
     private void Start()
     {
-        home = transform.position;
+        // The floor below, so it can walk home even if it started on the ceiling
+        Vector3 above = transform.position + transform.up * 0.3f;
+        home = Physics.Raycast(above, Vector3.down, out RaycastHit floor, 30f, legs.GroundMask, QueryTriggerInteraction.Ignore)
+            ? floor.point : transform.position;
     }
 
     private void Update()
@@ -135,8 +213,13 @@ public class SpiderBrain : MonoBehaviour
         UpdateAwareness(canSee);
 
         if (attack != null && attack.IsBusy) return;    // let it finish the lunge
+        if (movement.IsLeaping) return;
 
         UpdateState(canSee, playerAlive);
+        movement.WatchTarget = null;
+        movement.Urgent = state == State.Retreat;
+        tryingToMove = false;
+        nowhereToGo = false;
 
         switch (state)
         {
@@ -147,7 +230,76 @@ public class SpiderBrain : MonoBehaviour
                 break;
             case State.Investigate: Investigate(); break;
             case State.Hunt: Hunt(); break;
+            case State.Retreat: Retreat(); break;
         }
+
+        CheckStuck();
+    }
+
+    // ---- Getting unstuck ----
+
+    // Goes by how far it has really traveled, so shuffling around in one spot counts too
+    private void CheckStuck()
+    {
+        if (Vector3.Distance(transform.position, stuckAnchor) > stuckRadius)
+        {
+            stuckAnchor = transform.position;
+            stuckTimer = 0f;
+            stuckStage = 0;
+            return;
+        }
+
+        if (!tryingToMove || movement.IsFalling || movement.IsStaggered) return;
+        stuckTimer += Time.deltaTime;
+        float limit = nowhereToGo ? 1f : stuckStage == 0 ? stuckTime : stuckTime * 0.5f;
+        if (stuckTimer < limit) return;
+
+        stuckTimer = 0f;
+        stuckStage++;
+        SpiderSurfaceMap map = SpiderSurfaceMap.At(transform.position);
+        bool island = map != null && map.IsIsland(transform.position, transform.up);
+
+        if (logWhenStuck)
+            Debug.Log($"{name} stuck (try {stuckStage}) at {transform.position}, state {state}/{plan}, "
+                + (map == null ? "no surface map here" : island ? "on an island: this surface isn't joined to the rest" : "on the main surfaces"), gameObject);
+
+        // First, stay away from here and pick something else to do. No use on an island
+        if (stuckStage == 1 && !island)
+        {
+            if (map != null) map.AvoidArea(transform.position, stuckRadius, 20f);
+            ChangeItsMind();
+            return;
+        }
+
+        bool seen = player != null && !Physics.Linecast(PlayerEyes, movement.BodyCenter, legs.GroundMask, QueryTriggerInteraction.Ignore);
+
+        // Jumping hasn't helped twice now: quietly put it somewhere good
+        if (stuckStage >= 4 && !seen && map != null && map.FindUnseen(PlayerEyes, out Vector3 spot, out Vector3 spotNormal))
+        {
+            movement.Teleport(spot, spotNormal);
+        }
+        else if (seen && !jumpInView)
+        {
+            return;     // tries again in a few seconds
+        }
+        else if (map != null && map.FindLanding(movement.BodyCenter, stuckRadius, 7f, out Vector3 landing, out Vector3 landingNormal))
+        {
+            movement.Leap(landing, landingNormal);
+        }
+        else if (movement.IsClimbing)
+        {
+            movement.KnockOff(0f);      // nowhere to jump to, so just let go
+        }
+        ChangeItsMind();
+    }
+
+    private void ChangeItsMind()
+    {
+        hasRoamGoal = false;
+        restTimer = 0f;
+        if (state == State.Hunt) PickPlan();
+        else if (state == State.Retreat) FoundHiding();
+        else if (state == State.Investigate) StartRoaming();
     }
 
     // ---- Noticing ----
@@ -200,7 +352,11 @@ public class SpiderBrain : MonoBehaviour
         if (canSee && awareness >= 1f) lastSeen = Time.time;
         if (canSee || Time.time - lastSeen <= trackTime) lastKnown = player.position;
 
-        if (state == State.Hunt)
+        if (state == State.Retreat)
+        {
+            if (!playerAlive) StartRoaming();
+        }
+        else if (state == State.Hunt)
         {
             // Don't change its mind halfway through a drop
             bool committed = plan == Plan.HangThere || plan == Plan.Fall || plan == Plan.Recover;
@@ -227,7 +383,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void HandleNoise(Vector3 position)
     {
-        if (state == State.Hunt || (attack != null && attack.IsBusy)) return;
+        if (state == State.Hunt || state == State.Retreat || (attack != null && attack.IsBusy)) return;
         StartSearch(position);
     }
 
@@ -238,7 +394,34 @@ public class SpiderBrain : MonoBehaviour
         awareness = 1f;
         lastSeen = Time.time;
         lastKnown = player.position;
+        lastHurt = Time.time;
+        damageTaken += amount;
+
+        if (state == State.Retreat)
+        {
+            if (hidden) FoundHiding();
+            return;
+        }
+
         if (state != State.Hunt) StartHunt();
+
+        if (retreatDamage > 0 && damageTaken >= retreatDamage && retreats < maxRetreats && StartRetreat()) return;
+
+        if (!wantsDodge && Time.time >= nextDodge)
+        {
+            nextDodge = Time.time + dodgeCooldown;
+            wantsDodge = Random.value < dodgeChance;
+        }
+    }
+
+    // Knows where the player is right away. Used by SpiderSpawner, or call it from an event
+    public void Alert()
+    {
+        if (!FindPlayer() || state == State.Hunt) return;
+        awareness = 1f;
+        lastSeen = Time.time;
+        lastKnown = player.position;
+        StartHunt();
     }
 
     private void HandleDied()
@@ -267,20 +450,32 @@ public class SpiderBrain : MonoBehaviour
             else
                 movement.Roam(roamSpeed);
             hasRoamGoal = false;
+            tryingToMove = true;
             return;
         }
 
         if (hasRoamGoal)
         {
+            tryingToMove = true;
             if (movement.CrawlTo(roamPoint, roamNormal, roamSpeed) && !movement.HasArrived) return;
+            tryingToMove = false;
             hasRoamGoal = false;
             restTimer = Random.Range(restTime.x, restTime.y);
             movement.Stop();
         }
 
         restTimer -= Time.deltaTime;
-        if (restTimer <= 0f)
+        if (restTimer > 0f && !movement.IsCrowded(0.5f)) return;
+
+        tryingToMove = true;
+
+        // Somewhere no other spider is sitting, if it can find it
+        for (int i = 0; i < 5; i++)
+        {
             hasRoamGoal = map.RandomPoint(transform.position, transform.up, out roamPoint, out roamNormal);
+            if (!hasRoamGoal || !movement.IsCrowdedAt(roamPoint, 1f)) break;
+        }
+        nowhereToGo = !hasRoamGoal;
     }
 
     // ---- Searching ----
@@ -304,6 +499,7 @@ public class SpiderBrain : MonoBehaviour
         if (!searchArrived)
         {
             if (searchTimer > 20f) StartRoaming();      // can't get there
+            tryingToMove = !movement.HasArrived;
             if (!movement.HasArrived) return;
             searchArrived = true;
             searchTimer = 0f;
@@ -321,12 +517,97 @@ public class SpiderBrain : MonoBehaviour
         if (searchTimer > searchTime) StartRoaming();
     }
 
+    // ---- Retreating ----
+
+    private Vector3 PlayerEyes => player.position + Vector3.up * (IsCrouched ? 0.9f : 1.6f);
+
+    // Returns false if there's nowhere to hide
+    private bool StartRetreat()
+    {
+        if (!PickHidingSpot()) return false;
+        state = State.Retreat;
+        damageTaken = 0;
+        retreats++;
+        relocations = 0;
+        wantsDodge = false;
+        return true;
+    }
+
+    private bool PickHidingSpot()
+    {
+        SpiderSurfaceMap map = SpiderSurfaceMap.At(transform.position);
+        if (map == null || !map.FindHidingSpot(transform.position, transform.up, PlayerEyes, corneredRange, 14f,
+            out hidePoint, out hideNormal)) return false;
+        hidden = false;
+        retreatTimer = 0f;
+        exposedTimer = 0f;
+        return true;
+    }
+
+    private void Retreat()
+    {
+        retreatTimer += Time.deltaTime;
+
+        if (!hidden)
+        {
+            if (retreatTimer > 6f)
+            {
+                FoundHiding();      // taking too long, try another spot
+                return;
+            }
+
+            // No way there: turn and fight
+            if (!movement.CrawlTo(hidePoint, hideNormal, retreatSpeed))
+            {
+                ComeBack();
+                return;
+            }
+            tryingToMove = !movement.HasArrived;
+            if (!movement.HasArrived) return;
+
+            hidden = true;
+            retreatTimer = -Random.Range(hideTime.x, hideTime.y);
+            movement.Stop();
+        }
+
+        movement.Watch(player.position);
+        if (retreatTimer >= 0f)
+        {
+            ComeBack();
+            return;
+        }
+
+        // Player walked around to where they can see it
+        Vector3 offset = movement.BodyCenter - PlayerEyes;
+        bool exposed = offset.magnitude < sightRange
+            && !Physics.Raycast(PlayerEyes, offset.normalized, offset.magnitude, legs.GroundMask, QueryTriggerInteraction.Ignore);
+        exposedTimer = exposed ? exposedTimer + Time.deltaTime : 0f;
+        if (exposedTimer > 0.6f) FoundHiding();
+    }
+
+    // Close enough: attack. Otherwise try somewhere else, up to twice
+    private void FoundHiding()
+    {
+        bool close = Vector3.Distance(transform.position, player.position) < corneredRange;
+        if (close || relocations >= 2 || !PickHidingSpot()) ComeBack();
+        else relocations++;
+    }
+
+    private void ComeBack()
+    {
+        lastSeen = Time.time;
+        lastKnown = player.position;
+        StartHunt();
+    }
+
     // ---- Hunting ----
 
     private void StartHunt()
     {
         bool wasHunting = state == State.Hunt;
         state = State.Hunt;
+        wantsDodge = false;
+        zigging = false;
         awareness = 1f;
         PickPlan();
         if (!wasHunting) Spotted?.Invoke();
@@ -335,7 +616,14 @@ public class SpiderBrain : MonoBehaviour
     private void PickPlan()
     {
         // Already up high, so make use of it
-        bool climb = movement.IsClimbing || Random.value < dropChance;
+        int climbers = 0;
+        foreach (SpiderBrain other in all)
+            if (other != this && other.IsHunting && (other.plan == Plan.Climb || other.plan == Plan.HangThere)) climbers++;
+
+        // Already on a wall or ceiling: use it. Unless it's climbing up something to reach the player
+        bool climb = climbers < maxClimbers && ((movement.IsClimbing && !playerIsUp) || Random.value < dropChance);
+        side = Bearing(transform.position);
+        flankTimer = 0f;
         climbTimer = 0f;
         planTimer = Random.Range(rushTime.x, rushTime.y);
         plan = climb ? Plan.Climb : Plan.Rush;
@@ -356,14 +644,16 @@ public class SpiderBrain : MonoBehaviour
                 break;
 
             case Plan.Climb:
+                CheckPlayerIsUp();
                 Climb();
                 break;
 
             case Plan.HangThere:
-                if (planTimer > 0f) break;
+                // One at a time, so two don't land on the same spot
+                if (planTimer > 0f || AnyoneFalling()) break;
                 Vector3 away = Flat(transform.position - player.position);
-                Vector3 side = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
-                movement.Drop(player.position + side * landDistance);
+                Vector3 landSide = away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward;
+                movement.Drop(player.position + landSide * (playerIsUp ? 0.4f : landDistance));
                 plan = Plan.Fall;
                 break;
 
@@ -384,7 +674,29 @@ public class SpiderBrain : MonoBehaviour
 
     private void Rush()
     {
+        if (movement.IsLunging) return;
+        if (wantsDodge && !movement.IsStaggered)
+        {
+            wantsDodge = false;
+            if (Dodge()) return;
+        }
         if (attack != null && attack.TryLunge()) return;
+
+        CheckPlayerIsUp();
+        if (playerIsUp)
+        {
+            if (attack != null && attack.TryStrike()) return;
+            SpiderSurfaceMap map = SpiderSurfaceMap.At(transform.position);
+            if (map != null && !map.Knows(playerSurface.point, playerSurface.normal)) map.Rescan();
+
+            movement.WatchTarget = player.position;
+            if (movement.CrawlTo(playerSurface.point, playerSurface.normal, huntSpeed))
+            {
+                if (movement.HasArrived) movement.Watch(player.position);
+                else tryingToMove = true;
+                return;
+            }
+        }
 
         bool close = Vector3.Distance(transform.position, lastKnown) <= stopDistance;
         if (close && !movement.IsClimbing)
@@ -394,8 +706,129 @@ public class SpiderBrain : MonoBehaviour
         }
         else
         {
-            movement.MoveTo(lastKnown, huntSpeed);
+            movement.WatchTarget = lastKnown;
+            tryingToMove = true;
+            movement.MoveTo(Zigzag(ApproachPoint()), huntSpeed);
         }
+    }
+
+    // Looks at the surface under the player, so jumping doesn't count
+    private void CheckPlayerIsUp()
+    {
+        if (Time.time < nextUpCheck) return;
+        nextUpCheck = Time.time + 0.25f;
+
+        playerIsUp = false;
+        if (!Physics.Raycast(player.position + Vector3.up * 0.5f, Vector3.down, out playerSurface, 10f, legs.GroundMask, QueryTriggerInteraction.Ignore)) return;
+
+        // No NavMesh there at all
+        if (!NavMesh.SamplePosition(playerSurface.point, out NavMeshHit there, 0.4f, movement.NavFilter))
+        {
+            playerIsUp = true;
+            return;
+        }
+
+        // There is some, but does the floor connect to it?
+        Vector3 floor = transform.position;
+        if (movement.IsCrawling && Physics.Raycast(movement.BodyCenter, Vector3.down, out RaycastHit below, 30f, legs.GroundMask, QueryTriggerInteraction.Ignore))
+            floor = below.point;
+        if (!NavMesh.SamplePosition(floor, out NavMeshHit here, 1f, movement.NavFilter)) return;
+
+        NavMeshPath path = new NavMeshPath();
+        NavMesh.CalculatePath(here.position, there.position, movement.NavFilter, path);
+        playerIsUp = path.status != NavMeshPathStatus.PathComplete;
+    }
+
+    // Quick hop to the side, still facing the player
+    private bool Dodge()
+    {
+        if (!movement.CanLunge(player.position)) return false;
+
+        Vector3 toPlayer = Flat(player.position - transform.position).normalized;
+        Vector3 sideways = Vector3.Cross(Vector3.up, toPlayer) * (Random.value < 0.5f ? 1f : -1f);
+
+        for (int i = 0; i < 2; i++, sideways = -sideways)
+        {
+            Vector3 offset = (sideways + toPlayer * 0.25f).normalized * dodgeDistance;
+            if (NavMesh.Raycast(transform.position, transform.position + offset, out _, movement.NavFilter)) continue;
+            movement.Lunge(offset, 0.25f, 0.2f, false);
+            return true;
+        }
+        return false;
+    }
+
+    // Swaps between angling left and right on the way in
+    private Vector3 Zigzag(Vector3 goal)
+    {
+        Vector3 offset = Flat(goal - transform.position);
+        if (offset.magnitude < 3.5f || movement.IsClimbing)
+        {
+            zigging = false;
+            zigTimer = 0f;
+            return goal;
+        }
+
+        zigTimer -= Time.deltaTime;
+        if (zigTimer <= 0f || (zigging && Flat(zigPoint - transform.position).magnitude < 0.8f))
+        {
+            zigTimer = Random.Range(zigzagTime.x, zigzagTime.y);
+            float angle = Time.time - lastHurt < 4f ? zigzagHurt : zigzag;
+            zigging = false;
+
+            // Only where there's clear floor. Around corners it just follows the path
+            for (int i = 0; i < 2 && angle > 0f && !zigging; i++)
+            {
+                zigSide = -zigSide;
+                Vector3 direction = Quaternion.Euler(0f, angle * zigSide, 0f) * offset.normalized;
+                zigPoint = transform.position + direction * Mathf.Min(offset.magnitude * 0.7f, 4f);
+                zigging = !NavMesh.Raycast(transform.position, zigPoint, out _, movement.NavFilter)
+                    && !NavMesh.Raycast(zigPoint, goal, out _, movement.NavFilter);
+            }
+        }
+        return zigging ? zigPoint : goal;
+    }
+
+    // Straight at the player when alone. In a group, each one circles round to its own side first
+    private Vector3 ApproachPoint()
+    {
+        int rushing = 1;
+        foreach (SpiderBrain other in all)
+            if (other != this && other.IsHunting && other.plan == Plan.Rush) rushing++;
+        if (rushing == 1) return lastKnown;
+
+        // Push my side away from everyone else's until there's a gap
+        float gap = Mathf.Min(spreadAngle, 320f / rushing);
+        foreach (SpiderBrain other in all)
+        {
+            if (other == this || !other.IsHunting || other.plan != Plan.Rush) continue;
+            float difference = Mathf.DeltaAngle(other.side, side);
+            float overlap = gap - Mathf.Abs(difference);
+            if (overlap <= 0f) continue;
+            bool goRight = Mathf.Abs(difference) > 0.5f ? difference > 0f : all.IndexOf(this) > all.IndexOf(other);
+            side += (goRight ? overlap : -overlap) * 3f * Time.deltaTime;
+        }
+
+        float current = Bearing(transform.position);
+        float left = Mathf.Abs(Mathf.DeltaAngle(current, side));
+        if (left < 30f) return lastKnown;
+
+        flankTimer += Time.deltaTime;
+        if (flankTimer > flankTime) return lastKnown;
+
+        // Go round in an arc rather than cutting through the player
+        float next = Mathf.MoveTowardsAngle(current, side, 50f) * Mathf.Deg2Rad;
+        Vector3 point = lastKnown + new Vector3(Mathf.Sin(next), 0f, Mathf.Cos(next)) * flankRadius;
+
+        // Don't flank through walls: stop at the edge of the floor, or skip it in tight spaces
+        if (!NavMesh.SamplePosition(lastKnown, out NavMeshHit center, 2f, movement.NavFilter)) return lastKnown;
+        if (NavMesh.Raycast(center.position, point, out NavMeshHit edge, movement.NavFilter)) point = edge.position;
+        return Flat(point - lastKnown).magnitude < 1.5f ? lastKnown : point;
+    }
+
+    private float Bearing(Vector3 position)
+    {
+        Vector3 offset = position - lastKnown;
+        return Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg;
     }
 
     private void Climb()
@@ -411,8 +844,11 @@ public class SpiderBrain : MonoBehaviour
             movement.Stop();
             planTimer = dropDelay;
             plan = Plan.HangThere;
+            return;
         }
-        else if (!CeilingAbove(lastKnown, out RaycastHit ceiling)
+
+        tryingToMove = !movement.IsOnCeiling;       // circling above the player is on purpose
+        if (!CeilingAbove(lastKnown, out RaycastHit ceiling)
             || !movement.CrawlTo(ceiling.point, ceiling.normal, huntSpeed))
         {
             plan = Plan.Rush;       // no ceiling here or no way up
@@ -420,6 +856,13 @@ public class SpiderBrain : MonoBehaviour
     }
 
     // ---- Helpers ----
+
+    private static bool AnyoneFalling()
+    {
+        foreach (SpiderBrain brain in all)
+            if (brain.movement.IsFalling) return true;
+        return false;
+    }
 
     private bool CeilingAbove(Vector3 position, out RaycastHit hit)
     {

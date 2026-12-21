@@ -20,11 +20,19 @@ public class SpiderAttack : MonoBehaviour
     [SerializeField] private float stopShort = 0.6f;
     [SerializeField] private float recover = 0.6f;
     [SerializeField] private float cooldown = 2f;
+    [Tooltip("Shortest time between two different spiders starting a lunge")]
+    [SerializeField] private float groupGap = 0.8f;
 
     [Header("Bite (checked during the lunge)")]
     [SerializeField] private float biteRange = 1.2f;
     [Tooltip("Degrees each side of straight ahead")]
     [SerializeField] private float biteAngle = 60f;
+
+    [Header("Strike (while clinging to something, no jump)")]
+    [SerializeField] private int strikeDamage = 34;
+    [Tooltip("Reach from its body to the nearest part of the player")]
+    [SerializeField] private float strikeRange = 1.3f;
+    [SerializeField] private float strikeWindup = 0.45f;
 
     [Header("Drop")]
     [SerializeField] private int dropDamage = 34;
@@ -43,6 +51,7 @@ public class SpiderAttack : MonoBehaviour
     private Transform player;
     private PlayerHealth playerHealth;
     private float nextLunge;
+    private static float lastGroupLunge = -1000f;
 
     public bool IsBusy { get; private set; }
 
@@ -75,8 +84,78 @@ public class SpiderAttack : MonoBehaviour
         if (Mathf.Abs(offset.y) > 1f || Flat(offset).magnitude > lungeRange) return false;
         if (!movement.CanLunge(player.position)) return false;
 
+        // Take turns. The second check covers the clock restarting between plays
+        float sinceGroup = Time.time - lastGroupLunge;
+        if (sinceGroup >= 0f && sinceGroup < groupGap) return false;
+        lastGroupLunge = Time.time;
+
         StartCoroutine(LungeRoutine());
         return true;
+    }
+
+    // For reaching a player who's up on something. Safe to call every frame.
+    public bool TryStrike()
+    {
+        if (IsBusy || Time.time < nextLunge || movement.IsStaggered || !movement.IsCrawling || movement.IsFalling) return false;
+        if (!FindPlayer() || !CanReach(strikeRange)) return false;
+
+        float sinceGroup = Time.time - lastGroupLunge;
+        if (sinceGroup >= 0f && sinceGroup < groupGap) return false;
+        lastGroupLunge = Time.time;
+
+        StartCoroutine(StrikeRoutine());
+        return true;
+    }
+
+    private IEnumerator StrikeRoutine()
+    {
+        IsBusy = true;
+        movement.Stop();
+        legs.Threaten(true);
+        Play(windupClip);
+
+        for (float t = 0f; t < strikeWindup; t += Time.deltaTime)
+        {
+            if (movement.IsStaggered || movement.IsFalling)
+            {
+                Finish();
+                yield break;
+            }
+            movement.Watch(player.position);
+            yield return null;
+        }
+
+        // Snap toward them, and it only hurts if they're still there
+        legs.Threaten(false);
+        legs.Jolt(player.position + Vector3.up * 0.8f - movement.BodyCenter, 0.6f);
+        Play(lungeClip);
+        yield return new WaitForSeconds(0.08f);
+
+        if (!movement.IsFalling && !playerHealth.IsDead && CanReach(strikeRange * 1.15f))
+        {
+            Play(biteClip);
+            playerHealth.TakeDamage(strikeDamage, transform.position);
+        }
+
+        yield return new WaitForSeconds(recover);
+        Finish();
+    }
+
+    private bool CanReach(float range)
+    {
+        // Nearest point between the player's feet and head
+        Vector3 from = movement.BodyCenter;
+        Vector3 nearest = player.position;
+        nearest.y = Mathf.Clamp(from.y, player.position.y + 0.1f, player.position.y + 1.6f);
+        if (Vector3.Distance(from, nearest) > range) return false;
+
+        // Not through walls. Any part of the player it can see will do
+        for (float height = 0.2f; height < 1.7f; height += 0.7f)
+        {
+            Vector3 offset = player.position + Vector3.up * height - from;
+            if (!Physics.Raycast(from, offset.normalized, offset.magnitude, legs.GroundMask, QueryTriggerInteraction.Ignore)) return true;
+        }
+        return false;
     }
 
     private IEnumerator LungeRoutine()

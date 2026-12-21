@@ -2,8 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// One per room/area. Scans every surface inside the box when the scene loads and links the
-// points up, so spiders can find a way across floor, walls, ceiling and props.
+// One per room/area. Scans every surface inside the box when the scene loads (and again
+// if a spider notices something moved) and links the points up, so spiders can find a way across floor, walls, ceiling and props.
 public class SpiderSurfaceMap : MonoBehaviour
 {
     [Tooltip("Box to scan, centered on this object. Make it just cover the room")]
@@ -28,8 +28,22 @@ public class SpiderSurfaceMap : MonoBehaviour
 
     private static readonly List<SpiderSurfaceMap> maps = new List<SpiderSurfaceMap>();
 
-    private readonly List<Point> points = new List<Point>();
-    private readonly Dictionary<long, List<int>> cells = new Dictionary<long, List<int>>();
+    // While rescanning, spiders keep using the old points until the new ones are ready
+    private List<Point> points = new List<Point>();
+    private Dictionary<long, List<int>> cells = new Dictionary<long, List<int>>();
+    private List<Point> newPoints;
+    private Dictionary<long, List<int>> newCells;
+    private bool building;
+    private float lastBuilt;
+    private int[] areaSizes = new int[0];
+    private int biggestArea;
+
+    private struct AvoidZone
+    {
+        public Vector3 center;
+        public float radius, until;
+    }
+    private readonly List<AvoidZone> avoided = new List<AvoidZone>();
     private readonly List<int> nearby = new List<int>();
     private float sliceStart;
 
@@ -54,6 +68,7 @@ public class SpiderSurfaceMap : MonoBehaviour
     private void OnEnable()
     {
         maps.Add(this);
+        building = false;
         StartCoroutine(Build());
     }
 
@@ -63,13 +78,33 @@ public class SpiderSurfaceMap : MonoBehaviour
         IsReady = false;
     }
 
+    // Something moved. Scans again in the background, at most every few seconds
+    public void Rescan()
+    {
+        if (building || !IsReady || Time.time - lastBuilt < 5f) return;
+        StartCoroutine(Build());
+    }
+
+    // Does the map know about the surface here? No = something got moved since the last scan
+    public bool Knows(Vector3 position, Vector3 normal)
+    {
+        Nearby(points, cells, position, 1.2f);
+        foreach (int i in nearby)
+        {
+            float height = Mathf.Abs(Vector3.Dot(points[i].position - position, normal));
+            bool sameWay = Vector3.Dot(points[i].normal, normal) > 0.5f;
+            if (height < (sameWay ? 0.2f : 0.8f)) return true;
+        }
+        return false;
+    }
+
     // ---- Building ----
 
     private IEnumerator Build()
     {
-        IsReady = false;
-        points.Clear();
-        cells.Clear();
+        building = true;
+        newPoints = new List<Point>();
+        newCells = new Dictionary<long, List<int>>();
         yield return null;      // let the rest of the scene finish loading
 
         float started = Time.realtimeSinceStartup;
@@ -94,20 +129,30 @@ public class SpiderSurfaceMap : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < points.Count; i++)
+        for (int i = 0; i < newPoints.Count; i++)
         {
-            Nearby(points[i].position, LinkRange);
+            Nearby(newPoints, newCells, newPoints[i].position, LinkRange);
             foreach (int other in nearby)
             {
-                if (other <= i || !CanLink(points[i], points[other])) continue;
-                points[i].links.Add(other);
-                points[other].links.Add(i);
+                if (other <= i || !CanLink(newPoints[i], newPoints[other])) continue;
+                newPoints[i].links.Add(other);
+                newPoints[other].links.Add(i);
             }
             if (OverBudget()) { yield return null; sliceStart = Time.realtimeSinceStartup; }
         }
 
-        int areas = LabelAreas();
+        int areas = LabelAreas(newPoints);
+        points = newPoints;
+        cells = newCells;
+
+        areaSizes = new int[areas];
+        biggestArea = 0;
+        foreach (Point p in points)
+            biggestArea = Mathf.Max(biggestArea, ++areaSizes[p.area]);
+
         IsReady = true;
+        building = false;
+        lastBuilt = Time.time;
         Debug.Log($"SpiderSurfaceMap: {points.Count} points, {areas} separate areas, {Time.realtimeSinceStartup - started:F1}s", this);
     }
 
@@ -131,12 +176,16 @@ public class SpiderSurfaceMap : MonoBehaviour
 
             // Angled surfaces get picked up by whichever axis faces them best
             if (Vector3.Dot(hit.normal, -direction) < 0.7f) continue;
-            if (Cast(hit.point + hit.normal * 0.02f, hit.normal, clearance, out _)) continue;
 
-            points.Add(new Point { position = hit.point, normal = hit.normal });
+            // Starts just behind the surface so it also catches things pressed flat against it,
+            // like the bottom of a crate on the floor or the back of a shelf on a wall
+            if (Cast(hit.point - hit.normal * 0.05f, hit.normal, clearance + 0.05f, out _)) continue;
+            if (Physics.CheckSphere(hit.point + hit.normal * 0.1f, 0.03f, groundMask, QueryTriggerInteraction.Ignore)) continue;
+
+            newPoints.Add(new Point { position = hit.point, normal = hit.normal });
             long key = Key(hit.point);
-            if (!cells.TryGetValue(key, out List<int> cell)) cells[key] = cell = new List<int>();
-            cell.Add(points.Count - 1);
+            if (!newCells.TryGetValue(key, out List<int> cell)) newCells[key] = cell = new List<int>();
+            cell.Add(newPoints.Count - 1);
         }
     }
 
@@ -172,7 +221,7 @@ public class SpiderSurfaceMap : MonoBehaviour
         return false;
     }
 
-    private int LabelAreas()
+    private static int LabelAreas(List<Point> points)
     {
         int areas = 0;
         Stack<int> open = new Stack<int>();
@@ -218,7 +267,7 @@ public class SpiderSurfaceMap : MonoBehaviour
         return ((long)(uint)(x & 0xFFFFF) << 40) | ((long)(uint)(y & 0xFFFFF) << 20) | (uint)(z & 0xFFFFF);
     }
 
-    private void Nearby(Vector3 position, float range)
+    private void Nearby(List<Point> points, Dictionary<long, List<int>> cells, Vector3 position, float range)
     {
         nearby.Clear();
         int reach = Mathf.CeilToInt(range / LinkRange);
@@ -241,7 +290,7 @@ public class SpiderSurfaceMap : MonoBehaviour
     {
         int best = -1;
         float bestDistance = Mathf.Infinity;
-        Nearby(position, spacing * 3f);
+        Nearby(points, cells, position, spacing * 3f);
         foreach (int i in nearby)
         {
             Point p = points[i];
@@ -252,25 +301,138 @@ public class SpiderSurfaceMap : MonoBehaviour
         return best;
     }
 
+    // Where a route from here should begin
+    private int StartPoint(Vector3 from, Vector3 normal)
+    {
+        int start = Closest(from, normal, -1);
+        if (start < 0) start = Closest(from, normal, -1, -0.5f);    // on something too thin to have points
+        return start;
+    }
+
+    // Is it somewhere with no way off, like a grate that isn't joined to anything?
+    public bool IsIsland(Vector3 from, Vector3 normal)
+    {
+        int start = StartPoint(from, normal);
+        return start < 0 || !IsMainArea(points[start].area);
+    }
+
+    // Anything decently sized counts. Little scraps don't
+    private bool IsMainArea(int area)
+    {
+        return areaSizes[area] >= biggestArea * 0.1f;
+    }
+
+    // Keep everyone away from a spot for a while
+    public void AvoidArea(Vector3 center, float radius, float seconds)
+    {
+        avoided.RemoveAll(zone => Time.time > zone.until);
+        avoided.Add(new AvoidZone { center = center, radius = radius, until = Time.time + seconds });
+    }
+
+    private bool IsAvoided(Vector3 position)
+    {
+        foreach (AvoidZone zone in avoided)
+            if (Time.time <= zone.until && (position - zone.center).sqrMagnitude < zone.radius * zone.radius) return true;
+        return false;
+    }
+
+    // An open spot it could jump to: in clear view, and part of the main surfaces
+    public bool FindLanding(Vector3 body, float minDistance, float maxDistance, out Vector3 position, out Vector3 normal)
+    {
+        position = body;
+        normal = Vector3.up;
+        for (int i = 0; i < 300 && points.Count > 0; i++)
+        {
+            Point p = points[Random.Range(0, points.Count)];
+            if (p.links.Count < 5 || !IsMainArea(p.area) || p.penalty > 0f || IsAvoided(p.position)) continue;
+
+            float distance = Vector3.Distance(p.position, body);
+            if (distance < minDistance || distance > maxDistance) continue;
+            if (Vector3.Dot(p.normal, body - p.position) < 0.2f) continue;      // facing away
+            if (!Clear(body, p.position + p.normal * 0.3f)) continue;
+
+            position = p.position;
+            normal = p.normal;
+            return true;
+        }
+        return false;
+    }
+
+    // Anywhere on the main surfaces that the eyes can't see. For moving a hopelessly stuck one
+    public bool FindUnseen(Vector3 eyes, out Vector3 position, out Vector3 normal)
+    {
+        position = normal = Vector3.zero;
+        for (int i = 0; i < 100 && points.Count > 0; i++)
+        {
+            Point p = points[Random.Range(0, points.Count)];
+            if (p.links.Count < 5 || !IsMainArea(p.area) || IsAvoided(p.position) || !IsHidden(p.position, p.normal, eyes)) continue;
+            position = p.position;
+            normal = p.normal;
+            return true;
+        }
+        return false;
+    }
+
     // A random place it can actually get to from here
     public bool RandomPoint(Vector3 from, Vector3 fromNormal, out Vector3 position, out Vector3 normal)
     {
         position = from;
         normal = fromNormal;
-        int start = Closest(from, fromNormal, -1);
-        if (start < 0) start = Closest(from, fromNormal, -1, -0.5f);
+        int start = StartPoint(from, fromNormal);
         if (start < 0) return false;
 
         for (int i = 0; i < 20; i++)
         {
             Point p = points[Random.Range(0, points.Count)];
             if (p.area != points[start].area || p.penalty > 0f) continue;
-            if (Vector3.Distance(p.position, from) < 2f) continue;
+            if (Vector3.Distance(p.position, from) < 2f || IsAvoided(p.position)) continue;
             position = p.position;
             normal = p.normal;
             return true;
         }
         return false;
+    }
+
+    // A reachable place the threat can't see, preferring ones close to the spider
+    public bool FindHidingSpot(Vector3 from, Vector3 fromNormal, Vector3 threatEyes, float minFromThreat, float maxDistance,
+        out Vector3 position, out Vector3 normal)
+    {
+        position = from;
+        normal = fromNormal;
+        int start = StartPoint(from, fromNormal);
+        if (start < 0) return false;
+
+        float best = Mathf.Infinity;
+        for (int i = 0; i < 150; i++)
+        {
+            Point p = points[Random.Range(0, points.Count)];
+            if (p.area != points[start].area || p.penalty > 0f) continue;
+
+            float distance = Vector3.Distance(p.position, from);
+            if (distance > maxDistance || Vector3.Distance(p.position, threatEyes) < minFromThreat) continue;
+
+            // Don't run past the threat to get there
+            Vector3 toThreat = threatEyes - from;
+            if (Vector3.Angle(p.position - from, toThreat) < 40f && distance > toThreat.magnitude * 0.7f) continue;
+
+            float score = distance + Random.value * 3f;
+            if (score >= best || !IsHidden(p.position, p.normal, threatEyes)) continue;
+            best = score;
+            position = p.position;
+            normal = p.normal;
+        }
+        return best < Mathf.Infinity;
+    }
+
+    // Checks the middle and four points around it, so it isn't half sticking out
+    private bool IsHidden(Vector3 position, Vector3 normal, Vector3 eyes)
+    {
+        Vector3 middle = position + normal * 0.3f;
+        Vector3 across = Vector3.Cross(normal, Mathf.Abs(normal.y) > 0.7f ? Vector3.forward : Vector3.up).normalized * 0.4f;
+        Vector3 along = Vector3.Cross(normal, across);
+        return !Clear(eyes, middle)
+            && !Clear(eyes, middle + across) && !Clear(eyes, middle - across)
+            && !Clear(eyes, middle + along) && !Clear(eyes, middle - along);
     }
 
     // Makes a spot less attractive after a spider failed to get through it
@@ -290,10 +452,16 @@ public class SpiderSurfaceMap : MonoBehaviour
         normals.Clear();
         if (!IsReady) return false;
 
-        int start = Closest(from, fromNormal, -1);
-        if (start < 0) start = Closest(from, fromNormal, -1, -0.5f);    // on something too thin to have points
+        int start = StartPoint(from, fromNormal);
         if (start < 0) return false;
         int goal = Closest(to, toNormal, points[start].area);
+
+        // Top too narrow to have points (a thin shelf, say): settle for the side, right next to it
+        if (goal < 0 || Mathf.Abs(Vector3.Dot(points[goal].position - to, toNormal)) > 0.4f)
+        {
+            int beside = Closest(to, toNormal, points[start].area, -0.5f);
+            if (beside >= 0) goal = beside;
+        }
         if (goal < 0) return false;
 
         float[] cost = new float[points.Count];
@@ -316,7 +484,8 @@ public class SpiderSurfaceMap : MonoBehaviour
             {
                 if (done[next]) continue;
                 float step = Vector3.Distance(points[current].position, points[next].position);
-                float total = cost[current] + step * (1f + Random.value * variety) + points[next].penalty;
+                float total = cost[current] + step * (1f + Random.value * variety) + points[next].penalty
+                    + (IsAvoided(points[next].position) ? spacing * 5f : 0f);
                 if (total >= cost[next]) continue;
                 cost[next] = total;
                 cameFrom[next] = current;

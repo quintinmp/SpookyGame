@@ -7,6 +7,7 @@ using UnityEngine.AI;
 // Roam:    crawls over anything, picking its own direction
 // CrawlTo: crawls to a point on any surface, using the SpiderSurfaceMap
 // Drop:    lets go of the ceiling
+// Leap:    jumps from one surface to another
 // Lunge:   quick jump along the floor
 // Stagger, KnockOff and Die are for SpiderDamage
 [RequireComponent(typeof(NavMeshAgent))]
@@ -41,6 +42,12 @@ public class SpiderMovement : MonoBehaviour
 
     [Tooltip("0 = always takes the shortest route, 1 = varies it a lot")]
     [SerializeField] private float routeVariety = 0.5f;
+
+    [Header("Other spiders")]
+    [Tooltip("Steers away from others closer than this (multiple of leg length)")]
+    [SerializeField] private float personalSpace = 2f;
+    [Tooltip("How strongly. 0 = ignores them")]
+    [SerializeField] private float avoidStrength = 4f;
 
     [Header("Dropping")]
     [SerializeField] private float dropGravity = 18f;
@@ -93,8 +100,45 @@ public class SpiderMovement : MonoBehaviour
     private bool dead;
 
     private bool lunging;
+    private bool leaping;
+    private float leapTime;
     private Vector3 lungeOffset;
+    private bool lungeTurns;
     private float lungeProgress, lungeTime, lungeHeight, normalOffset;
+
+    private static readonly List<SpiderMovement> all = new List<SpiderMovement>();
+
+    // What it turns to face while paused. Null = wherever it's going
+    public Vector3? WatchTarget { get; set; }
+
+    // Runs without the usual freezes between bursts
+    public bool Urgent
+    {
+        get => urgent;
+        set
+        {
+            if (value && !urgent && paused) stateTimer = 0f;
+            urgent = value;
+        }
+    }
+    private bool urgent;
+
+    private void OnEnable()
+    {
+        all.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        all.Remove(this);
+    }
+
+    // Only use NavMesh baked for this spider's own agent type
+    public NavMeshQueryFilter NavFilter => new NavMeshQueryFilter
+    {
+        agentTypeID = agent.agentTypeID,
+        areaMask = agent.areaMask
+    };
 
     public bool IsMoving => (hasTarget || crawling) && !paused;
     public bool IsCrawling => crawling;
@@ -104,9 +148,10 @@ public class SpiderMovement : MonoBehaviour
     public event System.Action Landed;
     public bool WasDropAttack { get; private set; }     // last fall was on purpose, not shot down
     public bool IsLunging => lunging;
+    public bool IsLeaping => leaping;
     public bool IsStaggered => Time.time < staggerUntil;
-    public bool IsOnCeiling => crawling && !cornering && !falling && transform.up.y < -0.7f;
-    public bool IsOnFloor => !cornering && !falling && transform.up.y > 0.7f;
+    public bool IsOnCeiling => crawling && !cornering && !falling && !leaping && transform.up.y < -0.7f;
+    public bool IsOnFloor => !leaping && !cornering && !falling && transform.up.y > 0.7f;
     public bool HasArrived { get; private set; } = true;
 
     private void Awake()
@@ -117,11 +162,65 @@ public class SpiderMovement : MonoBehaviour
         agent.stoppingDistance = 0f;
     }
 
+    // Works out what it was placed on: NavMesh floor, or any other surface nearby
+    private void Start()
+    {
+        agent.avoidancePriority = Random.Range(30, 70);     // so two agents don't both wait for each other
+        if (crawling || dead) return;
+
+        if (transform.up.y > 0.7f && NavMesh.SamplePosition(transform.position, out NavMeshHit floor, 0.5f, NavFilter))
+        {
+            if (!agent.enabled)
+            {
+                agent.enabled = true;
+                agent.Warp(floor.position);
+            }
+            return;
+        }
+
+        agent.enabled = false;
+        if (!FindSurface(out RaycastHit surface))
+        {
+            Debug.LogWarning($"{name} has no surface close enough to hold onto", gameObject);
+            return;
+        }
+
+        Vector3 facing = Vector3.ProjectOnPlane(transform.forward, surface.normal);
+        if (facing.sqrMagnitude < 0.01f) facing = Vector3.ProjectOnPlane(transform.up, surface.normal);
+        transform.SetPositionAndRotation(surface.point, Quaternion.LookRotation(facing, surface.normal));
+        legs.Replant();
+
+        EnterCrawl();
+        crawlSpeed = 0f;
+    }
+
+    // Under its feet first, then the closest thing in any direction
+    private bool FindSurface(out RaycastHit best)
+    {
+        float reach = legs.LegLength;
+        if (Cast(transform.position + transform.up * (reach * 0.5f), -transform.up, reach, out best)) return true;
+
+        bool found = false;
+        float closest = 3f;
+        for (int x = -1; x <= 1; x++)
+            for (int y = -1; y <= 1; y++)
+                for (int z = -1; z <= 1; z++)
+                {
+                    if (x == 0 && y == 0 && z == 0) continue;
+                    Vector3 direction = new Vector3(x, y, z).normalized;
+                    if (!Cast(transform.position, direction, closest, out RaycastHit hit)) continue;
+                    closest = hit.distance;
+                    best = hit;
+                    found = true;
+                }
+        return found;
+    }
+
     // Safe to call every frame with a moving target.
     // If it's up on a wall or ceiling, it climbs down first.
     public void MoveTo(Vector3 point, float speed)
     {
-        if (dead || lunging) return;
+        if (dead || lunging || leaping) return;
 
         if (crawling)
         {
@@ -155,7 +254,7 @@ public class SpiderMovement : MonoBehaviour
     // Crawl over any surface, picking its own direction. Safe to call every frame.
     public void Roam(float speed)
     {
-        if (dead || lunging) return;
+        if (dead || lunging || leaping) return;
 
         crawlSpeed = speed;
         comingDown = false;
@@ -167,7 +266,7 @@ public class SpiderMovement : MonoBehaviour
     // Returns false if there's no map here or no way to get there.
     public bool CrawlTo(Vector3 point, Vector3 normal, float speed)
     {
-        if (falling || dead || lunging) return true;
+        if (falling || dead || lunging || leaping) return true;
 
         bool sameGoal = routing && Vector3.Distance(point, routeGoal) < 0.75f && Vector3.Dot(normal, routeGoalNormal) > 0.7f;
         bool tooSoon = routing && Time.time - routeTime < 0.5f;
@@ -207,7 +306,7 @@ public class SpiderMovement : MonoBehaviour
     // Needs to be on the NavMesh. If it's crawling along the floor, this gets it back on
     public bool CanLunge(Vector3 target)
     {
-        if (dead || falling || lunging) return false;
+        if (dead || falling || lunging || leaping) return false;
         if (crawling)
         {
             targetPoint = target;
@@ -216,13 +315,14 @@ public class SpiderMovement : MonoBehaviour
         return Ready();
     }
 
-    public void Lunge(Vector3 offset, float time, float height)
+    public void Lunge(Vector3 offset, float time, float height, bool turnToFace = true)
     {
         if (dead || falling || lunging || crawling || !Ready()) return;
         hasTarget = false;
         Freeze();
         lunging = true;
         lungeOffset = offset;
+        lungeTurns = turnToFace;
         lungeProgress = 0f;
         lungeTime = Mathf.Max(time, 0.05f);
         lungeHeight = height;
@@ -239,7 +339,7 @@ public class SpiderMovement : MonoBehaviour
         agent.Move(lungeOffset * step);
         agent.baseOffset = normalOffset + Mathf.Sin(lungeProgress * Mathf.PI) * lungeHeight;
 
-        if (lungeOffset.sqrMagnitude > 0.0001f)
+        if (lungeTurns && lungeOffset.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(lungeOffset), turnSpeed * 2f * Time.deltaTime);
 
@@ -248,6 +348,64 @@ public class SpiderMovement : MonoBehaviour
         agent.baseOffset = normalOffset;
         legs.Airborne = false;
         legs.Impact(landingSquash * 0.5f);
+    }
+
+    // Jump to a point on any other surface
+    public void Leap(Vector3 point, Vector3 normal)
+    {
+        if (dead || falling || lunging || leaping) return;
+        if (!crawling) EnterCrawl();
+
+        leaping = true;
+        routing = false;
+        cornering = false;
+        comingDown = false;
+        HasArrived = false;
+        crawlSpeed = 0f;
+
+        cornerFrom = transform.position;
+        cornerTo = point;
+        float distance = Vector3.Distance(cornerFrom, cornerTo);
+        cornerBend = (cornerFrom + cornerTo) * 0.5f + (transform.up + normal) * (distance * 0.2f);
+        cornerProgress = 0f;
+        leapTime = Mathf.Clamp(distance / 8f, 0.25f, 0.7f);
+
+        Vector3 facing = Vector3.ProjectOnPlane(cornerTo - cornerFrom, normal);
+        if (facing.sqrMagnitude < 0.01f) facing = Vector3.ProjectOnPlane(transform.up, normal);
+        if (facing.sqrMagnitude < 0.01f) facing = Vector3.ProjectOnPlane(transform.forward, normal);
+        cornerFromRotation = transform.rotation;
+        cornerToRotation = Quaternion.LookRotation(facing, normal);
+        legs.Airborne = true;
+    }
+
+    private void UpdateLeap()
+    {
+        cornerProgress = Mathf.Clamp01(cornerProgress + Time.deltaTime / leapTime);
+        float t = cornerProgress;
+        Vector3 a = Vector3.Lerp(cornerFrom, cornerBend, t);
+        Vector3 b = Vector3.Lerp(cornerBend, cornerTo, t);
+        transform.SetPositionAndRotation(Vector3.Lerp(a, b, t),
+            Quaternion.Slerp(cornerFromRotation, cornerToRotation, Mathf.SmoothStep(0f, 1f, t)));
+
+        if (t < 1f) return;
+        leaping = false;
+        heading = transform.forward;
+        legs.Airborne = false;
+        legs.Impact(landingSquash);
+    }
+
+    // Straight there, no jump. Only when nobody's looking
+    public void Teleport(Vector3 point, Vector3 normal)
+    {
+        if (dead || falling || lunging || leaping) return;
+        if (!crawling) EnterCrawl();
+        routing = false;
+        cornering = false;
+        Vector3 facing = Vector3.ProjectOnPlane(transform.forward, normal);
+        if (facing.sqrMagnitude < 0.01f) facing = Vector3.ProjectOnPlane(transform.up, normal);
+        transform.SetPositionAndRotation(point, Quaternion.LookRotation(facing, normal));
+        heading = transform.forward;
+        legs.Replant();
     }
 
     // Stops dead for a moment
@@ -289,6 +447,7 @@ public class SpiderMovement : MonoBehaviour
     private void StartFall(Vector3 aim, float hop, Vector3 landUp)
     {
         fallUp = landUp;
+        leaping = false;
         falling = true;
         routing = false;
         cornering = false;
@@ -364,7 +523,7 @@ public class SpiderMovement : MonoBehaviour
         }
 
         if (!paused) Move();
-        else if (Time.time >= staggerUntil) Watch(targetPoint);
+        else if (Time.time >= staggerUntil) Watch(WatchTarget ?? targetPoint);
     }
 
     // Turns in place toward a point, then holds still until it's too far off to the side.
@@ -373,7 +532,7 @@ public class SpiderMovement : MonoBehaviour
     {
         Vector3 direction = point - transform.position;
         direction = Vector3.ProjectOnPlane(direction, transform.up);
-        if (cornering || falling || dead || direction.sqrMagnitude < 0.0001f) return;
+        if (cornering || leaping || falling || dead || direction.sqrMagnitude < 0.0001f) return;
 
         float angle = Vector3.Angle(transform.forward, direction);
         if (angle > watchAngle) turning = true;
@@ -405,7 +564,7 @@ public class SpiderMovement : MonoBehaviour
     private void StartPause()
     {
         float length = Random.Range(pauseTime.x, pauseTime.y);
-        if (length <= 0f)
+        if (length <= 0f || urgent)
         {
             StartBurst();
             return;
@@ -452,6 +611,12 @@ public class SpiderMovement : MonoBehaviour
             return;
         }
 
+        if (leaping)
+        {
+            UpdateLeap();
+            return;
+        }
+
         if (crawlSpeed <= 0f) return;
 
         // Climbed down, so carry on along the NavMesh
@@ -487,15 +652,53 @@ public class SpiderMovement : MonoBehaviour
         heading = Vector3.ProjectOnPlane(heading, up);
         if (heading.sqrMagnitude < 0.0001f) heading = transform.forward;
         heading = heading.normalized;
+        Vector3 facing = AvoidOthers(heading);
 
         transform.rotation = Quaternion.RotateTowards(transform.rotation,
-            Quaternion.LookRotation(heading, up), turnSpeed * Time.deltaTime);
+            Quaternion.LookRotation(facing, up), turnSpeed * Time.deltaTime);
 
-        distance *= Mathf.InverseLerp(75f, 20f, Vector3.Angle(transform.forward, heading));
+        distance *= Mathf.InverseLerp(75f, 20f, Vector3.Angle(transform.forward, facing));
         if (distance <= 0f) return;
 
         if (WallAhead()) return;
         FollowSurface(distance);
+    }
+
+    // Bends the direction away from other spiders on the same surface
+    private Vector3 AvoidOthers(Vector3 direction)
+    {
+        Vector3 up = transform.up;
+        float space = personalSpace * legs.LegLength;
+        Vector3 push = Vector3.zero;
+
+        foreach (SpiderMovement other in all)
+        {
+            if (other == this || other.dead || other.falling) continue;
+            Vector3 away = transform.position - other.transform.position;
+            float distance = away.magnitude;
+            if (distance >= space || Vector3.Dot(up, other.transform.up) < 0.5f) continue;
+
+            away = distance > 0.01f ? away / distance : transform.right;
+            // The sideways part makes two of them meeting head on both pass on the same side
+            push += (away + Vector3.Cross(up, away) * 0.5f) * (1f - distance / space);
+        }
+
+        Vector3 result = Vector3.ProjectOnPlane(direction + push * avoidStrength, up);
+        return result.sqrMagnitude > 0.01f ? result.normalized : direction;
+    }
+
+    // Is another living spider within this many personal spaces?
+    public bool IsCrowded(float amount)
+    {
+        return IsCrowdedAt(transform.position, amount);
+    }
+
+    public bool IsCrowdedAt(Vector3 position, float amount)
+    {
+        float space = personalSpace * legs.LegLength * amount;
+        foreach (SpiderMovement other in all)
+            if (other != this && !other.dead && Vector3.Distance(position, other.transform.position) < space) return true;
+        return false;
     }
 
     // Returns true if it started climbing or had to turn away
@@ -620,7 +823,9 @@ public class SpiderMovement : MonoBehaviour
     private void RouteBlocked()
     {
         SpiderSurfaceMap map = SpiderSurfaceMap.At(transform.position);
-        if (map != null && routeIndex < route.Count) map.Discourage(route[routeIndex], routeNormals[routeIndex]);
+        // Another spider in the way isn't the map's fault
+        if (map != null && routeIndex < route.Count && !IsCrowded(1f)) map.Discourage(route[routeIndex], routeNormals[routeIndex]);
+        if (map != null) map.Rescan();      // maybe something moved
         FindRoute();
         detourTimer = 0.4f;
     }
@@ -756,11 +961,11 @@ public class SpiderMovement : MonoBehaviour
     // Otherwise (on top of a crate, say) it keeps crawling.
     private bool LeaveCrawl()
     {
-        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 0.4f, NavMesh.AllAreas)) return false;
-        if (!NavMesh.SamplePosition(targetPoint, out NavMeshHit goal, 2f, NavMesh.AllAreas)) return false;
+        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 0.4f, NavFilter)) return false;
+        if (!NavMesh.SamplePosition(targetPoint, out NavMeshHit goal, 2f, NavFilter)) return false;
 
         NavMeshPath path = new NavMeshPath();
-        NavMesh.CalculatePath(hit.position, goal.position, NavMesh.AllAreas, path);
+        NavMesh.CalculatePath(hit.position, goal.position, NavFilter, path);
         if (path.status != NavMeshPathStatus.PathComplete) return false;
 
         Vector3 flat = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
