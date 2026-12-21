@@ -127,5 +127,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
   itemType: 2
   amount: 15
-  prompt: Take Pistol Ammo
+  keyId: 
+  displayName: 
+  prompt: Take
   pickupSound: {fileID: 8300000, guid: c707b4baec455554e911aa55180008a0, type: 3}
+  pickupVolume: 1

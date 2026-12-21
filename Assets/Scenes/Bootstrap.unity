@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000004, guid: af681d4fc9c83df4aac07d3022988e7b, type: 2}
+  m_LightingDataAsset: {fileID: 112000002, guid: 8234476db4f275f40be9a11d50cecca1, type: 2}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
 NavMeshSettings:
@@ -2253,7 +2253,7 @@ Canvas:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 578196797}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_RenderMode: 0
   m_Camera: {fileID: 0}
@@ -2286,7 +2286,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &587857497
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3388,9 +3388,9 @@ MonoBehaviour:
   bobCycleDistance: 4
   referenceSpeed: 4
   maxSpeedScale: 1.5
-  swayAmount: 0.04
-  maxSway: 4
-  swayRoll: 0.7
+  swayAmount: 0.2
+  maxSway: 6
+  swayRoll: 0.9
   crouchMultiplier: 0.5
   aimMultiplier: 0.15
   smoothing: 10
@@ -3761,6 +3761,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 807386441}
   m_CullTransparentMesh: 1
+--- !u!1 &815626552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 815626553}
+  - component: {fileID: 815626554}
+  m_Layer: 0
+  m_Name: Container
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &815626553
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815626552}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1380974054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &815626554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815626552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3acc48a1cf7c4ea4b9a1422c261fd676, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractMarkers
+  playerInteract: {fileID: 8302487941941777213}
+  container: {fileID: 815626553}
+  markerPrefab: {fileID: 2963554784976039024, guid: 98f06202be4eacc4b86397d8408ae31d, type: 3}
+  markerRange: 6
+  blockers:
+    serializedVersion: 2
+    m_Bits: 9
+  scanInterval: 0.15
+  fadeSpeed: 8
 --- !u!1 &821936814
 GameObject:
   m_ObjectHideFlags: 0
@@ -5699,6 +5756,7 @@ RectTransform:
   - {fileID: 1884797132}
   - {fileID: 1012049338}
   - {fileID: 1825841986}
+  - {fileID: 815626553}
   m_Father: {fileID: 578196798}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -15233,8 +15291,8 @@ Light:
   serializedVersion: 12
   m_Type: 0
   m_Color: {r: 0.99371064, g: 0.9661097, b: 0.7593448, a: 1}
-  m_Intensity: 22
-  m_Range: 26
+  m_Intensity: 9
+  m_Range: 60
   m_SpotAngle: 85
   m_InnerSpotAngle: 30
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -15409,7 +15467,7 @@ MonoBehaviour:
   BottomClamp: -89
   GamepadYawSpeed: 180
   GamepadPitchSpeed: 120
-  GamepadResponseCurve: 2
+  GamepadResponseCurve: 2.2
 --- !u!4 &2941205498882111029
 Transform:
   m_ObjectHideFlags: 0
@@ -16327,7 +16385,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteract
   interactRange: 3
   playerCamera: {fileID: 1073531926}
-  promptUI: {fileID: 587857498}
   playerInput: {fileID: 845216560479548184}
 --- !u!114 &8379830975423650752
 MonoBehaviour:

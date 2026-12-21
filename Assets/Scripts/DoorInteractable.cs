@@ -61,7 +61,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
             if (locked)
             {
                 if (unlockSide == null) return "Locked";
-                return PlayerOnUnlockSide() ? "Unlock" : "Locked from the other side";
+                return PlayerOnUnlockSide() ? "Unlock" : "Locked";
             }
             return door.IsOpen ? "Close" : "Open";
         }

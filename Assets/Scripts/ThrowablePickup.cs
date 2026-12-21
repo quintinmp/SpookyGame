@@ -13,7 +13,7 @@ public class ThrowablePickup : MonoBehaviour, IInteractable
 
     public Vector3 HoldOffset => holdOffset;
     public Vector3 HoldRotation => holdRotation;
-    public string InteractPrompt => $"Pick up {displayName}";
+    public string InteractPrompt => $"Grab";
 
     private Rigidbody _rb;
     private Collider[] _colliders;
