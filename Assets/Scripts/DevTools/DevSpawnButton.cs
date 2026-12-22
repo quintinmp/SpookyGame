@@ -4,7 +4,6 @@ using UnityEngine;
 public class DevSpawnButton : MonoBehaviour, IInteractable
 {
     [SerializeField] private GameObject enemyPrefab;
-    [SerializeField] private EnemySpawnArea area;
     [SerializeField] private string prompt = "Spawn";
     [SerializeField] private AudioClip pressSound;
 
@@ -12,7 +11,8 @@ public class DevSpawnButton : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        area.Spawn(enemyPrefab, DevSpawn.Count);
+        if (DevSpawn.ActiveRoom == null) return;
+        DevSpawn.ActiveRoom.Spawn(enemyPrefab, DevSpawn.Count);
         if (pressSound != null) AudioSource.PlayClipAtPoint(pressSound, transform.position);
     }
 }

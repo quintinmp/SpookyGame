@@ -21,11 +21,30 @@ public static class DevSpawn
         Spawned.Add(enemy);
     }
 
+    public static EnemyTestRoom ActiveRoom { get; private set; }
+
+    // Switching rooms clears whatever the dev tools spawned
+    public static void SetRoom(EnemyTestRoom room)
+    {
+        if (room == ActiveRoom) return;
+        ClearSpawned();
+        ActiveRoom = room;
+        Changed?.Invoke();
+    }
+
+    public static void ClearSpawned()
+    {
+        foreach (GameObject e in Spawned)
+            if (e != null) Object.Destroy(e);
+        Spawned.Clear();
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetAll()
     {
         Count = 1;
         Spawned.Clear();
         Changed = null;
+        ActiveRoom = null;
     }
 }
