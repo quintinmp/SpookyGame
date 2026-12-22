@@ -86,6 +86,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5007322117688348552}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -6108425987276548597}
   m_SourcePrefab: {fileID: 100100000, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
 --- !u!1 &8480996417228786831 stripped
 GameObject:
@@ -141,3 +144,15 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 6657998009922166292, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
+--- !u!114 &-6108425987276548597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8480996417228786831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f199cdb7ac816a14988f47906d8db1b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Leftover

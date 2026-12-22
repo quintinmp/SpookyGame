@@ -37,6 +37,7 @@ public static class DevSpawn
         foreach (GameObject e in Spawned)
             if (e != null) Object.Destroy(e);
         Spawned.Clear();
+        Leftover.ClearAll();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
