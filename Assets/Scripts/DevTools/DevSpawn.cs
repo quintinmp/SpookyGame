@@ -48,4 +48,16 @@ public static class DevSpawn
         Changed = null;
         ActiveRoom = null;
     }
+
+    public static int AliveCount()
+    {
+        int alive = 0;
+        foreach (GameObject e in Spawned)
+        {
+            if (e == null) continue;
+            EnemyHealth h = e.GetComponent<EnemyHealth>();
+            if (h == null || !h.IsDead) alive++;
+        }
+        return alive;
+    }
 }

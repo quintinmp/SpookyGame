@@ -6,13 +6,25 @@ public class DevSpawnButton : MonoBehaviour, IInteractable
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private string prompt = "Spawn";
     [SerializeField] private AudioClip pressSound;
+    [SerializeField] private string enemyName = "Enemy";
+    [SerializeField] private string enemyPlural = "Enemies";
 
     public string InteractPrompt => prompt;
 
     public void Interact()
     {
-        if (DevSpawn.ActiveRoom == null) return;
-        DevSpawn.ActiveRoom.Spawn(enemyPrefab, DevSpawn.Count);
+        EnemyTestRoom room = DevSpawn.ActiveRoom;
+        if (room == null) return;
+
+        int count = DevSpawn.Count;
+        room.Spawn(enemyPrefab, count);
+
+        if (PickupPopup.Instance != null)
+        {
+            string name = count == 1 ? enemyName : enemyPlural;
+            PickupPopup.Instance.Show($"Spawned {count} {name} in {room.RoomName} (Total: {DevSpawn.AliveCount()})");
+        }
+
         if (pressSound != null) AudioSource.PlayClipAtPoint(pressSound, transform.position);
     }
 }

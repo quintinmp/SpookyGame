@@ -27,6 +27,9 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private string newGameScene;
     [SerializeField] private string newGameSpawnID = "Default";
 
+    [Header("Test Scene")]
+    [SerializeField] private string testSpawnID = "Default";   // SpawnID of the dev station spawn
+
     [Header("Transitions")]
     [SerializeField] private float fadeOutDuration = 1f;
     [SerializeField] private float fadeInDuration = 1.5f;
@@ -266,6 +269,14 @@ public class BootstrapLoader : MonoBehaviour
         s_inGame = true;
         SetCursorFree(false);
         StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: true, fadeIn: true));
+    }
+    // Main menu "Test Scene": same as a new game, but into the test scene. Uses no save slot.
+    public void LoadTestScene(string scene)
+    {
+        if (isLoading) return;
+        s_inGame = true;
+        SetCursorFree(false);
+        StartCoroutine(Transition(scene, testSpawnID, fadeOut: true, fadeIn: true));
     }
 
     public void LoadGame(int slot)

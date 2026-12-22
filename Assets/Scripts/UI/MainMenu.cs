@@ -26,6 +26,9 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button loadGameButton;
     [SerializeField] private Button quitButton;
+    [SerializeField] private Button testSceneButton;
+    [SerializeField] private string testSceneName = "TEST_SCENE";
+    [SerializeField] private bool showTestScene = true;   // off to hide it in a release build
 
     [Header("Load")]
     [SerializeField] private SlotButton[] slots = new SlotButton[SaveSystem.SlotCount];   // slot 1, 2, 3 in order
@@ -51,6 +54,8 @@ public class MainMenu : MonoBehaviour
         loadGameButton.onClick.AddListener(OpenLoadPanel);
         quitButton.onClick.AddListener(Quit);
         backButton.onClick.AddListener(CloseLoadPanel);
+        testSceneButton.onClick.AddListener(LoadTestScene);
+        testSceneButton.gameObject.SetActive(showTestScene);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -67,7 +72,7 @@ public class MainMenu : MonoBehaviour
         titleGroup.alpha = 0f;
 
         // One CanvasGroup per button, top to bottom (added automatically if missing)
-        Button[] order = { continueButton, newGameButton, loadGameButton, quitButton };
+        Button[] order = { continueButton, newGameButton, loadGameButton, testSceneButton, quitButton };
         buttonGroups = new CanvasGroup[order.Length];
         for (int i = 0; i < order.Length; i++)
         {
@@ -207,5 +212,10 @@ public class MainMenu : MonoBehaviour
     {
         TimeSpan t = TimeSpan.FromSeconds(seconds);
         return $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}";
+    }
+    void LoadTestScene()
+    {
+        Lock();
+        BootstrapLoader.Instance.LoadTestScene(testSceneName);
     }
 }

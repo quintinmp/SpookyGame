@@ -8,6 +8,9 @@ public class EnemyTestRoom : MonoBehaviour
     [SerializeField] private GameObject indicator;   // light/bulb over the door, on when active
     [SerializeField] private bool startsActive;      // set on exactly one room
 
+    [SerializeField] private string roomName = "Room";
+    public string RoomName => roomName;
+
     private void OnEnable()
     {
         DevSpawn.Changed += Refresh;
