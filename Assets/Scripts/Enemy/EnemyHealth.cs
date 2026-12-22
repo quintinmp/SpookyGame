@@ -31,7 +31,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (isDead) return;
 
-        currentHealth = Mathf.Max(currentHealth - amount, 0);
+        if (!DevCheats.IsOn(DevCheat.EnemiesInvincible))
+            currentHealth = Mathf.Max(currentHealth - amount, 0);
         Debug.Log($"{name} hit for {amount}. Health: {currentHealth}/{maxHealth}");
 
         if (currentHealth == 0)

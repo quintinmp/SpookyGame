@@ -769,9 +769,9 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 12
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -804,7 +804,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -1021,16 +1021,16 @@ PrefabInstance:
       addedObject: {fileID: 8783634181534268463}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4630540726756919187}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8148063713580511466}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2323921975482093309}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3912780344040913662}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7433221733724321798}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -7709657766524205701}
   m_SourcePrefab: {fileID: 100100000, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
 --- !u!4 &2817108045679985638 stripped
 Transform:
@@ -1060,7 +1060,7 @@ NavMeshAgent:
   m_Speed: 3.5
   m_Acceleration: 8
   avoidancePriority: 50
-  m_AngularSpeed: 120
+  m_AngularSpeed: 300
   m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
@@ -1138,7 +1138,7 @@ MonoBehaviour:
   hitStates:
   - Hit
   deathStates:
-  - Death
+  - Die
   showHitDebug: 1
   logWhenStuck: 0
   stuckTime: 6
@@ -1204,34 +1204,6 @@ MonoBehaviour:
     m_Bits: 8
   earOffset: {x: 0, y: 1.6, z: 0}
   debugDraw: 1
---- !u!114 &4630540726756919187
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4284795795784294067}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a7bad0dab1809e04db2b92f9a7778dd0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PersistentID
-  id: 0aa16a83924f48458907e746cb416580
---- !u!114 &8148063713580511466
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4284795795784294067}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d68b3b20838e054e99f46ea72ff31a7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyPersistence
-  staysDead: 1
-  deathStateName: Die
-  deathStateLayer: 0
 --- !u!114 &2323921975482093309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1263,6 +1235,34 @@ MonoBehaviour:
   fadeDelay: 0.5
   fadeDuration: 1.5
   deadColor: {r: 0.12578613, g: 0, b: 0.0022461722, a: 1}
+--- !u!114 &7433221733724321798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4284795795784294067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7bad0dab1809e04db2b92f9a7778dd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersistentID
+  id: 35a9ba3d72674d75bcbe28c552b6955e
+--- !u!114 &-7709657766524205701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4284795795784294067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d68b3b20838e054e99f46ea72ff31a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPersistence
+  staysDead: 1
+  deathStateName: Die
+  deathStateLayer: 0
 --- !u!137 &5085246391027847320 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8153101253863224186, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}

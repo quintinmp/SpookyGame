@@ -208,6 +208,13 @@ public class SpiderBrain : MonoBehaviour
     {
         if (!FindPlayer()) return;
 
+        if (DevCheats.IsOn(DevCheat.PauseAI))
+        {
+            // Let a lunge or leap already in the air finish, then hold still
+            if (!(attack != null && attack.IsBusy) && !movement.IsLeaping) movement.Stop();
+            return;
+        }
+
         bool playerAlive = playerHealth == null || !playerHealth.IsDead;
         bool invisible = DevCheats.IsOn(DevCheat.Invisible);
         bool canSee = playerAlive && !invisible && CanSeePlayer();

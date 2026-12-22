@@ -165,6 +165,20 @@ public class MonsterChase : MonoBehaviour
     {
         if (logWhenStuck && !stuckLogged) CheckStuck();
 
+        if (DevCheats.IsOn(DevCheat.PauseAI))
+        {
+            if (!isAttacking && agent.enabled)
+            {
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero;
+                animator.SetFloat("Speed", 0f);
+            }
+            if (footsteps != null && footsteps.isPlaying) footsteps.Stop();
+            if (headLook != null) headLook.SetTracking(false);
+            StopRiser();
+            return;
+        }
+
         if (isAttacking || isStaggered) return;
         bool invisible = DevCheats.IsOn(DevCheat.Invisible);
         if (invisible) lastSeenTime = -Mathf.Infinity;   // drops any chase in progress

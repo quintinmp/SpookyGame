@@ -894,6 +894,10 @@ MonoBehaviour:
   retreatSpeed: 5.5
   hideTime: {x: 3, y: 7}
   corneredRange: 4
+  stuckRadius: 2
+  stuckTime: 6
+  jumpInView: 1
+  logWhenStuck: 1
 --- !u!114 &509015040416785450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1257,9 +1261,9 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 12
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -1292,7 +1296,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
