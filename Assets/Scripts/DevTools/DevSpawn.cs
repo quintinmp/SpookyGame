@@ -37,6 +37,8 @@ public static class DevSpawn
         foreach (GameObject e in Spawned)
             if (e != null) Object.Destroy(e);
         Spawned.Clear();
+        if (GibPool.Instance != null) GibPool.Instance.ClearAll();
+        if (DecalPool.Instance != null) DecalPool.Instance.ClearAll();
         Leftover.ClearAll();
     }
 

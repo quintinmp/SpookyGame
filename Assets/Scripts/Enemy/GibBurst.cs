@@ -21,11 +21,10 @@ public class GibBurst : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             GameObject prefab = gibPrefabs[Random.Range(0, gibPrefabs.Length)];
-            GameObject gib = Instantiate(prefab,
+            GameObject gib = GibPool.Spawn(prefab,
                 origin + Random.insideUnitSphere * spawnSpread,
-                Random.rotation);
-
-            gib.transform.localScale = Vector3.Scale(gib.transform.localScale, transform.lossyScale);
+                Random.rotation,
+                Vector3.Scale(prefab.transform.localScale, transform.lossyScale));
 
             if (!gib.TryGetComponent(out Rigidbody rb)) continue;
             rb.linearVelocity = Vector3.up * upSpeed

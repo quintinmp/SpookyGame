@@ -226,7 +226,7 @@ public class GunShoot : MonoBehaviour
             Quaternion rotation = Quaternion.LookRotation(-hit.normal);
             rotation *= Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
             GameObject decalPrefab = debugBloodDecals && debugBloodPrefab != null ? debugBloodPrefab : bulletHolePrefab;
-            GameObject hole = Instantiate(decalPrefab, position, rotation);
+            GameObject hole = DecalPool.Spawn(decalPrefab, position, rotation);
 
             if (hit.collider.TryGetComponent(out Renderer hitRenderer)
                 && hole.TryGetComponent(out DecalProjector projector))

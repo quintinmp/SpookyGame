@@ -1383,6 +1383,8 @@ Transform:
   - {fileID: 171336987}
   - {fileID: 1989750334}
   - {fileID: 584848814}
+  - {fileID: 732873109}
+  - {fileID: 1572608005}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &320131902
@@ -3857,6 +3859,61 @@ MonoBehaviour:
   crouchMultiplier: 0.5
   aimMultiplier: 0.15
   smoothing: 10
+--- !u!1 &732873108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 732873109}
+  - component: {fileID: 732873110}
+  m_Layer: 0
+  m_Name: DecalPoolingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &732873109
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 732873108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 309574094}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &732873110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 732873108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ffb623df0e180f41abf367ee33ae992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DecalPool
+  maxDecals: 150
+  decalPrefabs:
+  - {fileID: 2834601402104237216, guid: 79b7e84b0be9cde49a168ff43128d47f, type: 3}
+  - {fileID: 2834601402104237216, guid: 919e7670a8b32ac47b9b4ea51caedc94, type: 3}
+  - {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
+  - {fileID: 7061887587818262856, guid: 6e8021101206c0d46b14e0199c34ad6e, type: 3}
+  - {fileID: 7061887587818262856, guid: 6cd45fb33c4cffa40ba42351a8761826, type: 3}
+  - {fileID: 2834601402104237216, guid: db42ec5a67e6f52489088445dc067019, type: 3}
+  - {fileID: 2834601402104237216, guid: 7ec83330910cbd44881f37227ea17206, type: 3}
+  - {fileID: 2834601402104237216, guid: 7ec83330910cbd44881f37227ea17206, type: 3}
+  readyPerPrefab: 10
 --- !u!1 &746715576
 GameObject:
   m_ObjectHideFlags: 0
@@ -8040,6 +8097,57 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 90834707}
   m_SourcePrefab: {fileID: 100100000, guid: 722640c6b61d3fb4d90a23fc4ad04cbe, type: 3}
+--- !u!1 &1572608004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1572608005}
+  - component: {fileID: 1572608006}
+  m_Layer: 0
+  m_Name: GibPoolingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1572608005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572608004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 309574094}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1572608006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1572608004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24a81a9a92e64ab4aa92d742230f4683, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GibPool
+  maxGibs: 49
+  gibPrefabs:
+  - {fileID: 8425734604417940822, guid: 240a03213f4b53f40812a492a10e947f, type: 3}
+  - {fileID: 2791888529302179190, guid: f9cd7670fdd9b34408384d2c83e4e861, type: 3}
+  - {fileID: 6075574916243656037, guid: ac06e08605c091f4a95814bd50ab64e5, type: 3}
+  - {fileID: 9054036438570152810, guid: 1e63d20db2229a740b28f48fdcf5784b, type: 3}
+  readyPerPrefab: 7
 --- !u!1 &1575173495
 GameObject:
   m_ObjectHideFlags: 0

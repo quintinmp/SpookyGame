@@ -33,12 +33,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (!DevCheats.IsOn(DevCheat.EnemiesInvincible))
             currentHealth = Mathf.Max(currentHealth - amount, 0);
-        Debug.Log($"{name} hit for {amount}. Health: {currentHealth}/{maxHealth}");
 
         if (currentHealth == 0)
         {
             isDead = true;
-            Debug.Log($"{name} died");
             OnDied?.Invoke();
         }
         else
@@ -73,7 +71,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
                      * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
         }
 
-        GameObject decal = Instantiate(prefab, hit.point, rotation);
+        GameObject decal = DecalPool.Spawn(prefab, hit.point, rotation);
 
         DecalProjector projector = decal.GetComponent<DecalProjector>();
         if (projector != null)

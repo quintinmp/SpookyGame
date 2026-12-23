@@ -28,7 +28,7 @@ public static class DecalSplitter
             uint layers = rend.renderingLayerMask;
             if ((layers & ~handled) == 0) continue;   // this layer already has a decal
 
-            GameObject copy = Object.Instantiate(decal, t.position, t.rotation);
+            GameObject copy = DecalPool.SpawnCopy(projector, t.position, t.rotation);
             copy.GetComponent<DecalProjector>().renderingLayerMask = layers;
             copy.transform.SetParent(col.transform, true);
             handled |= layers;

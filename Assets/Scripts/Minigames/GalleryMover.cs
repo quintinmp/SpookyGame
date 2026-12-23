@@ -24,7 +24,6 @@ public class GalleryMover : MonoBehaviour
 
     public void Begin(Vector3 from, Vector3 to, float speed)
     {
-        Debug.Log($"[Mover] {name} from {from} to {to}, distance {_distance:0.00}, speed {_speed:0.00}", this);
         from += Vector3.up * heightOffset;
         to += Vector3.up * heightOffset;
         _from = from;

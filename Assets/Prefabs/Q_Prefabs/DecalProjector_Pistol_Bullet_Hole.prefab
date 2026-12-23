@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8057405500582898826}
   - component: {fileID: -3164231269043139900}
   m_Layer: 0
-  m_Name: DecalProjector
+  m_Name: DecalProjector_Pistol_Bullet_Hole
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

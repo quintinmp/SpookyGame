@@ -22,8 +22,8 @@ public class GibSplat : MonoBehaviour
         Quaternion rotation = Quaternion.LookRotation(-contact.normal)
                             * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
 
-        GameObject decal = Instantiate(decalPrefabs[Random.Range(0, decalPrefabs.Length)],
-            contact.point, rotation);
+        GameObject decal = DecalPool.Spawn(decalPrefabs[Random.Range(0, decalPrefabs.Length)],
+               contact.point, rotation);
 
         if (decal.TryGetComponent(out DecalProjector projector))
         {
@@ -39,5 +39,11 @@ public class GibSplat : MonoBehaviour
 
         _count++;
         _nextTime = Time.time + cooldown;
+    }
+
+    void OnEnable()
+    {
+        _count = 0;
+        _nextTime = 0f;
     }
 }

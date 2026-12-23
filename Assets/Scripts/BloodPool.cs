@@ -41,7 +41,6 @@ public class BloodPool : MonoBehaviour
             groundMask, QueryTriggerInteraction.Ignore))
             yield break;
 
-        Debug.Log($"Pool anchor: {(anchor != null ? anchor.name : "NONE")} | hit: {hit.collider.name} at {hit.point}");
         Debug.DrawLine(origin, hit.point, Color.red, 5f);
 
         Quaternion rotation = Quaternion.LookRotation(-hit.normal)
