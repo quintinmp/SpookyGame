@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.DecalProjector
   m_Material: {fileID: 2100000, guid: fbae3edfa04d08b4cb5a019dfcd3e77e, type: 2}
-  m_DrawDistance: 1000
+  m_DrawDistance: 30
   m_FadeScale: 0.9
   m_StartAngleFade: 103.99538
   m_EndAngleFade: 142.2786

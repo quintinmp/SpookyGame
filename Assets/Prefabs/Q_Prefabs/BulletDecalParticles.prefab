@@ -4935,7 +4935,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3897346659368264337, guid: 1d8b463d87a0dd948b7c759762e3e559, type: 3}
       propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
-      value: 5
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4586868925244147924, guid: 1d8b463d87a0dd948b7c759762e3e559, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5042,6 +5042,14 @@ PrefabInstance:
     - target: {fileID: 7116541508724770796, guid: 742f72f5bda975d4ab4cfa5e0a928057, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7742519072224128425, guid: 742f72f5bda975d4ab4cfa5e0a928057, type: 3}
+      propertyPath: InitialModule.gravityModifier.scalar
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7742519072224128425, guid: 742f72f5bda975d4ab4cfa5e0a928057, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

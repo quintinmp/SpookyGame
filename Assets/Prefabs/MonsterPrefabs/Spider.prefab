@@ -688,6 +688,37 @@ MonoBehaviour:
   killEffectPoint: {fileID: 0}
   headBurstClip: {fileID: 0}
   headBurstVolume: 1
+--- !u!1 &4832342564143153912
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2229332892161336146}
+  m_Layer: 0
+  m_Name: HeadPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2229332892161336146
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4832342564143153912}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0083, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1602562583008379076}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6164236276739843489
 GameObject:
   m_ObjectHideFlags: 0
@@ -719,6 +750,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5815594268502108491}
   m_LocalEulerAnglesHint: {x: 180, y: 90, z: 0}
+--- !u!1 &6496838870518739093
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8396158847591795315}
+  m_Layer: 0
+  m_Name: HipPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8396158847591795315
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6496838870518739093}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0107, y: 0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1602562583008379076}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7735737416550399802
 GameObject:
   m_ObjectHideFlags: 0
@@ -814,6 +876,7 @@ GameObject:
   - component: {fileID: 947644616668622520}
   - component: {fileID: 1992815932322608106}
   - component: {fileID: 1763650586625805514}
+  - component: {fileID: 1015114743378834344}
   m_Layer: 0
   m_Name: Spider
   m_TagString: Untagged
@@ -1131,6 +1194,28 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &1015114743378834344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8240260703111509495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0695acf45202640a90fa2808fbd313, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodPool
+  poolPrefab: {fileID: 7061887587818262856, guid: e3de91e3d3d38e5439361a2e6bab682b, type: 3}
+  spawnDelay: 2.4
+  startSize: 0.2
+  maxSize: 3.7
+  growDuration: 6
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 9
+  hipsBone: {fileID: 8396158847591795315}
+  headBone: {fileID: 2229332892161336146}
 --- !u!1 &8372037110856052359
 GameObject:
   m_ObjectHideFlags: 0
@@ -1439,6 +1524,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4993247010217307183, guid: 4708b1dc92f4a3d4bb6fa4a83ad9c3a4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3172855047788624374}
+    - targetCorrespondingSourceObject: {fileID: 4993247010217307183, guid: 4708b1dc92f4a3d4bb6fa4a83ad9c3a4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2229332892161336146}
+    - targetCorrespondingSourceObject: {fileID: 4993247010217307183, guid: 4708b1dc92f4a3d4bb6fa4a83ad9c3a4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8396158847591795315}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4708b1dc92f4a3d4bb6fa4a83ad9c3a4, type: 3}
 --- !u!4 &1602562583008379076 stripped

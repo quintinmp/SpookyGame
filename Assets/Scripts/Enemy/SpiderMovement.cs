@@ -906,7 +906,8 @@ public class SpiderMovement : MonoBehaviour
         drift = Vector3.ClampMagnitude(drift, dropSteer * Time.deltaTime);
         if (drift.sqrMagnitude > 0f && !Cast(fallCenter, drift.normalized, BodyHeight * 2f, out _)) fallCenter += drift;
 
-        float restHeight = dead ? corpseHeight * legs.LegLength : BodyHeight;
+        // Always look a bit below the body for the floor, however low the corpse is set to rest
+        float restHeight = dead ? Mathf.Max(corpseHeight, 0.1f) * legs.LegLength : BodyHeight;
         if (fallSpeed > 0f && Cast(fallCenter, Vector3.down, step + restHeight, out RaycastHit ground))
         {
             Land(ground.point);

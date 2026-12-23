@@ -1982,7 +1982,7 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -2968,8 +2968,16 @@ PrefabInstance:
       value: 179
       objectReference: {fileID: 0}
     - target: {fileID: 5344681063930699437, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_Lightmapping
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5344681063930699437, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_InnerSpotAngle
       value: 99.98193
+      objectReference: {fileID: 0}
+    - target: {fileID: 5344681063930699437, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5344681063930699437, guid: 2d06befeb93e1ba4897ceeb6c6b68e7a, type: 3}
       propertyPath: m_ColorTemperature
@@ -4707,8 +4715,8 @@ MonoBehaviour:
   equipClip: {fileID: 8300000, guid: a42ad6a481e9bd74786a988465bc30a4, type: 3}
   equipClipVolume: 0.4
   impactPush: 60
-  hipSpread: 0.05
-  aimSpread: 0.015
+  hipSpread: 0.065
+  aimSpread: 0.035
   aimDownSights: {fileID: 465633692687074116}
   gunReload: {fileID: 128108553347082894}
   ammoType: 1
@@ -9304,7 +9312,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 2
         minMaxState: 0
-        scalar: 20
+        scalar: 4
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -14152,7 +14160,7 @@ Light:
   m_InnerSpotAngle: 130.33604
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 2
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -14185,7 +14193,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -14997,7 +15005,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.004074791, y: 0.99995255, z: 0.006849875, w: -0.0056037414}
   m_LocalPosition: {x: 0.01, y: 1.11, z: -10.73}
-  m_LocalScale: {x: 4.5, y: 4.5, z: 4.5}
+  m_LocalScale: {x: 5.5, y: 5.5, z: 5.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 855650763}
@@ -17708,7 +17716,7 @@ Light:
   m_InnerSpotAngle: 30
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
+    m_Type: 1
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 0.866
@@ -18101,6 +18109,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0.813
       objectReference: {fileID: 0}
+    - target: {fileID: 2210570212442388416, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2474482685582853494, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: playerInput
       value: 
@@ -18160,6 +18172,10 @@ PrefabInstance:
     - target: {fileID: 4951562545810921198, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: ColorModule.gradient.maxGradient.m_NumColorKeys
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4951562545810921198, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: EmissionModule.m_Bursts.Array.data[0].countCurve.scalar
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 5054409673288834769, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: jamDistance
