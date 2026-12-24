@@ -23,6 +23,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 6e63d2bb7f2e26040ae01972a43ab06e, type: 3}
   - control: leftButton
     sprite: {fileID: 21300000, guid: d9651ee1d6a576746a3577a5d7f23f9c, type: 3}
+  - control: 3
+    sprite: {fileID: 21300000, guid: 0c2f6d70b50c9e54d8e42873d991e45d, type: 3}
   xbox:
   - control: buttonWest
     sprite: {fileID: 21300000, guid: e6080843189ff134eaee11540b0fa2a9, type: 3}
@@ -34,3 +36,5 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e1954d8e0a7e53b4e9876dbb851f3556, type: 3}
   - control: rightTrigger
     sprite: {fileID: 21300000, guid: 591196bea79d5394c81600899281c6eb, type: 3}
+  - control: dpad/down
+    sprite: {fileID: 21300000, guid: b743d31800c8d5f44bfe2a7041b7ddba, type: 3}

@@ -11,7 +11,8 @@ public class GameplayHUD : MonoBehaviour
     private class Arm
     {
         public CanvasGroup icon;
-        public TextMeshProUGUI count;                                 // optional, child of the icon so it fades with it
+        public TextMeshProUGUI count;
+        public CanvasGroup key;   // keyboard key image, shown once this item is owned// optional, child of the icon so it fades with it
         [Range(0f, 1f)] public float inactiveAlpha = 0.3f;
 
         private int _lastCount = -1;
@@ -26,11 +27,14 @@ public class GameplayHUD : MonoBehaviour
         public void Init()
         {
             if (icon != null) icon.alpha = 0f;
+            if (key != null) key.alpha = 0f;
         }
 
         // Hidden if not owned, dimmed if owned but inactive, full if active
         public void Tick(bool owned, bool active, float step)
         {
+            if (key != null) key.alpha = Mathf.MoveTowards(key.alpha, owned ? 1f : 0f, step);
+
             if (icon == null) return;
             float target = !owned ? 0f : active ? 1f : inactiveAlpha;
             icon.alpha = Mathf.MoveTowards(icon.alpha, target, step);
@@ -53,6 +57,7 @@ public class GameplayHUD : MonoBehaviour
 
     [Header("D-Pad")]
     [SerializeField] private CanvasGroup dpadCross;                   // the cross art, hidden until anything is owned
+    [SerializeField] private CanvasGroup keyboardKeys;                // the four key images, replaces the cross on keyboard
     [SerializeField] private Arm flashlightArm;                       // up
     [Tooltip("Slot order, same as WeaponEquip guns: 0 = pistol (left), 1 = shotgun (right)")]
     [SerializeField] private Arm[] gunArms = new Arm[2];
@@ -69,6 +74,13 @@ public class GameplayHUD : MonoBehaviour
         new PulseState { minHealth = 0.33f, bpm = 110f, irregularity = 0.1f, color = new Color(0.95f, 0.8f, 0.2f) },
         new PulseState { minHealth = 0f,    bpm = 150f, irregularity = 0.5f, color = new Color(0.9f, 0.15f, 0.15f) },
     };
+
+    [Header("Heal Prompt")]
+    [SerializeField] private CanvasGroup healPrompt;                  // parent of the text and the button image
+    [Tooltip("Shows below this health, while carrying a heal")]
+    [SerializeField, Range(0f, 1f)] private float healPromptHealth = 0.33f;
+    [SerializeField] private float healPromptPulseTime = 1.2f;        // seconds per full pulse
+    [SerializeField, Range(0f, 1f)] private float healPromptMinAlpha = 0.3f;
 
     [Header("Stamina")]
     [SerializeField] private PlayerStamina playerStamina;
@@ -105,6 +117,8 @@ public class GameplayHUD : MonoBehaviour
     private float _lastHealth = -1f;
     private float _appearTimer;
     private bool _slowAppear;
+    private float _healPromptFade;    // overall show/hide, the pulse is applied on top
+    private float _healPromptPhase;   // 0..1 through the current pulse
 
     private void OnEnable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired += OnDryFired; }
     private void OnDisable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired -= OnDryFired; }
@@ -116,11 +130,13 @@ public class GameplayHUD : MonoBehaviour
         foreach (Arm arm in gunArms) arm.Init();
         healArm.Init();
         dpadCross.alpha = 0f;
+        keyboardKeys.alpha = 0f;
 
         ammoGroup.alpha = 0f;
         reloadButtonGroup.alpha = 0f;
         throwableGroup.alpha = 0f;
         throwButtonGroup.alpha = 0f;
+        healPrompt.alpha = 0f;
 
         _magNormal = magText.color;
         _reserveNormal = reserveText.color;
@@ -155,6 +171,7 @@ public class GameplayHUD : MonoBehaviour
         TickDPad(gunOut, step);
         TickStamina();
         TickHealth();
+        TickHealPrompt(dt, step);
         TickAmmo(gunOut, dt, step);
         TickThrowable(held, step);
     }
@@ -183,7 +200,10 @@ public class GameplayHUD : MonoBehaviour
         // Cross: shown while anything on the D-pad is owned
         bool anyOwned = inv.HasFlashlight || heals > 0;
         for (int i = 0; i < gunArms.Length; i++) anyOwned |= inv.HasWeapon(i);
-        dpadCross.alpha = Mathf.MoveTowards(dpadCross.alpha, anyOwned ? 1f : 0f, step);
+        InputDeviceWatcher watcher = InputDeviceWatcher.Instance;
+        bool onGamepad = watcher != null && watcher.Current == GlyphDevice.Xbox;
+        dpadCross.alpha = Mathf.MoveTowards(dpadCross.alpha, anyOwned && onGamepad ? 1f : 0f, step);
+        keyboardKeys.alpha = Mathf.MoveTowards(keyboardKeys.alpha, anyOwned && !onGamepad ? 1f : 0f, step);
     }
 
     // ---------- Health ----------
@@ -213,6 +233,24 @@ public class GameplayHUD : MonoBehaviour
         for (int i = 0; i < pulseStates.Length; i++)
             if (health >= pulseStates[i].minHealth) return i;
         return pulseStates.Length - 1;
+    }
+
+    // ---------- Heal prompt ----------
+
+    private void TickHealPrompt(float dt, float step)
+    {
+        bool show = !playerHealth.IsDead
+            && playerHealth.HealthPercent < healPromptHealth
+            && PlayerInventory.Instance.Heals > 0;
+
+        // Start each appearance at the bright end of the pulse
+        if (show && _healPromptFade <= 0f) _healPromptPhase = 0f;
+
+        _healPromptFade = Mathf.MoveTowards(_healPromptFade, show ? 1f : 0f, step);
+        _healPromptPhase = Mathf.Repeat(_healPromptPhase + dt / Mathf.Max(healPromptPulseTime, 0.01f), 1f);
+
+        float wave = 0.5f + 0.5f * Mathf.Cos(_healPromptPhase * Mathf.PI * 2f);
+        healPrompt.alpha = _healPromptFade * Mathf.Lerp(healPromptMinAlpha, 1f, wave);
     }
 
     // ---------- Stamina ----------

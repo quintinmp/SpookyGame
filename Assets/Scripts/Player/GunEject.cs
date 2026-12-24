@@ -20,6 +20,7 @@ public class GunEject : MonoBehaviour
         Vector3 force = (ejectPoint.right * ejectForce + ejectPoint.up * ejectUpForce) * rand;
         rb.AddForce(force, ForceMode.Impulse);
         rb.AddTorque(Random.insideUnitSphere * 10f, ForceMode.Impulse);
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
 
         Destroy(casing, destroyAfter);
     }
