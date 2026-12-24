@@ -155,6 +155,7 @@ public class BootstrapLoader : MonoBehaviour
     {
         isLoading = true;
         yield return SwapSceneRoutine(scene);
+        while (SpiderSurfaceMap.AnyBuilding) yield return null;
         isLoading = false;
     }
 
@@ -167,6 +168,7 @@ public class BootstrapLoader : MonoBehaviour
         else ScreenFade.Instance.SetAlpha(1f);
 
         SetPlayerFrozen(true);
+        ScreenFade.Instance.ShowLoading(true);
         yield return SwapSceneRoutine(scene);
 
         SceneIntro intro = FindIntro(scene);
@@ -174,6 +176,8 @@ public class BootstrapLoader : MonoBehaviour
         PlacePlayer(scene, spawnID ?? (intro != null ? intro.SpawnID : "Default"));
         SetPlayerFrozen(false);
 
+        yield return PrepareScene();
+        ScreenFade.Instance.ShowLoading(false);
         if (fadeIn) yield return ScreenFade.Instance.FadeIn(fadeInDuration);
         else ScreenFade.Instance.SetAlpha(0f);
 
@@ -257,7 +261,10 @@ public class BootstrapLoader : MonoBehaviour
     IEnumerator ShowMainMenu()
     {
         isLoading = true;
+        ScreenFade.Instance.ShowLoading(true);
         yield return SwapSceneRoutine(mainMenuScene);
+        yield return PrepareScene();
+        ScreenFade.Instance.ShowLoading(false);
         SetCursorFree(true);
         yield return ScreenFade.Instance.FadeIn(fadeInDuration);
         isLoading = false;
@@ -315,5 +322,11 @@ public class BootstrapLoader : MonoBehaviour
         s_forceMenu = true;
         SaveSystem.ResetSession();
         ReloadAll();
+    }
+    // Everything that should finish while the screen is still black
+    IEnumerator PrepareScene()
+    {
+        while (SpiderSurfaceMap.AnyBuilding) yield return null;
+        for (int i = 0; i < 5; i++) yield return null;   // the first heavy frames
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,12 +10,21 @@ public class ScreenFade : MonoBehaviour
     [SerializeField] private Image fadeImage;
     [Tooltip("<1 = rushes through the faint part and lingers near black (good for dark scenes), 1 = linear, >1 = the opposite")]
     [SerializeField, Range(0.2f, 3f)] private float curve = 0.5f;
+    [SerializeField] private TMP_Text loadingText;
 
     public bool IsFading { get; private set; }
+    public bool IsBlack => fadeImage.color.a >= 0.99f;
+    public bool IsClear => fadeImage.color.a <= 0f;
 
     void Awake()
     {
         Instance = this;
+        ShowLoading(false);
+    }
+
+    public void ShowLoading(bool show)
+    {
+        if (loadingText != null) loadingText.enabled = show;
     }
 
     public IEnumerator FadeIn(float duration) => Fade(1f, 0f, duration);

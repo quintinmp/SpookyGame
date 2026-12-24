@@ -90,6 +90,10 @@ public class GameplayHUD : MonoBehaviour
     [SerializeField] private Image throwableIcon;                     // sprite set from the held throwable
     [SerializeField] private CanvasGroup throwButtonGroup;            // inside throwableGroup
 
+    [Header("After a scene loads")]
+    [SerializeField] private float appearDelay = 1f;       // once the black is fully gone
+    [SerializeField] private float appearDuration = 1.5f;
+
     private int _lastMag = -1;
     private int _lastReserve = -1;
     private Color _magNormal;
@@ -99,6 +103,8 @@ public class GameplayHUD : MonoBehaviour
     private ThrowablePickup _lastHeld;
     private int _pulseIndex = -1;   // -2 = dead
     private float _lastHealth = -1f;
+    private float _appearTimer;
+    private bool _slowAppear;
 
     private void OnEnable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired += OnDryFired; }
     private void OnDisable() { foreach (GunShoot g in weaponEquip.Guns) g.DryFired -= OnDryFired; }
@@ -126,8 +132,21 @@ public class GameplayHUD : MonoBehaviour
         float dt = Time.unscaledDeltaTime;   // still fades while paused
         float step = fadeSpeed * dt;
 
-        bool showHUD = !MenuState.AnyOpen && !HUDState.Hidden;
-        root.alpha = Mathf.MoveTowards(root.alpha, showHUD ? 1f : 0f, step);
+        BootstrapLoader loader = BootstrapLoader.Instance;
+        bool sceneLoading = loader != null
+            && (loader.IsInMainMenu || (loader.IsLoading && !ScreenFade.Instance.IsClear));
+
+        if (sceneLoading)
+        {
+            _appearTimer = appearDelay;
+            _slowAppear = true;
+        }
+        else if (_appearTimer > 0f) _appearTimer -= dt;
+
+        bool showHUD = !sceneLoading && _appearTimer <= 0f && !MenuState.AnyOpen && !HUDState.Hidden;
+        float rootStep = showHUD && _slowAppear ? dt / Mathf.Max(appearDuration, 0.01f) : step;
+        root.alpha = Mathf.MoveTowards(root.alpha, showHUD ? 1f : 0f, rootStep);
+        if (root.alpha >= 1f) _slowAppear = false;
 
         ThrowablePickup held = ThrowableHolder.Instance != null ? ThrowableHolder.Instance.Held : null;
         bool holding = held != null;

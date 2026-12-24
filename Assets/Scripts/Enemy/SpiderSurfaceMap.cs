@@ -51,6 +51,15 @@ public class SpiderSurfaceMap : MonoBehaviour
     private float sliceStart;
 
     public bool IsReady { get; private set; }
+    public static bool AnyBuilding
+    {
+        get
+        {
+            foreach (SpiderSurfaceMap map in maps)
+                if (map.building) return true;
+            return false;
+        }
+    }
     public float Spacing => spacing;
     private float LinkRange => spacing * 1.6f;
 
@@ -161,7 +170,8 @@ public class SpiderSurfaceMap : MonoBehaviour
 
     private bool OverBudget()
     {
-        return (Time.realtimeSinceStartup - sliceStart) * 1000f > buildBudget;
+        bool black = ScreenFade.Instance != null && ScreenFade.Instance.IsBlack;
+        return (Time.realtimeSinceStartup - sliceStart) * 1000f > (black ? 50f : buildBudget);
     }
 
     private static Vector3 Axis(int i)

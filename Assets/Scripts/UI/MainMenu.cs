@@ -43,9 +43,16 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private float buttonFade = 0.2f;
     [SerializeField] private float buttonStagger = 0.12f;
 
+    [Header("Music")]
+    [SerializeField] private AudioSource music;
+    [SerializeField] private float musicFadeIn = 3f;
+    [SerializeField] private float musicFadeOut = 1f;
+
     private int continueSlot;
     private bool busy;
     private CanvasGroup[] buttonGroups;
+    private float musicVolume;
+    private Coroutine musicFade;
 
     void Start()
     {
@@ -82,6 +89,7 @@ public class MainMenu : MonoBehaviour
             buttonGroups[i] = g;
         }
 
+        if (music != null) { musicVolume = music.volume; music.volume = 0f; }
         StartCoroutine(Reveal(continueButton.interactable ? continueButton : newGameButton));
     }
 
@@ -103,6 +111,10 @@ public class MainMenu : MonoBehaviour
         loadPanel.SetActive(false);
         mainPanel.SetActive(true);
 
+
+        while (BootstrapLoader.Instance != null && BootstrapLoader.Instance.IsLoading
+    && !ScreenFade.Instance.IsFading) yield return null;
+        FadeMusic(musicVolume, musicFadeIn);
         while (BootstrapLoader.Instance != null && BootstrapLoader.Instance.IsLoading)
             yield return null;
         yield return new WaitForSeconds(revealDelay);
@@ -206,6 +218,7 @@ public class MainMenu : MonoBehaviour
     {
         busy = true;
         foreach (Button b in GetComponentsInChildren<Button>(true)) b.interactable = false;
+        FadeMusic(0f, musicFadeOut);
     }
 
     static string FormatTime(float seconds)
@@ -217,5 +230,23 @@ public class MainMenu : MonoBehaviour
     {
         Lock();
         BootstrapLoader.Instance.LoadTestScene(testSceneName);
+    }
+    void FadeMusic(float to, float duration)
+    {
+        if (music == null) return;
+        if (musicFade != null) StopCoroutine(musicFade);
+        musicFade = StartCoroutine(MusicRoutine(to, duration));
+    }
+
+    IEnumerator MusicRoutine(float to, float duration)
+    {
+        if (!music.isPlaying) music.Play();
+        float from = music.volume;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            music.volume = Mathf.Lerp(from, to, t / duration);
+            yield return null;
+        }
+        music.volume = to;
     }
 }
