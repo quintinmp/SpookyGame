@@ -17,12 +17,15 @@ public class SpiderSurfaceMap : MonoBehaviour
     [Tooltip("Build time per frame in milliseconds")]
     [SerializeField] private float buildBudget = 4f;
     [SerializeField] private bool showPoints = true;
+    [Tooltip("Off = scans once when the scene loads. Only turn on for a room with things that move")]
+    [SerializeField] private bool allowRescans = false;
 
     private class Point
     {
         public Vector3 position, normal;
         public int area = -1;
-        public float penalty;
+        public float blockedCost, blockedUntil;
+        public float penalty => Time.time < blockedUntil ? blockedCost : 0f;
         public readonly List<int> links = new List<int>();
     }
 
@@ -81,7 +84,7 @@ public class SpiderSurfaceMap : MonoBehaviour
     // Something moved. Scans again in the background, at most every few seconds
     public void Rescan()
     {
-        if (building || !IsReady || Time.time - lastBuilt < 5f) return;
+        if (!allowRescans || building || !IsReady || Time.time - lastBuilt < 5f) return;
         StartCoroutine(Build());
     }
 
@@ -439,7 +442,10 @@ public class SpiderSurfaceMap : MonoBehaviour
     public void Discourage(Vector3 position, Vector3 normal)
     {
         int i = Closest(position, normal, -1);
-        if (i >= 0) points[i].penalty += spacing * 10f;
+        if (i < 0) return;
+        Point p = points[i];
+        p.blockedCost = p.penalty + spacing * 10f;
+        p.blockedUntil = Time.time + 30f;
     }
 
     // ---- Pathfinding (A*) ----

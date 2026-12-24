@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -66,6 +67,8 @@ public class MonsterChase : MonoBehaviour
     public AudioSource riserSource;
     public float riserVolume = 1f;
     public float riserFadeOutTime = 0.25f;
+    private bool riserBuilding;
+    private static readonly List<MonsterChase> all = new List<MonsterChase>();
 
     [Header("Hearing")]
     public float investigateSpeed = 1.5f;
@@ -120,9 +123,15 @@ public class MonsterChase : MonoBehaviour
     private AnimatronicLook headLook;
 
     public float Awareness => awareness;
+    private bool asleep;
+    public bool IsAsleep => asleep;
+    public bool CanSleep => enabled && !isAttacking && !isStaggered && !isInvestigating
+    && awareness <= 0f && Time.time - lastSeenTime > loseTrackTime;
+
 
     void OnEnable()
     {
+        all.Add(this);
         if (hearing == null) hearing = GetComponent<MonsterHearing>();
         if (hearing != null) hearing.Heard += HearNoise;
         if (health == null) health = GetComponent<EnemyHealth>();
@@ -135,6 +144,7 @@ public class MonsterChase : MonoBehaviour
 
     void OnDisable()
     {
+        all.Remove(this);
         if (hearing != null) hearing.Heard -= HearNoise;
         if (health != null) health.OnDamaged -= HandleDamaged;
         if (health != null) health.OnDied -= HandleDied;
@@ -163,6 +173,7 @@ public class MonsterChase : MonoBehaviour
 
     void Update()
     {
+        if (asleep) return;
         if (logWhenStuck && !stuckLogged) CheckStuck();
 
         if (DevCheats.IsOn(DevCheat.PauseAI))
@@ -298,8 +309,11 @@ public class MonsterChase : MonoBehaviour
     {
         if (riserSource == null || riserSource.clip == null) return;
 
-        if (building && !riserActive)
+        if (building && !riserBuilding)
         {
+            riserBuilding = true;
+            if (SomeoneElseAware()) return;   // decided once, so it can't start halfway through
+
             if (riserFade != null) { StopCoroutine(riserFade); riserFade = null; }
 
             riserSource.volume = riserVolume;
@@ -307,11 +321,21 @@ public class MonsterChase : MonoBehaviour
             riserSource.Play();
             riserActive = true;
         }
-        else if (!building && riserActive)
+        else if (!building && riserBuilding)
         {
+            riserBuilding = false;
+            if (!riserActive) return;
+
             riserActive = false;
             riserFade = StartCoroutine(FadeOutRiser());
         }
+    }
+
+    bool SomeoneElseAware()
+    {
+        foreach (MonsterChase other in all)
+            if (other != this && other.awareness > 0f) return true;
+        return SpiderBrain.AnyAware;
     }
 
     IEnumerator FadeOutRiser()
@@ -329,6 +353,7 @@ public class MonsterChase : MonoBehaviour
 
     void StopRiser()
     {
+        riserBuilding = false;
         riserActive = false;
         if (riserFade != null) { StopCoroutine(riserFade); riserFade = null; }
         if (riserSource != null) riserSource.Stop();
@@ -533,6 +558,7 @@ public class MonsterChase : MonoBehaviour
     void HearNoise(Vector3 position)
     {
         if (Time.time - lastSeenTime <= loseTrackTime) return; // already chasing, ignore
+        SetAsleep(false);
         StartInvestigate(position);
     }
 
@@ -577,6 +603,7 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        SetAsleep(false);
         StopRiser();
 
         // Getting shot reveals the player's position
@@ -625,6 +652,7 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDied()
     {
+        SetAsleep(false);
         if (headLook != null) headLook.SetTracking(false);
         StopRiser();
         StopAllCoroutines();
@@ -777,5 +805,28 @@ public class MonsterChase : MonoBehaviour
             names += $"{c.name} ({LayerMask.LayerToName(c.gameObject.layer)})";
         }
         return names == "" ? "nothing" : names;
+    }
+    public void SetAsleep(bool sleep)
+    {
+        if (asleep == sleep) return;
+        asleep = sleep;
+        animator.enabled = !sleep;
+
+        if (agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = sleep;
+            if (sleep) agent.velocity = Vector3.zero;
+        }
+
+        if (sleep)
+        {
+            if (footsteps != null) footsteps.Stop();
+            if (headLook != null) headLook.SetTracking(false);
+        }
+        else
+        {
+            stuckAnchor = transform.position;
+            stuckSince = Time.time;
+        }
     }
 }

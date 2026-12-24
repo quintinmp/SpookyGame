@@ -383,17 +383,6 @@
                 },
                 {
                     "name": "",
-                    "id": "021a7904-bd27-443e-b8d9-c19d5b09e7b0",
-                    "path": "<Keyboard>/1",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ToggleWeapon",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "b73ecc9f-0013-43a8-a77f-7aaee33b70ca",
                     "path": "<Gamepad>/buttonNorth",
                     "interactions": "",
@@ -537,6 +526,17 @@
                 },
                 {
                     "name": "",
+                    "id": "5c282138-2f8d-427c-b1e7-4f9a9acc54bf",
+                    "path": "<Keyboard>/1",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "WeaponSlot1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "e2a3b715-f534-4f4a-8cd6-6a477607799d",
                     "path": "<Gamepad>/dpad/right",
                     "interactions": "",
@@ -548,8 +548,30 @@
                 },
                 {
                     "name": "",
+                    "id": "d527c2a6-45c7-4322-a22c-e74ebbb1188d",
+                    "path": "<Keyboard>/2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "WeaponSlot2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "53f91218-3578-418f-b9a7-e54e9b84f990",
                     "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UseHeal",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f404a2c6-fcb7-45f9-98ae-8e04b2a40669",
+                    "path": "<Keyboard>/3",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

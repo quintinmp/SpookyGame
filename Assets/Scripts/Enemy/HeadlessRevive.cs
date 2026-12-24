@@ -28,6 +28,7 @@ public class HeadlessRevive : MonoBehaviour
         started = true;
 
         if (Random.value > reviveChance) return;   // stays dead
+        Pending = true;
         StartCoroutine(ReviveRoutine());
     }
 
@@ -36,6 +37,7 @@ public class HeadlessRevive : MonoBehaviour
         yield return new WaitForSeconds(Random.Range(reviveDelayRange.x, reviveDelayRange.y));
 
         Animator animator = GetComponent<Animator>();
+        animator.enabled = true;
 
         // Where the body is actually lying (read before the swap resets the pose)
         Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
@@ -64,7 +66,7 @@ public class HeadlessRevive : MonoBehaviour
 
         if (reviveParticles != null) reviveParticles.Play();
         if (reviveParticles2 != null) reviveParticles2.Play();
-        chase.Revive();
+        Pending = false;
 
         if (silenceOnRevive != null)
         {
@@ -90,4 +92,5 @@ public class HeadlessRevive : MonoBehaviour
     {
         if (health != null) health.OnDied -= HandleSecondDeath;
     }
+    public bool Pending { get; private set; }
 }

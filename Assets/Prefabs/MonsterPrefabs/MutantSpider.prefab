@@ -1031,6 +1031,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
       insertIndex: -1
       addedObject: {fileID: -7709657766524205701}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 637180999607288466}
   m_SourcePrefab: {fileID: 100100000, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}
 --- !u!4 &2817108045679985638 stripped
 Transform:
@@ -1263,6 +1266,19 @@ MonoBehaviour:
   staysDead: 1
   deathStateName: Die
   deathStateLayer: 0
+--- !u!114 &637180999607288466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4284795795784294067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed17405a786732b4696373a76f2acf0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySleep
+  sleepDistance: 30
 --- !u!137 &5085246391027847320 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 8153101253863224186, guid: 87e4691b350525d4eae92c128b59cf33, type: 3}

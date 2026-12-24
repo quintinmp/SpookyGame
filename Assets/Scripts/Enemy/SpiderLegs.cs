@@ -69,6 +69,8 @@ public class SpiderLegs : MonoBehaviour
 
     // True while falling: feet let go and trail instead of planting
     public bool Airborne { get; set; }
+    // Dead, curled up and done twitching
+    public bool IsSettled => curled && curlTimer > curlTime + 5f;
 
     // Drops the body for a moment, like landing hard. 1 = one leg length
     public void Impact(float amount)

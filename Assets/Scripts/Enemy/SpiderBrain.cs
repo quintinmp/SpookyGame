@@ -157,6 +157,13 @@ public class SpiderBrain : MonoBehaviour
 
     private Plan plan;
     private float planTimer, climbTimer;
+    private bool asleep;
+    public bool IsAsleep => asleep;
+    public float SightRange => sightRange;
+    // Only while it's just roaming
+    public bool CanSleep => enabled && state == State.Roam && awareness <= 0f
+        && !(attack != null && attack.IsBusy)
+        && !movement.IsFalling && !movement.IsLeaping && !movement.IsLunging && !movement.IsStaggered;
 
     public State Current => state;
     public bool IsHunting => state == State.Hunt;
@@ -206,6 +213,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void Update()
     {
+        if (asleep) return;
         if (!FindPlayer()) return;
 
         if (DevCheats.IsOn(DevCheat.PauseAI))
@@ -398,6 +406,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void HandleNoise(Vector3 position)
     {
+        SetAsleep(false);
         if (state == State.Hunt || state == State.Retreat || (attack != null && attack.IsBusy)) return;
         StartSearch(position);
     }
@@ -405,6 +414,7 @@ public class SpiderBrain : MonoBehaviour
     // Getting shot gives the player away
     private void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        SetAsleep(false);
         if (DevCheats.IsOn(DevCheat.Invisible)) return;
         if (!FindPlayer()) return;
         awareness = 1f;
@@ -433,6 +443,7 @@ public class SpiderBrain : MonoBehaviour
     // Knows where the player is right away. Used by SpiderSpawner, or call it from an event
     public void Alert()
     {
+        SetAsleep(false);
         if (!FindPlayer() || state == State.Hunt) return;
         awareness = 1f;
         lastSeen = Time.time;
@@ -442,6 +453,7 @@ public class SpiderBrain : MonoBehaviour
 
     private void HandleDied()
     {
+        SetAsleep(false);
         enabled = false;
     }
 
@@ -911,5 +923,26 @@ public class SpiderBrain : MonoBehaviour
         if (!Application.isPlaying || player == null) return;
         Gizmos.color = Color.Lerp(Color.green, Color.red, awareness);
         Gizmos.DrawLine(transform.position, state == State.Roam ? transform.position : lastKnown);
+    }
+    public void SetAsleep(bool sleep)
+    {
+        if (asleep == sleep) return;
+        asleep = sleep;
+
+        if (sleep) movement.Stop();
+        movement.enabled = !sleep;
+        legs.enabled = !sleep;
+
+        stuckAnchor = transform.position;
+        stuckTimer = 0f;
+    }
+    public static bool AnyAware
+    {
+        get
+        {
+            foreach (SpiderBrain brain in all)
+                if (brain.awareness > 0f || brain.state == State.Retreat) return true;
+            return false;
+        }
     }
 }

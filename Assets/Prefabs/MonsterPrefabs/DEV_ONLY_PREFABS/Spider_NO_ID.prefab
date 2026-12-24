@@ -846,6 +846,7 @@ GameObject:
   - component: {fileID: 1992815932322608106}
   - component: {fileID: 1763650586625805514}
   - component: {fileID: 199757350684139941}
+  - component: {fileID: -7953555173527064579}
   m_Layer: 0
   m_Name: Spider_NO_ID
   m_TagString: Untagged
@@ -1185,6 +1186,20 @@ MonoBehaviour:
     m_Bits: 9
   hipsBone: {fileID: 7659088846577556783}
   headBone: {fileID: 3002211856326569657}
+--- !u!114 &-7953555173527064579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8240260703111509495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d8c86d57ce245479500cf4a0690f6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpiderSleep
+  sleepDistance: 30
+  status: 
 --- !u!1 &8372037110856052359
 GameObject:
   m_ObjectHideFlags: 0
