@@ -36,6 +36,10 @@ public class BootstrapLoader : MonoBehaviour
     [SerializeField] private LayerMask groundMask = ~0;
     [SerializeField] private float groundSnapDistance = 2f;
 
+    [Header("Loading")]
+    [SerializeField] private ShaderVariantCollection shaderList;
+    private static bool s_shadersReady;   // once per launch
+
     private string currentRoom = "";
     private bool isLoading;
     private static bool s_inGame;
@@ -51,6 +55,7 @@ public class BootstrapLoader : MonoBehaviour
     {
         s_inGame = false;
         s_forceMenu = false;
+        s_shadersReady = false;
     }
 
     void Start()
@@ -326,6 +331,14 @@ public class BootstrapLoader : MonoBehaviour
     // Everything that should finish while the screen is still black
     IEnumerator PrepareScene()
     {
+        if (!s_shadersReady && shaderList != null)
+        {
+            yield return null;   // lets the Loading text show first
+            float started = Time.realtimeSinceStartup;
+            shaderList.WarmUp();
+            s_shadersReady = true;
+            Debug.Log($"Shaders ready: {shaderList.variantCount} in {(Time.realtimeSinceStartup - started) * 1000f:F0} ms");
+        }
         while (SpiderSurfaceMap.AnyBuilding) yield return null;
         for (int i = 0; i < 5; i++) yield return null;   // the first heavy frames
     }
