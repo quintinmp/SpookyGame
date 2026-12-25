@@ -2531,6 +2531,7 @@ MonoBehaviour:
   - {fileID: 2791888529302179190, guid: f9cd7670fdd9b34408384d2c83e4e861, type: 3}
   - {fileID: 6075574916243656037, guid: ac06e08605c091f4a95814bd50ab64e5, type: 3}
   - {fileID: 9054036438570152810, guid: 1e63d20db2229a740b28f48fdcf5784b, type: 3}
+  - {fileID: 9054036438570152810, guid: 3b7f241c8f56c664b8870381f416df14, type: 3}
   spawnPoint: {fileID: 3438360386043795827}
   countRange: {x: 4, y: 7}
   upSpeed: 4
