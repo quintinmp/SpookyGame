@@ -10,6 +10,7 @@ public class GibBurst : MonoBehaviour
     [SerializeField] private float randomSpeed = 2.5f;
     [SerializeField] private float spin = 15f;
     [SerializeField] private float spawnSpread = 0.1f;          // so they don't all start in one spot
+    [SerializeField] private float gibScale = 1f;               // overall gib size, ignores enemy scale
 
     public void Burst(Vector3 shotDirection)
     {
@@ -22,9 +23,9 @@ public class GibBurst : MonoBehaviour
         {
             GameObject prefab = gibPrefabs[Random.Range(0, gibPrefabs.Length)];
             GameObject gib = GibPool.Spawn(prefab,
-                origin + Random.insideUnitSphere * spawnSpread,
-                Random.rotation,
-                Vector3.Scale(prefab.transform.localScale, transform.lossyScale));
+             origin + Random.insideUnitSphere * spawnSpread,
+             Random.rotation,
+             prefab.transform.localScale * gibScale);
 
             if (!gib.TryGetComponent(out Rigidbody rb)) continue;
             rb.linearVelocity = Vector3.up * upSpeed

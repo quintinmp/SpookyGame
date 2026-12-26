@@ -1771,6 +1771,7 @@ MonoBehaviour:
   randomSpeed: 2.5
   spin: 14
   spawnSpread: 0.1
+  gibScale: 0.4
 --- !u!4 &6417788178069511932 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}

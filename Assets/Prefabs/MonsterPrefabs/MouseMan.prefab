@@ -2539,6 +2539,7 @@ MonoBehaviour:
   randomSpeed: 2.5
   spin: 14
   spawnSpread: 0.1
+  gibScale: 0.4
 --- !u!114 &6245187042668711019
 MonoBehaviour:
   m_ObjectHideFlags: 0
