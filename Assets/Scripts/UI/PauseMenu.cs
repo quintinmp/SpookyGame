@@ -8,6 +8,7 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject panel;
     [SerializeField] private Button resumeButton;
+    [SerializeField] private Button optionsButton;
     [SerializeField] private Button quitButton;
 
     private bool isOpen;
@@ -21,12 +22,13 @@ public class PauseMenu : MonoBehaviour
         Instance = this;
         panel.SetActive(false);
         resumeButton.onClick.AddListener(Close);
+        optionsButton.onClick.AddListener(OpenOptions);
         quitButton.onClick.AddListener(AskQuit);
     }
 
     void Update()
     {
-        if (quitting) return;
+        if (quitting || (OptionsMenu.Instance != null && OptionsMenu.Instance.IsOpen)) return;
 
         bool pausePressed =
             (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
@@ -88,6 +90,16 @@ public class PauseMenu : MonoBehaviour
         BootstrapLoader.Instance.SetPlayerInputActive(true);
     }
 
+    void OpenOptions()
+    {
+        panel.SetActive(false);
+        OptionsMenu.Instance.Open(() =>
+        {
+            panel.SetActive(true);
+            Select(optionsButton);
+        });
+    }
+
     // ---------- Quit ----------
 
     void AskQuit()
@@ -116,6 +128,7 @@ public class PauseMenu : MonoBehaviour
     void SetButtonsInteractable(bool on)
     {
         resumeButton.interactable = on;
+        optionsButton.interactable = on;
         quitButton.interactable = on;
     }
 

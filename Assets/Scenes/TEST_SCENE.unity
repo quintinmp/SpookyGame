@@ -27947,6 +27947,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Meaty_Clown
       objectReference: {fileID: 0}
+    - target: {fileID: 3229321249074991657, guid: d1a9ff121095dae459e4f10c5e035c76, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

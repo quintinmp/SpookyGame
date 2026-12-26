@@ -25,6 +25,7 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button continueButton;
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button loadGameButton;
+    [SerializeField] private Button optionsButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button testSceneButton;
     [SerializeField] private string testSceneName = "TEST_SCENE";
@@ -59,6 +60,7 @@ public class MainMenu : MonoBehaviour
         continueButton.onClick.AddListener(Continue);
         newGameButton.onClick.AddListener(NewGame);
         loadGameButton.onClick.AddListener(OpenLoadPanel);
+        optionsButton.onClick.AddListener(OpenOptions);
         quitButton.onClick.AddListener(Quit);
         backButton.onClick.AddListener(CloseLoadPanel);
         testSceneButton.onClick.AddListener(LoadTestScene);
@@ -79,7 +81,7 @@ public class MainMenu : MonoBehaviour
         titleGroup.alpha = 0f;
 
         // One CanvasGroup per button, top to bottom (added automatically if missing)
-        Button[] order = { continueButton, newGameButton, loadGameButton, testSceneButton, quitButton };
+        Button[] order = { continueButton, newGameButton, loadGameButton, optionsButton, testSceneButton, quitButton };
         buttonGroups = new CanvasGroup[order.Length];
         for (int i = 0; i < order.Length; i++)
         {
@@ -202,6 +204,11 @@ public class MainMenu : MonoBehaviour
     {
         Lock();
         BootstrapLoader.Instance.LoadGame(slot);
+    }
+    void OpenOptions()
+    {
+        mainPanel.SetActive(false);
+        OptionsMenu.Instance.Open(() => ShowMain(optionsButton));
     }
 
     void Quit()
