@@ -67,6 +67,15 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private int headBurstPellets = 0;   // 0 = never bursts heads; shotgun 2-3
     [SerializeField] private float autoFireRate = 10f;   // shots per second with the AutoFire dev cheat
 
+    [Header("Suppressor")]
+    [SerializeField] private GameObject suppressorObject;      // preplaced on the gun; empty = can't be suppressed
+    [SerializeField] private AudioClip suppressedFireClip;
+    [SerializeField] private float suppressedFireVolume = 1f;
+    [SerializeField] private float suppressedNoiseRadius = 2f;
+    [SerializeField] private Transform suppressorTip;            // empty at the end of the suppressor
+    [SerializeField] private float suppressedSpriteScale = 0.4f; // multiplies the normal sprite size
+    [SerializeField] private Key suppressorTestKey = Key.Y;    // TEMP: testing only
+
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
     [SerializeField] private GameObject debugBloodPrefab;
@@ -92,6 +101,10 @@ public class GunShoot : MonoBehaviour
     private bool _cancelReload;
     private float _nextFireTime;
     private readonly Dictionary<Hitbox, int> _headHits = new Dictionary<Hitbox, int>();
+    private bool _suppressed;
+    private Vector3 _spriteBasePos;
+    private Vector3 _flashBasePos;
+    public bool IsSuppressed => _suppressed;
 
     private void Start()
     {
@@ -99,7 +112,10 @@ public class GunShoot : MonoBehaviour
         _reloadAction = playerInput.actions["Reload"];
         _spriteBaseScale = muzzleFlashSprite.transform.localScale;
         _spriteBaseRot = muzzleFlashSprite.transform.localRotation;
+        _spriteBasePos = muzzleFlashSprite.transform.localPosition;
+        _flashBasePos = muzzleFlash.transform.localPosition;
         UpdateTopRound();
+        SetSuppressed(false);
     }
 
     private void Update()
@@ -109,6 +125,9 @@ public class GunShoot : MonoBehaviour
 
         if (inputActive && weaponEquip.IsEquipped && !FiringLocked)
         {
+            // TEMP: test toggle, remove once the suppressor is a pickup
+            if (Keyboard.current != null && Keyboard.current[suppressorTestKey].wasPressedThisFrame)
+                SetSuppressed(!_suppressed);
             if (_reloadAction.WasPressedThisFrame())
             {
                 if (!_galleryMode) TryReload();
@@ -137,12 +156,14 @@ public class GunShoot : MonoBehaviour
         StartCoroutine(MuzzleSprite());
         if (audioSource != null)
         {
-            float randomVolume = fireClipVolume + Random.Range(-.1f, .1f);
+            AudioClip clip = _suppressed ? suppressedFireClip : fireClip;
+            float volume = _suppressed ? suppressedFireVolume : fireClipVolume;
             audioSource.pitch = Random.Range(0.96f, 1.04f);
-            audioSource.PlayOneShot(fireClip, randomVolume);
+            if (clip != null) audioSource.PlayOneShot(clip, volume + Random.Range(-.1f, .1f));
         }
 
-        if (!_galleryMode && !DevCheats.IsOn(DevCheat.Invisible)) NoiseSystem.Emit(transform.position, gunshotNoiseRadius);
+        if (!_galleryMode && !DevCheats.IsOn(DevCheat.Invisible))
+            NoiseSystem.Emit(transform.position, _suppressed ? suppressedNoiseRadius : gunshotNoiseRadius);
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
         _headHits.Clear();
@@ -281,7 +302,7 @@ public class GunShoot : MonoBehaviour
     private IEnumerator MuzzleSprite()
     {
         Transform t = muzzleFlashSprite.transform;
-        t.localScale = _spriteBaseScale;
+        t.localScale = _suppressed ? _spriteBaseScale * suppressedSpriteScale : _spriteBaseScale;
         t.localRotation = _spriteBaseRot * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
 
         Color c = muzzleFlashSprite.color;
@@ -498,6 +519,24 @@ public class GunShoot : MonoBehaviour
         LoadRounds(magazineSize);
         if (gunSlide.IsLocked) gunSlide.Release();
     }
+    public void SetSuppressed(bool on)
+    {
+        if (suppressorObject == null) return;
+        _suppressed = on;
+        suppressorObject.SetActive(on);
+
+        if (on && suppressorTip != null)
+        {
+            muzzleFlash.transform.position = suppressorTip.position;
+            muzzleFlashSprite.transform.position = suppressorTip.position;
+        }
+        else
+        {
+            muzzleFlash.transform.localPosition = _flashBasePos;
+            muzzleFlashSprite.transform.localPosition = _spriteBasePos;
+        }
+    }
+
     public int RoundsInMag => roundsInMag;
     public int MagazineSize => magazineSize;
     public bool IsReloading => _reloading;

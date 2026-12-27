@@ -45,6 +45,8 @@ public class PlayerLightLevel : MonoBehaviour
     private const float DirectionalCheckDistance = 100f;
 
     private readonly List<Light> _lights = new List<Light>();
+    private readonly List<Light> _roomLights = new List<Light>();   // _lights without the ones on enemies
+    private Transform _ignore;
     private readonly Vector3[] _points = new Vector3[5];
     private CharacterController _controller;
     private float _nextCheck;
@@ -93,12 +95,16 @@ public class PlayerLightLevel : MonoBehaviour
     private void FindLights()
     {
         _lights.Clear();
+        _roomLights.Clear();
 
         // Includes lights that are off, so they count as soon as they turn on
         foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             // The player's own lights (flashlight, muzzle flash) point away, so they aren't measured here
-            if (!l.transform.IsChildOf(transform)) _lights.Add(l);
+            if (l.transform.IsChildOf(transform)) continue;
+
+            _lights.Add(l);
+            if (l.GetComponentInParent<EnemyHealth>(true) == null) _roomLights.Add(l);
         }
     }
 
@@ -136,10 +142,25 @@ public class PlayerLightLevel : MonoBehaviour
             }
         }
 
-        _target = Mathf.Pow(Mathf.InverseLerp(darkAmount, brightAmount, _raw), curve);
+        _target = ToLevel(_raw);
 
         if (FlashlightToggle.Instance != null && FlashlightToggle.Instance.IsOn)
             _target = Mathf.Max(_target, flashlightLevel);
+    }
+
+    private float ToLevel(float raw) => Mathf.Pow(Mathf.InverseLerp(darkAmount, brightAmount, raw), curve);
+
+    // How lit any spot is by room lights, on the same 0 to 1 scale as Level.
+    // Leaves out the flashlight and lights on enemies. ignore = whoever is asking, so its own body doesn't block light
+    public float RoomLightAt(Vector3 point, Transform ignore)
+    {
+        _ignore = ignore;
+        float raw = 0f;
+        foreach (Light l in _roomLights)
+            if (l != null && l.isActiveAndEnabled) raw += LightAt(l, point);
+        _ignore = null;
+
+        return ToLevel(raw);
     }
 
     // How much of this light reaches the point, using the same kind of falloff as URP
@@ -196,7 +217,8 @@ public class PlayerLightLevel : MonoBehaviour
                 distance - ignoreNearLight, layers, QueryTriggerInteraction.Ignore))
             return false;
 
-        // Reaching the player first means nothing was in the way
+        // Reaching the player, or whoever is asking, means nothing was in the way
+        if (_ignore != null && hit.transform.IsChildOf(_ignore)) return false;
         return !hit.transform.IsChildOf(transform);
     }
 

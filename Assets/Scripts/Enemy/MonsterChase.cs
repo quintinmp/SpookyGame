@@ -135,6 +135,11 @@ public class MonsterChase : MonoBehaviour
     private bool dormant;
     private float flashlightTimer;
     private EnemyEyeGlow eyeGlow;
+    private StaysInDark staysInDark;
+    private bool isRetreating;
+    private float retreatTimer;
+    private float nextRetreatTry;
+    private float heldTime;
 
     public float Awareness => awareness;
     private bool asleep;
@@ -187,6 +192,7 @@ public class MonsterChase : MonoBehaviour
         eyeGlow = GetComponent<EnemyEyeGlow>();
         dormant = startDormant;
         if (dormant && eyeGlow != null) eyeGlow.SetOff();
+        staysInDark = GetComponent<StaysInDark>();
     }
 
     void Update()
@@ -226,7 +232,7 @@ public class MonsterChase : MonoBehaviour
         bool alreadyChasing = Time.time - lastSeenTime <= loseTrackTime;
         bool canSee = !invisible && CanSeePlayer(distance)
             && (alreadyChasing || distance <= senseRange || PlayerLight > 0f);
-
+        if (staysInDark != null) canSee = CheckDarkness(canSee, distance, alreadyChasing);
         UpdateAwareness(canSee, distance, alreadyChasing);
 
         if (canSee && awareness >= 1f)
@@ -283,6 +289,10 @@ public class MonsterChase : MonoBehaviour
             if (Time.time >= lastAttackTime + attackCooldown)
                 attackCoroutine = StartCoroutine(AttackRoutine());
         }
+        else if (isRetreating)
+        {
+            Retreat();
+        }
         else if (chasing && playerAlive)
         {
             agent.speed = runSpeed;
@@ -305,6 +315,7 @@ public class MonsterChase : MonoBehaviour
             Wander();
         }
 
+        if (staysInDark != null) HoldAtLight(chasing, canSee);
         UpdateAnimator();
         UpdateFootsteps();
     }
@@ -388,6 +399,82 @@ public class MonsterChase : MonoBehaviour
         if (riserFade != null) { StopCoroutine(riserFade); riserFade = null; }
         if (riserSource != null) riserSource.Stop();
     }
+    // Returns whether it still reacts to seeing the player
+    bool CheckDarkness(bool canSee, float distance, bool alreadyChasing)
+    {
+        staysInDark.Check(agent, target);
+
+        if (isRetreating)
+        {
+            // Only the player getting close, or stepping into the dark mid-chase, interrupts it
+            bool interrupted = canSee
+                && (distance <= senseRange || (alreadyChasing && !staysInDark.PlayerLit));
+            if (interrupted) isRetreating = false;
+            return interrupted;
+        }
+
+        // Caught in the light, for example when one turns on
+        if (staysInDark.HereLit && distance > senseRange && (!alreadyChasing || staysInDark.PlayerLit))
+            StartRetreat();
+
+        return canSee && !isRetreating;
+    }
+
+    // Stops at the edge of the light, and gives up if a chase is held there too long
+    void HoldAtLight(bool chasing, bool canSee)
+    {
+        if (isRetreating || agent.isStopped || !staysInDark.AheadLit)
+        {
+            heldTime = 0f;
+            return;
+        }
+
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
+        if (!chasing) return;
+
+        if (canSee) FaceTarget();
+        heldTime += Time.deltaTime;
+        if (heldTime < staysInDark.GiveUpTime) return;
+
+        heldTime = 0f;
+        awareness = 0f;
+        lastSeenTime = -Mathf.Infinity;
+        wasChasing = false;
+        StartRetreat();
+    }
+
+    void StartRetreat()
+    {
+        if (isRetreating || Time.time < nextRetreatTry) return;
+        if (!staysInDark.FindDarkSpot(agent, target, sightMask, out Vector3 spot))
+        {
+            nextRetreatTry = Time.time + 1f;
+            return;
+        }
+
+        isRetreating = true;
+        isInvestigating = false;
+        retreatTimer = 0f;
+        agent.isStopped = false;
+        agent.SetDestination(spot);
+    }
+
+    void Retreat()
+    {
+        agent.speed = runSpeed;
+        bool arrived = !agent.pathPending && agent.remainingDistance < 0.5f;
+        agent.isStopped = arrived;
+        if (arrived) agent.velocity = Vector3.zero;
+
+        // Hides for a bit once it's there, or gives up if it can't get there
+        if (arrived || agent.velocity.sqrMagnitude < 0.01f) retreatTimer += Time.deltaTime;
+        if (retreatTimer < staysInDark.HideTime) return;
+
+        isRetreating = false;
+        agent.isStopped = true;
+        wanderTimer = 0f;
+    }
 
     void Wander()
     {
@@ -407,11 +494,16 @@ public class MonsterChase : MonoBehaviour
             wanderTimer += Time.deltaTime;
             if (wanderTimer >= wanderInterval)
             {
-                Vector3 randomPoint = startPosition + Random.insideUnitSphere * wanderRadius;
-                if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, wanderRadius, NavMesh.AllAreas))
+                for (int i = 0; i < 5; i++)
                 {
+                    Vector3 randomPoint = startPosition + Random.insideUnitSphere * wanderRadius;
+                    if (!NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, wanderRadius, NavMesh.AllAreas)) continue;
+                    if (staysInDark != null && staysInDark.IsLit(hit.position)) continue;
+
                     agent.SetDestination(hit.position);
                     agent.isStopped = false;
+                    if (staysInDark != null) staysInDark.PathChanged();
+                    break;
                 }
                 wanderTimer = 0f;
             }
@@ -645,6 +737,7 @@ public class MonsterChase : MonoBehaviour
 
     void StartInvestigate(Vector3 position)
     {
+        if (isRetreating) return;
         if (NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
         {
             isInvestigating = true;
@@ -710,6 +803,7 @@ public class MonsterChase : MonoBehaviour
 
         if (staggerCoroutine != null) StopCoroutine(staggerCoroutine);
         staggerCoroutine = StartCoroutine(StaggerRoutine());
+        if (staysInDark != null && staysInDark.PlayerLit) StartRetreat();
     }
 
     IEnumerator StaggerRoutine()
@@ -779,6 +873,7 @@ public class MonsterChase : MonoBehaviour
     {
         enabled = true;                                   // OnEnable re-subscribes to health/hearing
         dormant = false;
+        isRetreating = false;
         if (bodyCollider != null) bodyCollider.enabled = true;
 
         agent.enabled = true;
