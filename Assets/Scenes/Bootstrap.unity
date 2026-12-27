@@ -5810,6 +5810,8 @@ MonoBehaviour:
   suppressedNoiseRadius: 2
   suppressorTip: {fileID: 0}
   suppressedSpriteScale: 0.4
+  suppressorUses: 5
+  suppressorBreakClip: {fileID: 0}
   suppressorTestKey: 34
   debugBloodDecals: 0
   debugBloodPrefab: {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
@@ -21321,8 +21323,12 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
+      propertyPath: suppressorBreakClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 8b49a5586872854458b62372c318417f, type: 3}
+    - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: suppressedFireVolume
-      value: 0.6
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 6898285798468772374, guid: 050b8f89784d3b44fa285b5a719411e1, type: 3}
       propertyPath: 'jamClips.Array.data[0]'

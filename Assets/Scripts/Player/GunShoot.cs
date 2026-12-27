@@ -74,7 +74,10 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private float suppressedNoiseRadius = 2f;
     [SerializeField] private Transform suppressorTip;            // empty at the end of the suppressor
     [SerializeField] private float suppressedSpriteScale = 0.4f; // multiplies the normal sprite size
+    [SerializeField] private int suppressorUses = 5;
+    [SerializeField] private AudioClip suppressorBreakClip;   // optional
     [SerializeField] private Key suppressorTestKey = Key.Y;    // TEMP: testing only
+
 
     [Header("Debug")]
     [SerializeField] private bool debugBloodDecals;
@@ -104,7 +107,18 @@ public class GunShoot : MonoBehaviour
     private bool _suppressed;
     private Vector3 _spriteBasePos;
     private Vector3 _flashBasePos;
+    private int _suppressorUsesLeft;
     public bool IsSuppressed => _suppressed;
+    public int SuppressorShotsLeft => _suppressorUsesLeft;
+    public static GunShoot Suppressible { get; private set; }   // the gun that can take a suppressor (pistol)
+
+    private void Awake()
+    {
+        _spriteBasePos = muzzleFlashSprite.transform.localPosition;
+        _flashBasePos = muzzleFlash.transform.localPosition;
+        SetSuppressed(false);
+        if (suppressorObject != null) Suppressible = this;
+    }
 
     private void Start()
     {
@@ -112,10 +126,8 @@ public class GunShoot : MonoBehaviour
         _reloadAction = playerInput.actions["Reload"];
         _spriteBaseScale = muzzleFlashSprite.transform.localScale;
         _spriteBaseRot = muzzleFlashSprite.transform.localRotation;
-        _spriteBasePos = muzzleFlashSprite.transform.localPosition;
-        _flashBasePos = muzzleFlash.transform.localPosition;
         UpdateTopRound();
-        SetSuppressed(false);
+
     }
 
     private void Update()
@@ -164,6 +176,12 @@ public class GunShoot : MonoBehaviour
 
         if (!_galleryMode && !DevCheats.IsOn(DevCheat.Invisible))
             NoiseSystem.Emit(transform.position, _suppressed ? suppressedNoiseRadius : gunshotNoiseRadius);
+
+        if (_suppressed && !_galleryMode)
+        {
+            _suppressorUsesLeft--;
+            if (_suppressorUsesLeft <= 0) StartCoroutine(BreakSuppressor());
+        }
 
         float spread = Mathf.Lerp(hipSpread, aimSpread, aimDownSights.Blend);
         _headHits.Clear();
@@ -523,6 +541,7 @@ public class GunShoot : MonoBehaviour
     {
         if (suppressorObject == null) return;
         _suppressed = on;
+        _suppressorUsesLeft = on ? suppressorUses : 0;
         suppressorObject.SetActive(on);
 
         if (on && suppressorTip != null)
@@ -535,6 +554,19 @@ public class GunShoot : MonoBehaviour
             muzzleFlash.transform.localPosition = _flashBasePos;
             muzzleFlashSprite.transform.localPosition = _spriteBasePos;
         }
+    }
+
+    private IEnumerator BreakSuppressor()
+    {
+        yield return new WaitForSeconds(spriteDuration);   // let the last flash finish at the tip
+        PlayClip(suppressorBreakClip);
+        SetSuppressed(false);
+    }
+
+    public void RestoreSuppressor(int shots)
+    {
+        SetSuppressed(shots > 0);
+        if (_suppressed) _suppressorUsesLeft = shots;
     }
 
     public int RoundsInMag => roundsInMag;
