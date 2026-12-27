@@ -19,6 +19,7 @@ public class FlashlightToggle : MonoBehaviour
     private InputAction _toggleAction;
     private bool _isOn = false;
     private bool _wasOn;
+    public Light Beam => flashlight;
 
     public bool Locked { get; private set; }
 

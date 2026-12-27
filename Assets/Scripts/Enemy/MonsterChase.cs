@@ -19,6 +19,8 @@ public class MonsterChase : MonoBehaviour
     public float loseTrackTime = 3f;
     public LayerMask sightMask = ~0;
     public float trackAfterLostTime = 1.5f;
+    [Tooltip("Closer than this it notices you in any light and from any direction, just not through walls. 0 = off")]
+    public float senseRange = 1.5f;
 
     [Header("Attack")]
     public float attackRange = 1.8f;
@@ -80,6 +82,15 @@ public class MonsterChase : MonoBehaviour
     [SerializeField] private Collider bodyCollider;   // root capsule: blocks the player, off at death
     [SerializeField] private string[] hitStates = { "Hit" };
 
+    [Header("Dormant")]
+    [Tooltip("Starts idling in place with eyes and head light off, until something disturbs it")]
+    public bool startDormant = false;
+    [Tooltip("How close the player has to be for the flashlight to disturb it. 0 = flashlight never does")]
+    public float flashlightWakeRange = 8f;
+    [Tooltip("Seconds the flashlight has to stay on it. 0 = instantly")]
+    public float flashlightWakeTime = 1f;
+
+
     [Header("Death")]
     [SerializeField] private string[] deathStates = { "Death" }; 
 
@@ -121,6 +132,9 @@ public class MonsterChase : MonoBehaviour
     private float stuckSince;
     private bool stuckLogged;
     private AnimatronicLook headLook;
+    private bool dormant;
+    private float flashlightTimer;
+    private EnemyEyeGlow eyeGlow;
 
     public float Awareness => awareness;
     private bool asleep;
@@ -169,12 +183,16 @@ public class MonsterChase : MonoBehaviour
             ambientSource.volume = ambientVolume;
             ambientSource.Play();
         }
+
+        eyeGlow = GetComponent<EnemyEyeGlow>();
+        dormant = startDormant;
+        if (dormant && eyeGlow != null) eyeGlow.SetOff();
     }
 
     void Update()
     {
         if (asleep) return;
-        if (logWhenStuck && !stuckLogged) CheckStuck();
+        if (logWhenStuck && !stuckLogged && !dormant) CheckStuck();
 
         if (DevCheats.IsOn(DevCheat.PauseAI))
         {
@@ -198,8 +216,16 @@ public class MonsterChase : MonoBehaviour
             ? Vector3.Distance(transform.position, target.position)
             : Mathf.Infinity;
 
-        bool canSee = !invisible && CanSeePlayer(distance);
+        if (dormant)
+        {
+            if (invisible || !IsDisturbed(distance)) return;
+            WakeUp();
+            StartInvestigate(target.position);
+        }
+
         bool alreadyChasing = Time.time - lastSeenTime <= loseTrackTime;
+        bool canSee = !invisible && CanSeePlayer(distance)
+            && (alreadyChasing || distance <= senseRange || PlayerLight > 0f);
 
         UpdateAwareness(canSee, distance, alreadyChasing);
 
@@ -295,7 +321,11 @@ public class MonsterChase : MonoBehaviour
         {
             float t = Mathf.InverseLerp(closeRange, detectionRange, distance);
             float rate = awarenessGainRate * Mathf.Lerp(closeRangeBoost, farRangeMultiplier, t);
-            if (playerCrouch != null && playerCrouch.IsCrouched) rate *= crouchAwarenessMultiplier;
+            if (distance > senseRange)
+            {
+                if (playerCrouch != null && playerCrouch.IsCrouched) rate *= crouchAwarenessMultiplier;
+                rate *= PlayerLight;
+            }
 
             awareness = Mathf.Min(1f, awareness + rate * Time.deltaTime);
             glimpsePosition = target.position;
@@ -397,15 +427,63 @@ public class MonsterChase : MonoBehaviour
         Vector3 dir = aim - eyes;
 
         Vector3 flatDir = new Vector3(dir.x, 0f, dir.z);
-        if (Vector3.Angle(transform.forward, flatDir) > viewAngle * 0.5f) return false;
+        if (distance > senseRange && Vector3.Angle(transform.forward, flatDir) > viewAngle * 0.5f) return false;
 
-        if (Physics.Raycast(eyes, dir.normalized, out RaycastHit hit, dir.magnitude + 0.5f,
-            sightMask, QueryTriggerInteraction.Ignore))
+        return HasClearLine();
+    }
+
+    // Nothing between its eyes and the player
+    bool HasClearLine()
+    {
+        Vector3 eyes = transform.position + Vector3.up * eyeHeight;
+        Vector3 dir = target.position + Vector3.up * playerAimHeight - eyes;
+
+        return Physics.Raycast(eyes, dir.normalized, out RaycastHit hit, dir.magnitude + 0.5f,
+                sightMask, QueryTriggerInteraction.Ignore)
+            && (hit.transform == target || hit.transform.IsChildOf(target));
+    }
+
+    bool IsDisturbed(float distance)
+    {
+        if (target == null) return false;
+        if (distance <= senseRange && HasClearLine()) return true;
+
+        if (!FlashlightOnMe(distance))
         {
-            return hit.transform == target || hit.transform.IsChildOf(target);
+            flashlightTimer = 0f;
+            return false;
         }
+        flashlightTimer += Time.deltaTime;
+        return flashlightTimer >= flashlightWakeTime;
+    }
 
-        return false;
+    bool FlashlightOnMe(float distance)
+    {
+        FlashlightToggle flashlight = FlashlightToggle.Instance;
+        if (distance > flashlightWakeRange || flashlight == null || !flashlight.IsOn) return false;
+
+        // Halfway between the bright middle of the beam and its outer edge
+        Light beam = flashlight.Beam;
+        float maxAngle = (beam.innerSpotAngle + beam.spotAngle) * 0.25f;
+
+        // Head or middle of the body
+        Vector3 head = transform.position + Vector3.up * eyeHeight;
+        Vector3 middle = transform.position + Vector3.up * (eyeHeight * 0.5f);
+        Vector3 from = beam.transform.position;
+        bool inBeam = Vector3.Angle(beam.transform.forward, head - from) <= maxAngle
+            || Vector3.Angle(beam.transform.forward, middle - from) <= maxAngle;
+
+        return inBeam && HasClearLine();
+    }
+
+    // Public so scripted events can wake it too
+    public void WakeUp()
+    {
+        if (!dormant) return;
+        dormant = false;
+        stuckAnchor = transform.position;
+        stuckSince = Time.time;
+        if (eyeGlow != null) eyeGlow.SetOn();
     }
 
     void FaceTarget()
@@ -506,11 +584,13 @@ public class MonsterChase : MonoBehaviour
     // Drawn when selected: sight, attack trigger range, hit area
     void OnDrawGizmosSelected()
     {
-        if (showAwarenessDebug && Application.isPlaying && awareness > 0f)
+
+        // Awareness bar: grows and goes yellow to red as it notices the player
+        if (showAwarenessDebug && Application.isPlaying && enabled && awareness > 0f)
         {
             Gizmos.color = Color.Lerp(Color.yellow, Color.red, awareness);
-            Vector3 head = transform.position + Vector3.up * (eyeHeight + 0.4f);
-            Gizmos.DrawLine(head, head + Vector3.up * awareness);
+            Vector3 bottom = transform.position + Vector3.up * (eyeHeight + 0.6f);
+            Gizmos.DrawCube(bottom + Vector3.up * (awareness * 0.5f), new Vector3(0.1f, awareness, 0.1f));
         }
 
         // Sight (yellow)
@@ -558,6 +638,7 @@ public class MonsterChase : MonoBehaviour
     void HearNoise(Vector3 position)
     {
         if (Time.time - lastSeenTime <= loseTrackTime) return; // already chasing, ignore
+        WakeUp();
         SetAsleep(false);
         StartInvestigate(position);
     }
@@ -603,6 +684,7 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        WakeUp();
         SetAsleep(false);
         StopRiser();
 
@@ -696,6 +778,7 @@ public class MonsterChase : MonoBehaviour
     public void Revive()
     {
         enabled = true;                                   // OnEnable re-subscribes to health/hearing
+        dormant = false;
         if (bodyCollider != null) bodyCollider.enabled = true;
 
         agent.enabled = true;
@@ -829,4 +912,6 @@ public class MonsterChase : MonoBehaviour
             stuckSince = Time.time;
         }
     }
+    // How lit the player is, 0 to 1. Counts as fully lit if there's no PlayerLightLevel
+    float PlayerLight => PlayerLightLevel.Instance != null ? PlayerLightLevel.Instance.Level : 1f;
 }

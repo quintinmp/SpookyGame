@@ -129,6 +129,37 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &2035596311264751593
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7241748335375919517}
+  m_Layer: 0
+  m_Name: NoseAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7241748335375919517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035596311264751593}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.472, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4907041901815687859}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4041563176123281533
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,6 +584,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7208261743932278219, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5158174944713273582}
+    - targetCorrespondingSourceObject: {fileID: 7208261743932278219, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7241748335375919517}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       insertIndex: -1
@@ -581,6 +615,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4216620543645941370}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 203813447692617840}
   m_SourcePrefab: {fileID: 100100000, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
 --- !u!1 &1652753178075753263 stripped
 GameObject:
@@ -622,6 +659,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 329
   trackAfterLostTime: 1.5
+  senseRange: 1.5
   attackRange: 1.8
   attackCooldown: 2
   attackDuration: 1.5
@@ -629,7 +667,7 @@ MonoBehaviour:
   hitWindow: 0
   hitRange: 2.2
   hitAngle: 60
-  damage: 34
+  damage: 22
   voiceSource: {fileID: 1564601113900453447}
   spottedSting: {fileID: 0}
   stingCooldown: 8
@@ -658,12 +696,15 @@ MonoBehaviour:
   riserSource: {fileID: 0}
   riserVolume: 1
   riserFadeOutTime: 0.25
-  investigateSpeed: 1.5
+  investigateSpeed: 1.4
   investigateWaitTime: 4
   staggerDuration: 0.8
   bodyCollider: {fileID: 1868667695279343851}
   hitStates:
   - hurt
+  startDormant: 0
+  flashlightWakeRange: 8
+  flashlightWakeTime: 1
   deathStates:
   - die
   showHitDebug: 1
@@ -679,7 +720,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.4
-  m_Speed: 3.5
+  m_Speed: 10
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 600
@@ -822,6 +863,23 @@ MonoBehaviour:
   bodyWeight: 0.1
   headWeight: 1
   clampWeight: 0.5
+--- !u!114 &203813447692617840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3229321249074991657}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 687f1f2e975a7cd489e88e97e3b55a5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlyingParts
+  parts: []
+  upSpeed: 4
+  pushSpeed: 3
+  randomSpeed: 1.5
+  spin: 10
 --- !u!4 &3464599368735164727 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8069032694317455793, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}

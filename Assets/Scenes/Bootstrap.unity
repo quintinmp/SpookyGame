@@ -22059,7 +22059,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLightLevel
   darkAmount: 0.02
-  brightAmount: 0.5
+  brightAmount: 0.93
+  curve: 0.45
   flashlightLevel: 0.7
   walls:
     serializedVersion: 2

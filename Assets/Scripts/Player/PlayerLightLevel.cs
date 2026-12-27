@@ -14,6 +14,9 @@ public class PlayerLightLevel : MonoBehaviour
     [SerializeField] private float darkAmount = 0.02f;
     [Tooltip("Raw light at or above this counts as level 1")]
     [SerializeField] private float brightAmount = 0.5f;
+    [Tooltip("1 = no change. Lower lifts the middle, so the level drops off slower")]
+    [Range(0.2f, 1f)]
+    [SerializeField] private float curve = 0.45f;
     [Tooltip("The level never goes below this while the flashlight is on")]
     [Range(0f, 1f)]
     [SerializeField] private float flashlightLevel = 0.7f;
@@ -133,7 +136,7 @@ public class PlayerLightLevel : MonoBehaviour
             }
         }
 
-        _target = Mathf.InverseLerp(darkAmount, brightAmount, _raw);
+        _target = Mathf.Pow(Mathf.InverseLerp(darkAmount, brightAmount, _raw), curve);
 
         if (FlashlightToggle.Instance != null && FlashlightToggle.Instance.IsOn)
             _target = Mathf.Max(_target, flashlightLevel);
