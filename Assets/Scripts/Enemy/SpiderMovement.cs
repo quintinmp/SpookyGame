@@ -994,4 +994,32 @@ public class SpiderMovement : MonoBehaviour
         }
         return false;
     }
+    // Knocked away by the player. stun 0 = just a nudge
+    public void ShoveBack(Vector3 offset, float time, float height, float stun)
+    {
+        if (dead || falling) return;
+
+        if (lunging)
+        {
+            // Swatted out of the air: comes down from its current height, going the other way
+            lungeHeight = Mathf.Sin(lungeProgress * Mathf.PI) * lungeHeight;
+            lungeProgress = 0.5f;
+            lungeOffset = offset * 2f;                  // only half the jump is left
+            lungeTime = Mathf.Max(time, 0.05f) * 2f;
+            lungeTurns = false;
+        }
+        else if (!IsClimbing && CanLunge(transform.position + offset))
+        {
+            Lunge(offset, time, height, false);
+        }
+        else if (crawling && stun > 0f)
+        {
+            // On a wall, shelf or crate: falls off
+            Drop(transform.position + transform.up * 0.5f + offset);
+            WasDropAttack = false;                      // so landing doesn't hurt the player
+            landingStun = stun;
+        }
+
+        if (stun > 0f) Stagger(stun);
+    }
 }

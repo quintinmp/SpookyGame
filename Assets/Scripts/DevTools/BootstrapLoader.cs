@@ -44,6 +44,8 @@ public class BootstrapLoader : MonoBehaviour
     private bool isLoading;
     private static bool s_inGame;
     private static bool s_forceMenu;
+    private bool inputAllowed;        // what the game wants, whatever else touches PlayerInput
+    private bool inputLeakLogged;
 
     public string CurrentRoom => currentRoom;
     public bool IsLoading => isLoading;
@@ -101,6 +103,19 @@ public class BootstrapLoader : MonoBehaviour
             s_inGame = true;
             StartCoroutine(Transition(newGameScene, newGameSpawnID, fadeOut: false, fadeIn: true));
         }
+    }
+
+    void Update()
+    {
+        if (playerInput == null || (inputAllowed && !IsInMainMenu)) return;
+
+        InputActionMap map = playerInput.currentActionMap;
+        if (!playerInput.inputIsActive && (map == null || !map.enabled)) return;
+
+        playerInput.DeactivateInput();
+        if (inputLeakLogged) return;
+        inputLeakLogged = true;
+        Debug.LogWarning("Player input was on while it should be off. Turned it off again.");
     }
 
     string GetDevScene()
@@ -254,7 +269,12 @@ public class BootstrapLoader : MonoBehaviour
 
     public void SetPlayerInputActive(bool active)
     {
-        if (playerInput == null) return;
+        inputAllowed = active;
+        if (playerInput == null)
+        {
+            Debug.LogError("BootstrapLoader: Player Input is not set, so menus can't block the player.");
+            return;
+        }
         if (active) playerInput.ActivateInput();
         else playerInput.DeactivateInput();
     }

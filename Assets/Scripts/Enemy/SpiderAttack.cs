@@ -260,6 +260,13 @@ public class SpiderAttack : MonoBehaviour
     {
         if (voiceSource != null && clip != null) voiceSource.PlayOneShot(clip);
     }
+    // Shoved: drops whatever attack it was doing
+    public void Cancel()
+    {
+        if (!IsBusy) return;
+        StopAllCoroutines();
+        Finish();
+    }
 
     private void OnDrawGizmosSelected()
     {

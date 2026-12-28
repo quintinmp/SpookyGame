@@ -76,6 +76,7 @@ public class GunShoot : MonoBehaviour
     [SerializeField] private float suppressedSpriteScale = 0.4f; // multiplies the normal sprite size
     [SerializeField] private int suppressorUses = 5;
     [SerializeField] private AudioClip suppressorBreakClip;   // optional
+    [SerializeField] private GameObject suppressorBreakEffect;
     [SerializeField] private Key suppressorTestKey = Key.Y;    // TEMP: testing only
 
 
@@ -135,7 +136,7 @@ public class GunShoot : MonoBehaviour
         FillIfNoReload();
         bool inputActive = playerInput.enabled && playerInput.inputIsActive;
 
-        if (inputActive && weaponEquip.IsEquipped && !FiringLocked)
+        if (inputActive && weaponEquip.IsEquipped && !FiringLocked && !PlayerShove.IsShoving)
         {
             // TEMP: test toggle, remove once the suppressor is a pickup
             if (Keyboard.current != null && Keyboard.current[suppressorTestKey].wasPressedThisFrame)
@@ -560,6 +561,10 @@ public class GunShoot : MonoBehaviour
     {
         yield return new WaitForSeconds(spriteDuration);   // let the last flash finish at the tip
         PlayClip(suppressorBreakClip);
+
+        if (suppressorBreakEffect != null)
+            Instantiate(suppressorBreakEffect, suppressorObject.transform.position, suppressorObject.transform.rotation);
+
         SetSuppressed(false);
     }
 

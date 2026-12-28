@@ -112,4 +112,15 @@ public class PlayerStamina : MonoBehaviour
         pantSource.Stop();
         fadeRoutine = null;
     }
+
+    // Takes the cost only if there's enough. Never causes exhaustion.
+    public bool TrySpend(float amount)
+    {
+        if (DevCheats.IsOn(DevCheat.InfiniteStamina)) return true;
+        if (IsExhausted || stamina < amount) return false;
+
+        stamina -= amount;
+        regenTimer = regenDelay;
+        return true;
+    }
 }

@@ -5,7 +5,7 @@ using UnityEngine.AI;
 // Decides what the spider does: roam, notice the player, investigate, hunt.
 // SpiderMovement does the moving and SpiderAttack does the hurting.
 [RequireComponent(typeof(SpiderMovement))]
-public class SpiderBrain : MonoBehaviour
+public class SpiderBrain : MonoBehaviour, IShoveable
 {
     public enum State { Roam, Suspicious, Investigate, Hunt, Retreat }
     private enum Plan { Rush, Climb, HangThere, Fall, Recover }
@@ -93,6 +93,17 @@ public class SpiderBrain : MonoBehaviour
     [SerializeField] private Vector2 hideTime = new Vector2(3f, 7f);
     [Tooltip("Attacks if the player finds it and is this close")]
     [SerializeField] private float corneredRange = 4f;
+
+    [Header("Shoved")]
+    [SerializeField] private float shoveStun = 1.2f;
+    [Tooltip("After the stun, shoves only nudge it for this long")]
+    [SerializeField] private float shoveImmuneTime = 2f;
+    [Tooltip("Multiplies the knockback, since spiders are lighter")]
+    [SerializeField] private float shoveDistanceMultiplier = 1.5f;
+    [SerializeField] private float shoveHopTime = 0.25f;
+    [SerializeField] private float shoveHopHeight = 0.3f;
+    private float shoveImmuneUntil;
+    private float shovedUntil;
 
     // Player is standing on something the floor doesn't lead to
     private bool playerIsUp;
@@ -230,6 +241,12 @@ public class SpiderBrain : MonoBehaviour
 
         if (attack != null && attack.IsBusy) return;    // let it finish the lunge
         if (movement.IsLeaping) return;
+
+        if (Time.time < shovedUntil)
+        {
+            if (!movement.IsFalling && !movement.IsLunging) movement.Stop();
+            return;
+        }
 
         // Drop any hunt, unless it's mid-fall from a ceiling drop
         if (invisible && state != State.Roam && state != State.Investigate && !movement.IsFalling)
@@ -449,6 +466,32 @@ public class SpiderBrain : MonoBehaviour
         lastSeen = Time.time;
         lastKnown = player.position;
         StartHunt();
+    }
+    // No damage. Stuns if allowed, otherwise only nudges it back
+    public void GetShoved(Vector3 direction, float distance, bool canStun)
+    {
+        if (!enabled || movement.IsFalling || movement.IsLeaping) return;
+
+        SetAsleep(false);
+        if (!DevCheats.IsOn(DevCheat.Invisible) && FindPlayer())
+        {
+            if (state != State.Retreat) Alert();
+            else if (hidden) FoundHiding();
+        }
+
+        Vector3 offset = direction * distance * shoveDistanceMultiplier;
+
+        if (!canStun || Time.time < shoveImmuneUntil)
+        {
+            bool busy = movement.IsLunging || (attack != null && attack.IsBusy);
+            if (!busy) movement.ShoveBack(offset, shoveHopTime, 0.05f, 0f);
+            return;
+        }
+
+        shoveImmuneUntil = Time.time + shoveStun + shoveImmuneTime;
+        shovedUntil = Time.time + shoveStun;
+        if (attack != null) attack.Cancel();
+        movement.ShoveBack(offset, shoveHopTime, shoveHopHeight, shoveStun);
     }
 
     private void HandleDied()

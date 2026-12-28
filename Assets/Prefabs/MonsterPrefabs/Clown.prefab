@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3211461963812499542}
   - component: {fileID: 955728578557324824}
   - component: {fileID: 4400798214525401884}
+  - component: {fileID: 5727829395402618766}
   m_Layer: 0
   m_Name: Spot Light
   m_TagString: Untagged
@@ -127,6 +128,20 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &5727829395402618766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712643946754923704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1a351137fea3034b8538d3ac4777e8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightQuality
+  shadowsFrom: 1
+  shadowType: 1
 --- !u!1 &1137350559397715859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1953,7 +1968,7 @@ PrefabInstance:
     - target: {fileID: 7280522623412726985, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       propertyPath: 'm_Materials.Array.data[6]'
       value: 
-      objectReference: {fileID: 2100000, guid: 7a2d1245a69c8dd43851907dd8a02b5a, type: 2}
+      objectReference: {fileID: 2100000, guid: cb4d4d1386bdf6148ba696a40db7d31e, type: 2}
     - target: {fileID: 7280522623412726985, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       propertyPath: 'm_Materials.Array.data[7]'
       value: 
@@ -2090,9 +2105,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8488078941790415336}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 9068236945489744470}
   m_SourcePrefab: {fileID: 100100000, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
 --- !u!1 &161018694732341615 stripped
 GameObject:
@@ -2183,6 +2195,9 @@ MonoBehaviour:
   bodyCollider: {fileID: 7259536971178058446}
   hitStates:
   - hurt
+  shoveStunDuration: 1.2
+  shoveImmuneTime: 2
+  knockbackTime: 0.15
   startDormant: 0
   flashlightWakeRange: 8
   flashlightWakeTime: 1
@@ -2407,24 +2422,6 @@ MonoBehaviour:
   minMoveSpeed: 0.1
   volumeRange: {x: 0.7, y: 1}
   pitchRange: {x: 0.9, y: 1.1}
---- !u!114 &9068236945489744470
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1272495829018122245}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 183b306046436c940aea400f8d8d4325, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StaysInDark
-  maxLight: 0.3
-  lookAhead: 1
-  checkInterval: 0.1
-  searchRadius: 12
-  giveUpTime: 8
-  hideTime: 4
 --- !u!4 &1863233147845013045 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8884984920518210719, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}

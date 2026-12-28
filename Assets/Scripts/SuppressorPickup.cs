@@ -13,7 +13,9 @@ public class SuppressorPickup : MonoBehaviour, IInteractable
 
     private PersistentID pid;
 
-    private static bool PistolOut => GunShoot.Suppressible != null && GunShoot.Suppressible.IsEquipped;
+    private static bool PistolOut => GunShoot.Suppressible != null
+                                     && GunShoot.Suppressible.isActiveAndEnabled
+                                     && GunShoot.Suppressible.IsEquipped;
     private static bool CanAttach => PistolOut && !GunShoot.Suppressible.IsSuppressed;
 
     public bool ShowButton => CanAttach;

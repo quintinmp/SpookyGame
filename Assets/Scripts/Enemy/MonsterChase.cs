@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class MonsterChase : MonoBehaviour
+public class MonsterChase : MonoBehaviour, IShoveable
 {
     [Header("Movement")]
     public float wanderRadius = 5f;
@@ -81,6 +81,13 @@ public class MonsterChase : MonoBehaviour
     public float staggerDuration = 0.8f;   // roughly the Hit clip length
     [SerializeField] private Collider bodyCollider;   // root capsule: blocks the player, off at death
     [SerializeField] private string[] hitStates = { "Hit" };
+
+    [Header("Shoved")]
+    public float shoveStunDuration = 1.2f;
+    public float shoveImmuneTime = 2f;      // after the stun, shoves only nudge it for this long
+    public float knockbackTime = 0.15f;
+    private float shoveImmuneUntil;
+    private Coroutine knockbackCoroutine;
 
     [Header("Dormant")]
     [Tooltip("Starts idling in place with eyes and head light off, until something disturbs it")]
@@ -777,20 +784,43 @@ public class MonsterChase : MonoBehaviour
 
     void HandleDamaged(int amount, Vector3 hitPoint)
     {
+        NoticePlayer();
+        Interrupt(staggerDuration);
+    }
+
+    // No damage. Stuns if allowed, otherwise only nudges it back
+    public void GetShoved(Vector3 direction, float distance, bool canStun)
+    {
+        if (!enabled) return;   // dead
+
+        NoticePlayer();
+        if (canStun && Time.time >= shoveImmuneUntil)
+        {
+            shoveImmuneUntil = Time.time + shoveStunDuration + shoveImmuneTime;
+            Interrupt(shoveStunDuration);
+            lastAttackTime = Time.time;
+        }
+
+        if (knockbackCoroutine != null) StopCoroutine(knockbackCoroutine);
+        knockbackCoroutine = StartCoroutine(Knockback(direction * distance));
+    }
+
+    void NoticePlayer()
+    {
         WakeUp();
         SetAsleep(false);
         StopRiser();
 
-        // Getting shot reveals the player's position
-        if (target != null && !DevCheats.IsOn(DevCheat.Invisible))
-        {
-            awareness = 1f;
-            lastSeenTime = Time.time;
-            lastKnownPosition = target.position;
-            isInvestigating = false;
-        }
+        if (target == null || DevCheats.IsOn(DevCheat.Invisible)) return;
+        awareness = 1f;
+        lastSeenTime = Time.time;
+        lastKnownPosition = target.position;
+        isInvestigating = false;
+    }
 
-        // Cancel a swing in progress
+    // Cancels a swing in progress and staggers
+    void Interrupt(float duration)
+    {
         if (attackCoroutine != null)
         {
             StopCoroutine(attackCoroutine);
@@ -801,12 +831,28 @@ public class MonsterChase : MonoBehaviour
             animator.ResetTrigger("Attack");
         }
 
-        if (staggerCoroutine != null) StopCoroutine(staggerCoroutine);
-        staggerCoroutine = StartCoroutine(StaggerRoutine());
+        // Before the stagger, so it stands still first and then retreats
         if (staysInDark != null && staysInDark.PlayerLit) StartRetreat();
+
+        if (staggerCoroutine != null) StopCoroutine(staggerCoroutine);
+        staggerCoroutine = StartCoroutine(StaggerRoutine(duration));
     }
 
-    IEnumerator StaggerRoutine()
+    // agent.Move keeps it on the NavMesh, so it can't go through walls
+    IEnumerator Knockback(Vector3 offset)
+    {
+        float t = 0f;
+        while (t < 1f)
+        {
+            float next = Mathf.Min(1f, t + Time.deltaTime / knockbackTime);
+            if (agent.enabled && agent.isOnNavMesh) agent.Move(offset * (next - t));
+            t = next;
+            yield return null;
+        }
+        knockbackCoroutine = null;
+    }
+
+    IEnumerator StaggerRoutine(float duration)
     {
         isStaggered = true;
         agent.isStopped = true;
@@ -815,7 +861,7 @@ public class MonsterChase : MonoBehaviour
         string hitState = hitStates[Random.Range(0, hitStates.Length)];
         animator.CrossFade(hitState, 0.1f, 0, 0f);
 
-        yield return new WaitForSeconds(staggerDuration);
+        yield return new WaitForSeconds(duration);
         if (target != null && (playerHealth == null || !playerHealth.IsDead))
         {
             lastSeenTime = Time.time;
