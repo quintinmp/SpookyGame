@@ -1305,9 +1305,17 @@ PrefabInstance:
       value: 513
       objectReference: {fileID: 0}
     - target: {fileID: -4396642182433536433, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: abf6666e5016f594b9dbdcd7f8261217, type: 2}
+    - target: {fileID: -4396642182433536433, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: f07583ea300ea4345bb4dd2b34ba4696, type: 2}
+    - target: {fileID: -4396642182433536433, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 95e89cf00b9719e4cb0ef153659f7b00, type: 2}
     - target: {fileID: -4396642182433536433, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
@@ -1316,6 +1324,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[4]'
       value: 
       objectReference: {fileID: 2100000, guid: 731c9203546a9a8488b43cbe56a7ee4c, type: 2}
+    - target: {fileID: -4396642182433536433, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3df80e1396a21c0459318cf46b254888, type: 2}
     - target: {fileID: 919132149155446097, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
       propertyPath: m_Name
       value: Raccoon
@@ -1544,6 +1556,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 329
   trackAfterLostTime: 1.5
+  senseRange: 1.5
   attackRange: 1.8
   attackCooldown: 2
   attackDuration: 1
@@ -1552,6 +1565,7 @@ MonoBehaviour:
   hitRange: 2.2
   hitAngle: 60
   damage: 34
+  weaponHitbox: {fileID: 0}
   voiceSource: {fileID: 0}
   spottedSting: {fileID: 0}
   stingCooldown: 8
@@ -1586,6 +1600,12 @@ MonoBehaviour:
   bodyCollider: {fileID: 4423422972653327984}
   hitStates:
   - Hit1
+  shoveStunDuration: 1.2
+  shoveImmuneTime: 2
+  knockbackTime: 0.15
+  startDormant: 0
+  flashlightWakeRange: 8
+  flashlightWakeTime: 1
   deathStates:
   - die
   showHitDebug: 0

@@ -1,5 +1,51 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &645089678954745103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5352784887061050691}
+  - component: {fileID: 1059156341997495288}
+  m_Layer: 9
+  m_Name: Hitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5352784887061050691
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645089678954745103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.00003, y: 0.00033, z: 0.00045}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 659673582512392919}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1059156341997495288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645089678954745103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7f12b614a079324981156d3feaac622, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponHitbox
+  radius: 0.3
+  showDebug: 1
 --- !u!1001 &5133031471427420442
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114,11 +160,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5628251922215029709, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5352784887061050691}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6136247580730755410, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
       insertIndex: -1
       addedObject: {fileID: 713091306075584251}
+    - targetCorrespondingSourceObject: {fileID: 6136247580730755410, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1432273689228485286}
+    - targetCorrespondingSourceObject: {fileID: 6136247580730755410, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3281364830697119009}
   m_SourcePrefab: {fileID: 100100000, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
 --- !u!4 &532265859302499635 stripped
 Transform:
@@ -149,10 +204,66 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MaceChain
   handle: {fileID: 532265859302499635}
   ball: {fileID: 659673582512392919}
-  gravity: 15
-  damping: 0.8
-  ballWeight: 8
+  gravity: 25
+  damping: 6
+  ballWeight: 32
   iterations: 30
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 9
+  ballRadius: 0.3
+  linkThickness: 0.02
+  groundDrag: 4
+--- !u!54 &1432273689228485286
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302776438459172936}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.5
+  m_AngularDamping: 0.5
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!136 &3281364830697119009
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1302776438459172936}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 2
+  m_Radius: 0.055558525
+  m_Height: 0.35706684
+  m_Direction: 1
+  m_Center: {x: 0.000000516779, y: 1.1005163, z: -0.024933055}
 --- !u!4 &1828378883044135666 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6801425020577829864, guid: 5a1bb13c2825a324486dfa139489bace, type: 3}
@@ -173,7 +284,7 @@ PrefabInstance:
     - target: {fileID: 3910392284224187263, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: 'items.Array.data[0]'
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 1432273689228485286}
     - target: {fileID: 4540144397688790816, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: m_Resource
       value: 
@@ -184,15 +295,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5309999199280851480, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.848444
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5309999199280851480, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5309999199280851480, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -71.20048
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5309999199280851480, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
       propertyPath: m_LocalRotation.w
@@ -222,6 +333,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9046008991370596842, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
+      propertyPath: deathClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 8fa1a4490f7a34a43a2d8cf2e3042e94, type: 3}
+    - target: {fileID: 9046008991370596842, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
+      propertyPath: swingClip
+      value: 
+      objectReference: {fileID: 8300000, guid: 4083a93467cba0249a6ad70dbf441faf, type: 3}
+    - target: {fileID: 9046008991370596842, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}
+      propertyPath: weaponHitbox
+      value: 
+      objectReference: {fileID: 1059156341997495288}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 8346297865267572711, guid: 5d2aec1325431f144a8ce3cf0275d9bc, type: 3}

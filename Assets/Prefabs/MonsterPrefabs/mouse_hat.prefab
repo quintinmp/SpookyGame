@@ -1,71 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &3421528616278876978
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 9149447344246756917}
-    m_Modifications:
-    - target: {fileID: 6284393787461206757, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_Size.z
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7061887587818262856, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_Name
-      value: DecalProjector_Blood
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.002
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.00315
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0.00613
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.04340073
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.8548744
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.00000058114523
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.51701653
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: -175.745
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 62.426003
-      objectReference: {fileID: 0}
-    - target: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: -2.5789795
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
---- !u!4 &6319936330551436506 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8705276375540975592, guid: cbb616c2ba541334981cf857e1b953da, type: 3}
-  m_PrefabInstance: {fileID: 3421528616278876978}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8751589873573786078
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -144,10 +78,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6319936330551436506}
+    m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
       insertIndex: -1
@@ -225,8 +156,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f199cdb7ac816a14988f47906d8db1b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Leftover
---- !u!4 &9149447344246756917 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bbb10c5886d1fba4e97a8100c33e5c5c, type: 3}
-  m_PrefabInstance: {fileID: 8751589873573786078}
-  m_PrefabAsset: {fileID: 0}

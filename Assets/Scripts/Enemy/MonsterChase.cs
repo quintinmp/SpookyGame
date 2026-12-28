@@ -637,7 +637,8 @@ public class MonsterChase : MonoBehaviour, IShoveable
     {
         if (target == null || playerHealth == null) return false;
 
-        bool hit = weaponHitbox != null ? weaponHitbox.Touches(target) : InHitArc();
+        bool armed = weaponHitbox != null && weaponHitbox.transform.IsChildOf(transform);
+        bool hit = armed ? weaponHitbox.Touches(target) : InHitArc();
         if (!hit) return false;
 
         if (voiceSource != null && impactClip != null)

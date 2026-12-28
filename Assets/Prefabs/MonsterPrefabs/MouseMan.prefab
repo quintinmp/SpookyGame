@@ -1822,15 +1822,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 155.63
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -24.77
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 102.16
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1968,6 +1968,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[3]'
       value: 
       objectReference: {fileID: 2100000, guid: 8f504643de2d51847856bf3f74f00e6e, type: 2}
+    - target: {fileID: 7280522623412726985, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3df80e1396a21c0459318cf46b254888, type: 2}
     - target: {fileID: 7280522623412726985, guid: e4cb557c1c48ef44884f72d4adc55b27, type: 3}
       propertyPath: 'm_Materials.Array.data[5]'
       value: 
@@ -2135,6 +2139,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 329
   trackAfterLostTime: 1.5
+  senseRange: 1.5
   attackRange: 1.8
   attackCooldown: 2
   attackDuration: 1.2
@@ -2143,6 +2148,7 @@ MonoBehaviour:
   hitRange: 4
   hitAngle: 60
   damage: 25
+  weaponHitbox: {fileID: 0}
   voiceSource: {fileID: 1833448870878480569}
   spottedSting: {fileID: 0}
   stingCooldown: 8
@@ -2180,6 +2186,12 @@ MonoBehaviour:
   - Hit2
   - Hit3
   - Hit4
+  shoveStunDuration: 1.2
+  shoveImmuneTime: 2
+  knockbackTime: 0.15
+  startDormant: 0
+  flashlightWakeRange: 8
+  flashlightWakeTime: 1
   deathStates:
   - die
   - die2

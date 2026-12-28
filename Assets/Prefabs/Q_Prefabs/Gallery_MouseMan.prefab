@@ -1484,6 +1484,7 @@ MonoBehaviour:
   randomSpeed: 2.5
   spin: 14
   spawnSpread: 0.1
+  gibScale: 0.5
 --- !u!114 &8303856188638051431
 MonoBehaviour:
   m_ObjectHideFlags: 0

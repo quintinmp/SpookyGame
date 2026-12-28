@@ -11,6 +11,19 @@ public class MaceChain : MonoBehaviour
     [SerializeField] float ballWeight = 8f;
     [SerializeField] int iterations = 30;
 
+    [Header("Collision")]
+    [Tooltip("Floor, walls and props. Not the player or enemies")]
+    [SerializeField] LayerMask collisionMask;
+    [Tooltip("In metres. Usually the same as the hitbox radius")]
+    [SerializeField] float ballRadius = 0.2f;
+    [SerializeField] float linkThickness = 0.02f;
+    [SerializeField] float groundDrag = 4f;
+
+    readonly Plane[] surfaces = new Plane[3];
+    readonly RaycastHit[] castHits = new RaycastHit[16];
+    int surfaceCount;
+    Transform owner;
+
     const float MaxStep = 1f / 120f;
 
     // links from handle to ball, with the ball last
@@ -24,9 +37,12 @@ public class MaceChain : MonoBehaviour
     float totalLength;
     Quaternion topFrame;
     Vector3 lastAnchor;
+    Rigidbody body;
+    float restTime;
 
     void Awake()
     {
+        body = GetComponent<Rigidbody>();
         foreach (var r in GetComponentsInChildren<MeshRenderer>())
         {
             Transform t = r.transform;
@@ -74,6 +90,9 @@ public class MaceChain : MonoBehaviour
         prev = new Vector3[p.Length];
         vel = new Vector3[p.Length];
         lengths = new float[parts.Count];
+
+        Animator ownerAnimator = GetComponentInParent<Animator>();
+        owner = ownerAnimator != null ? ownerAnimator.transform : transform;
     }
 
     void OnEnable()
@@ -103,6 +122,12 @@ public class MaceChain : MonoBehaviour
     // runs after the Animator has moved the hand
     void LateUpdate()
     {
+        if (body != null && !body.isKinematic && body.IsSleeping())
+        {
+            restTime += Time.deltaTime;
+            if (restTime > 1f) return;
+        }
+        else restTime = 0f;
         Vector3 anchor = handle.TransformPoint(restPoints[0]);
 
         // enemy was teleported
@@ -140,6 +165,8 @@ public class MaceChain : MonoBehaviour
             pos[i] += vel[i] * h;
         }
 
+        FindSurfaces(last);
+
         for (int n = 0; n < iterations; n++)
         {
             for (int i = 0; i < last; i++)
@@ -154,6 +181,7 @@ public class MaceChain : MonoBehaviour
                 pos[i] += fix * wA;
                 pos[i + 1] -= fix * wB;
             }
+            PushOut(last);
         }
 
         // last pass so the chain never visibly stretches
@@ -166,6 +194,72 @@ public class MaceChain : MonoBehaviour
 
         for (int i = 1; i <= last; i++)
             vel[i] = (pos[i] - prev[i]) / h * keep;
+
+        if (surfaceCount > 0) vel[last] *= Mathf.Exp(-groundDrag * h);
+    }
+
+    // Finds what the ball is about to run into, up to 3 surfaces for corners
+    void FindSurfaces(int last)
+    {
+        surfaceCount = 0;
+        Vector3 goal = pos[last];
+
+        while (surfaceCount < surfaces.Length)
+        {
+            Vector3 move = goal - prev[last];
+            float dist = move.magnitude;
+            if (dist < 0.00001f) return;
+            if (!BallCast(prev[last], move / dist, dist, out RaycastHit hit)) return;
+
+            var surface = new Plane(hit.normal, hit.point + hit.normal * ballRadius);
+            surfaces[surfaceCount++] = surface;
+
+            float depth = surface.GetDistanceToPoint(goal);
+            if (depth >= 0f) return;
+            goal -= surface.normal * depth;
+        }
+    }
+
+    // Slightly smaller than the ball, so it still finds surfaces it's resting on
+    bool BallCast(Vector3 from, Vector3 dir, float dist, out RaycastHit nearest)
+    {
+        nearest = default;
+        float skin = ballRadius * 0.1f;
+        int count = Physics.SphereCastNonAlloc(from, ballRadius - skin, dir, castHits,
+            dist + skin, collisionMask, QueryTriggerInteraction.Ignore);
+
+        float best = Mathf.Infinity;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit h = castHits[i];
+            if (h.distance <= 0f || h.distance >= best) continue;
+            if (h.transform.IsChildOf(transform)) continue;
+            if (owner != null && h.transform.IsChildOf(owner)) continue;
+            best = h.distance;
+            nearest = h;
+        }
+        return best < Mathf.Infinity;
+    }
+
+    void PushOut(int last)
+    {
+        for (int s = 0; s < surfaceCount; s++)
+        {
+            Plane surface = surfaces[s];
+            float depth = surface.GetDistanceToPoint(pos[last]);
+            if (depth < 0f) pos[last] -= surface.normal * depth;
+
+            // Keeps a slack chain above the floor too
+            bool isFloor = surface.normal.y > 0.6f
+                && surface.GetDistanceToPoint(pos[0]) + ballRadius > 0f;
+            if (!isFloor) continue;
+
+            for (int i = 1; i < last; i++)
+            {
+                float gap = surface.GetDistanceToPoint(pos[i]) + ballRadius - linkThickness;
+                if (gap < 0f) pos[i] -= surface.normal * gap;
+            }
+        }
     }
 
     void ApplyPose()
