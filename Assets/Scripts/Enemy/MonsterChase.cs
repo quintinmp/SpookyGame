@@ -31,6 +31,8 @@ public class MonsterChase : MonoBehaviour, IShoveable
     public float hitRange = 2.2f;
     public float hitAngle = 60f;           // half-angle each side of forward
     public int damage = 34;
+    [Tooltip("If set, the weapon itself has to touch the player. Empty = uses hitRange and hitAngle")]
+    public WeaponHitbox weaponHitbox;
 
     [Header("Audio")]
     public AudioSource voiceSource;
@@ -633,26 +635,30 @@ public class MonsterChase : MonoBehaviour, IShoveable
 
     bool CheckHit()
     {
-        if (target == null) return false;
+        if (target == null || playerHealth == null) return false;
 
-        Vector3 toPlayer = target.position - transform.position;
-        toPlayer.y = 0f;
-
-        bool inRange = toPlayer.magnitude <= hitRange;
-        bool inFront = Vector3.Angle(transform.forward, toPlayer) <= hitAngle;
-        bool hit = inRange && inFront && playerHealth != null;
-
-        // Green line = hit, red = miss (Scene view, or Game view with Gizmos on)
-        if (showHitDebug)
-            Debug.DrawLine(transform.position + Vector3.up, target.position + Vector3.up,
-                hit ? Color.green : Color.red, 1f);
-
+        bool hit = weaponHitbox != null ? weaponHitbox.Touches(target) : InHitArc();
         if (!hit) return false;
 
         if (voiceSource != null && impactClip != null)
             voiceSource.PlayOneShot(impactClip);
         playerHealth.TakeDamage(damage, transform.position);
         return true;
+    }
+
+    bool InHitArc()
+    {
+        Vector3 toPlayer = target.position - transform.position;
+        toPlayer.y = 0f;
+
+        bool hit = toPlayer.magnitude <= hitRange
+            && Vector3.Angle(transform.forward, toPlayer) <= hitAngle;
+
+        // Green line = hit, red = miss (Scene view, or Game view with Gizmos on)
+        if (showHitDebug)
+            Debug.DrawLine(transform.position + Vector3.up, target.position + Vector3.up,
+                hit ? Color.green : Color.red, 1f);
+        return hit;
     }
 
     void UpdateAnimator()
@@ -675,9 +681,9 @@ public class MonsterChase : MonoBehaviour, IShoveable
     // Always drawn: lights up the hit wedge only while the window is open
     void OnDrawGizmos()
     {
-        if (!showHitDebug || !hitActive) return;
+        if (!showHitDebug || !hitActive || weaponHitbox != null) return;
         Gizmos.color = Color.magenta;
-        DrawHitWedge(0.15f);
+        if (weaponHitbox == null) DrawHitWedge(0.1f);
     }
 
     // Drawn when selected: sight, attack trigger range, hit area
