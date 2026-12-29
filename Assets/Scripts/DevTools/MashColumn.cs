@@ -26,12 +26,20 @@ public class MashColumn : MonoBehaviour
     [SerializeField] private Block incoming;
     [SerializeField] private MashButton[] buttons;
 
-    public bool Lit => _active >= 0;
-    public bool Dropping => _next >= 0;
+    [Header("Skull")]
+    [SerializeField] private Color skullColor = Color.black;
+    [SerializeField] private Sprite skullSprite;
+
+
+
+    public bool Lit => _active != None;
+    public bool Dropping => _next != None;
+    public bool OnSkull => _active == Skull;
 
     private InputAction[] _actions;
     private int _active = -1, _next = -1, _previous = -1;   // indexes into buttons, -1 = none
     private float _drop, _grace;
+    private const int None = -1, Skull = -2;
 
     private void OnEnable() => InputDeviceWatcher.Instance.Changed += Refresh;
 
@@ -53,13 +61,14 @@ public class MashColumn : MonoBehaviour
         Refresh();
     }
 
-    public void StartDrop()
+    public void StartDrop(bool skull = false)
     {
         if (Dropping) return;
 
-        // any button except the active one
-        _next = Lit ? (_active + Random.Range(1, buttons.Length)) % buttons.Length
-                    : Random.Range(0, buttons.Length);
+        if (skull) _next = Skull;
+        else if (_active >= 0) _next = (_active + Random.Range(1, buttons.Length)) % buttons.Length;   // never the same twice
+        else _next = Random.Range(0, buttons.Length);
+
         _drop = 0f;
         PlaceIncoming(0f);
         Refresh();
@@ -92,15 +101,16 @@ public class MashColumn : MonoBehaviour
         Refresh();
     }
 
-    public void ReadPresses(ref int correct, ref int wrong)
+    public void ReadPresses(ref int correct, ref int wrong, ref int skullHits)
     {
         for (int i = 0; i < _actions.Length; i++)
         {
             if (!_actions[i].WasPressedThisFrame()) continue;
 
             if (i == _active) correct++;
-            else if (i == _next) { }                      // early on the incoming button: no penalty
             else if (i == _previous && _grace > 0f) { }   // leftover mashing after a switch
+            else if (OnSkull) skullHits++;                // hands off until the next button lands
+            else if (i == _next) { }                      // early on the incoming button: no penalty
             else wrong++;
         }
     }
@@ -119,12 +129,20 @@ public class MashColumn : MonoBehaviour
 
     private void Paint(Block block, int index)
     {
-        block.fill.gameObject.SetActive(index >= 0);
-        if (index < 0) return;
+        block.fill.gameObject.SetActive(index != None);
+        if (index == None) return;
 
-        MashButton b = buttons[index];
-        block.fill.color = b.color;
-        block.button.sprite = b.sprite != null ? b.sprite : InputDeviceWatcher.Instance.GetSprite("Mash/" + b.action);
+        if (index == Skull)
+        {
+            block.fill.color = skullColor;
+            block.button.sprite = skullSprite;
+        }
+        else
+        {
+            MashButton b = buttons[index];
+            block.fill.color = b.color;
+            block.button.sprite = b.sprite != null ? b.sprite : InputDeviceWatcher.Instance.GetSprite("Mash/" + b.action);
+        }
         block.button.enabled = block.button.sprite != null;
     }
 }
