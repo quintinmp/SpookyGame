@@ -1,8 +1,16 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+
+[Serializable]
+public class DialogueLine
+{
+    public DialogueSpeaker speaker;   // empty = the main speaker
+    [TextArea] public string text;
+}
 
 public class DialogueBox : MonoBehaviour
 {
@@ -14,29 +22,41 @@ public class DialogueBox : MonoBehaviour
     [SerializeField] private GameObject choiceGroup;     // Yes + image, No + image
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private float lettersPerSecond = 40f;
+
+    [Header("Camera")]
     [SerializeField] private StarterAssets.FirstPersonController controller;
     [SerializeField] private float turnDuration = 0.5f;
+
+    [Header("Voice")]
+    [SerializeField] private AudioSource voiceSource;   // looping babble clip
+    [SerializeField] private float voiceVolume = 0.8f;
+    [SerializeField] private float voiceFade = 0.05f;   // very short, just stops clicks
 
     private InputActionMap _map;
     private InputAction _continue, _yes, _no;
     private Coroutine _turn;
+    private bool _typing;
+    private AudioClip _defaultVoice;
+    private DialogueSpeaker _speaker;
+    private readonly List<NPCAnimator> _npcs = new List<NPCAnimator>();   // everyone in this conversation
 
     public bool IsOpen { get; private set; }
 
     private void Awake()
     {
         Instance = this;
+        if (voiceSource != null) _defaultVoice = voiceSource.clip;
         HidePrompts();
         panel.SetActive(false);
     }
 
-    // Lines play in order, then the question. No question = just talking.
-    public void Show(Transform lookAt, string[] lines, string question = null, Action onYes = null, Action onNo = null)
+    // Lines play in order, then the main speaker asks the question. No question = just talking.
+    public void Show(DialogueSpeaker main, DialogueLine[] lines, string question = null, Action onYes = null, Action onNo = null)
     {
-        if (!IsOpen) StartCoroutine(Run(lookAt, lines, question, onYes, onNo));
+        if (!IsOpen) StartCoroutine(Run(main, lines, question, onYes, onNo));
     }
 
-    private IEnumerator Run(Transform lookAt, string[] lines, string question, Action onYes, Action onNo)
+    private IEnumerator Run(DialogueSpeaker main, DialogueLine[] lines, string question, Action onYes, Action onNo)
     {
         IsOpen = true;
 
@@ -51,13 +71,16 @@ public class DialogueBox : MonoBehaviour
         playerInput.DeactivateInput();   // gameplay off
         _map.Enable();
         panel.SetActive(true);
-
+        HUDState.Hidden = true;
         controller.LookLocked = true;
-        LookAt(lookAt);
 
-        foreach (string line in lines)
+        AddNpc(main);
+        foreach (DialogueLine line in lines) AddNpc(line.speaker);
+
+        foreach (DialogueLine line in lines)
         {
-            yield return TypeOut(line);
+            SetSpeaker(line.speaker != null ? line.speaker : main);
+            yield return TypeOut(line.text);
             continueGroup.SetActive(true);
             while (!_continue.WasPressedThisFrame()) yield return null;
         }
@@ -65,6 +88,7 @@ public class DialogueBox : MonoBehaviour
         Action result = null;
         if (!string.IsNullOrEmpty(question))
         {
+            SetSpeaker(main);
             yield return TypeOut(question);
             choiceGroup.SetActive(true);
             while (!_yes.WasPressedThisFrame() && !_no.WasPressedThisFrame()) yield return null;
@@ -78,6 +102,10 @@ public class DialogueBox : MonoBehaviour
 
         if (_turn != null) { StopCoroutine(_turn); _turn = null; }
         controller.LookLocked = false;
+        HUDState.Hidden = false;
+        foreach (NPCAnimator npc in _npcs) npc.EndDialogue();
+        _npcs.Clear();
+        _speaker = null;
 
         playerInput.ActivateInput();
         IsOpen = false;
@@ -94,6 +122,7 @@ public class DialogueBox : MonoBehaviour
         int total = label.textInfo.characterCount;
         yield return null;   // the last press doesn't skip this line
 
+        SetTyping(true);
         float shown = 0f;
         while (shown < total && !_continue.WasPressedThisFrame())
         {
@@ -101,6 +130,7 @@ public class DialogueBox : MonoBehaviour
             label.maxVisibleCharacters = Mathf.FloorToInt(shown);
             yield return null;
         }
+        SetTyping(false);
 
         label.maxVisibleCharacters = int.MaxValue;
         yield return null;   // the skip press doesn't also continue
@@ -111,6 +141,31 @@ public class DialogueBox : MonoBehaviour
         continueGroup.SetActive(false);
         choiceGroup.SetActive(false);
     }
+
+    // ---------- Speakers ----------
+
+    private void AddNpc(DialogueSpeaker speaker)
+    {
+        if (speaker == null || speaker.Npc == null || _npcs.Contains(speaker.Npc)) return;
+        _npcs.Add(speaker.Npc);
+        speaker.Npc.BeginDialogue();
+    }
+
+    private void SetSpeaker(DialogueSpeaker speaker)
+    {
+        if (speaker == null || speaker == _speaker) return;
+        _speaker = speaker;
+        LookAt(speaker.LookTarget);
+        StartVoice(speaker);
+    }
+
+    private void SetTyping(bool on)
+    {
+        _typing = on;
+        if (_speaker != null && _speaker.Npc != null) _speaker.Npc.Talking = on;
+    }
+
+    // ---------- Camera ----------
 
     private void LookAt(Transform target)
     {
@@ -137,5 +192,30 @@ public class DialogueBox : MonoBehaviour
             yield return null;
         }
         _turn = null;
+    }
+
+    // ---------- Voice ----------
+
+    private void StartVoice(DialogueSpeaker speaker)
+    {
+        if (voiceSource == null) return;
+        voiceSource.Stop();
+        voiceSource.clip = speaker.Voice != null ? speaker.Voice : _defaultVoice;
+        if (voiceSource.clip == null) return;
+
+        voiceSource.pitch = speaker.VoicePitch;
+        voiceSource.volume = 0f;
+        voiceSource.Play();
+        voiceSource.time = UnityEngine.Random.Range(0f, voiceSource.clip.length * 0.99f);
+    }
+
+    private void Update()
+    {
+        if (voiceSource == null || !voiceSource.isPlaying) return;
+
+        float target = _typing ? voiceVolume : 0f;
+        voiceSource.volume = Mathf.MoveTowards(voiceSource.volume, target, voiceVolume * Time.deltaTime / voiceFade);
+
+        if (!IsOpen && voiceSource.volume <= 0f) voiceSource.Stop();
     }
 }

@@ -19,6 +19,12 @@ public class ShootingGallery : MonoBehaviour
         public List<MoverSpawn> movers = new List<MoverSpawn>();
         [Tooltip("Seconds after GO that movers spawn across. 0 = round time minus 4s.")]
         public float moverWindow = 0f;
+        [TextArea] public string[] introLines;
+        [TextArea] public string[] winLines;
+        [TextArea] public string[] loseLines;
+        public DialogueLine[] intro;
+        public DialogueLine[] win;
+        public DialogueLine[] lose;
     }
     public enum LaneChoice { Front, Back, Random }
 
@@ -100,6 +106,10 @@ public class ShootingGallery : MonoBehaviour
     [SerializeField] private float musicVolume = 0.6f;
     [SerializeField] private float musicFadeOut = 0.5f;
 
+    [Header("Host")]
+    [SerializeField] private GalleryHost host;
+    [SerializeField, TextArea] private string retryQuestion = "Try again?";   // after a loss, empty = no question
+
     [SerializeField] private UnityEvent onRoundStarted;
     [SerializeField] private UnityEvent onRoundEnded;
 
@@ -129,6 +139,8 @@ public class ShootingGallery : MonoBehaviour
     public bool CanPlay => rounds.Count > 0 && (!IsFinished || replayFinalRound);
     private int PlayIndex => Mathf.Min(CurrentRound, rounds.Count - 1);
     public int StageNumber => PlayIndex + 1;
+    public GalleryHost Host => host;
+    public DialogueLine[] Intro => rounds[PlayIndex].intro;
 
     private void Awake()
     {
@@ -321,17 +333,29 @@ public class ShootingGallery : MonoBehaviour
             yield return TurnToward(lookPoint, turnDuration);
             yield return DropPrizes(round.tokenReward);
             yield return new WaitForSeconds(settleTime);
-            _controller.LookLocked = false;
+            if (host != null) yield return TurnToward(host.HeadHome, turnDuration);   // back to where he pops up
         }
+
+        if (host != null) yield return host.Rise(beat ? NPCAnimator.Pose.Celebrate : NPCAnimator.Pose.Lose);
+
         RestoreUnusedTargets();
         _gun.FiringLocked = false;
         _weapons.ReleaseForcedGun();
         HUDState.Hidden = false;
         if (FlashlightToggle.Instance != null) FlashlightToggle.Instance.ReleaseForceOff();
+        _controller.LookLocked = false;
         _controller.MovementLocked = false;
         onRoundEnded?.Invoke();
 
         _running = false;
+
+        // same frame, so the player never gets control in between
+        if (beat && round.win.Length > 0)
+            DialogueBox.Instance.Show(host.Speaker, round.win);
+        else if (!beat && (round.lose.Length > 0 || !string.IsNullOrEmpty(retryQuestion)))
+            DialogueBox.Instance.Show(host.Speaker, round.lose, retryQuestion, TryStartRound);
+        else
+            host.Npc.EndDialogue();   // nothing to say, drop the win/lose pose
     }
 
     private void OnTargetBroken(Breakable b)

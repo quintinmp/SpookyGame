@@ -8,6 +8,8 @@ public class GalleryHost : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip openClip;
     [SerializeField] private AudioClip closeClip;
+    [SerializeField] private DialogueSpeaker speaker;
+
 
     [Header("Hellfire Loop")]
     [SerializeField] private AudioSource loopSource;     // its own source, not the one for open/close
@@ -32,23 +34,29 @@ public class GalleryHost : MonoBehaviour
     private float _height;   // current offset from home
     private Coroutine _move;
     private Coroutine _loopFade;
+    private Vector3 _headHome;
 
     private void Awake()
     {
         _home = model.position;
         hatchLight.enabled = false;
+        _headHome = speaker.LookTarget.position;
     }
 
-    // Hook to the gallery's onRoundStarted
     public void Drop() => Play(DropRoutine());
 
-    // Hook to the gallery's onRoundEnded
-    public void Rise() => Play(RiseRoutine());
+    // The gallery waits on this. He's already in the pose when he pops up.
+    public Coroutine Rise(NPCAnimator.Pose pose)
+    {
+        Npc.Hold(pose);
+        return Play(RiseRoutine());
+    }
 
-    private void Play(IEnumerator routine)
+    private Coroutine Play(IEnumerator routine)
     {
         if (_move != null) StopCoroutine(_move);
         _move = StartCoroutine(routine);
+        return _move;
     }
 
     private IEnumerator DropRoutine()
@@ -131,4 +139,8 @@ public class GalleryHost : MonoBehaviour
         if (!open) loopSource.Stop();
         _loopFade = null;
     }
+
+    public Vector3 HeadHome => _headHome;   // where his head is when he's up
+    public DialogueSpeaker Speaker => speaker;
+    public NPCAnimator Npc => speaker.Npc;
 }

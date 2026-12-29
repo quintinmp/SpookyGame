@@ -7042,6 +7042,7 @@ MonoBehaviour:
   audioSource: {fileID: 1060898677}
   openClip: {fileID: 8300000, guid: 39af40f3a99c2a14bb0c18755e70401e, type: 3}
   closeClip: {fileID: 8300000, guid: 8eaaaaf74b8b741438066a4f1f6f5c92, type: 3}
+  speaker: {fileID: 1679921541}
   loopSource: {fileID: 921987292}
   loopVolume: 1
   loopFadeIn: 0
@@ -13170,6 +13171,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8909594376314304669, guid: 6448adbd5c331c64aaa16dc9b8d4e3e8, type: 3}
   m_PrefabInstance: {fileID: 493584138}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &690249610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 690249611}
+  m_Layer: 0
+  m_Name: LookTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &690249611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 690249610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0.00774}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1126348836}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &691067793 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8909594376314304669, guid: 6448adbd5c331c64aaa16dc9b8d4e3e8, type: 3}
@@ -18770,10 +18802,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GalleryCounter
   gallery: {fileID: 1471913326}
   prompt: Play
-  lines:
-  - Welcome to Rocky's Shoot Em' Up!
-  question: Want to play?
-  lookTarget: {fileID: 364700388}
+  question: Wanna' play?
 --- !u!65 &993824481
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -18967,11 +18996,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.35699463
+      value: 0.209
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -24.601
+      value: -24.575
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalPosition.z
@@ -18979,31 +19008,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7208298
+      value: 0.70995045
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.076369315
+      value: 0.14091028
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.68417716
+      value: 0.67385054
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.08046056
+      value: -0.14845918
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 12.721
+      value: 23.588
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 86.936
+      value: 86.738
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -0.675
+      value: -1.306
       objectReference: {fileID: 0}
     - target: {fileID: -4396642182433536433, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -19029,6 +19058,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c48de895a3e1dfa438a3c720be7af9db, type: 2}
+    - target: {fileID: -150009337949190703, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1a109eca79c72b648bf81b669dd4ccd8, type: 2}
     - target: {fileID: 919132149155446097, guid: a2fb66c12803b6a4b81f721e9d4f6ad8, type: 3}
       propertyPath: m_Name
       value: Sitting
@@ -19588,6 +19621,18 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c48de895a3e1dfa438a3c720be7af9db, type: 2}
+    - target: {fileID: -2239965893361130109, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.035
+      objectReference: {fileID: 0}
+    - target: {fileID: -2239965893361130109, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0808
+      objectReference: {fileID: 0}
+    - target: {fileID: -2239965893361130109, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.054
+      objectReference: {fileID: 0}
     - target: {fileID: -150009337949190703, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -19608,13 +19653,23 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 353e26c101f7e7048acfc6e3d14980bc, type: 2}
+    - target: {fileID: 8699652204047898494, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7876023681238672744, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 690249611}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1267667318}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1267667321}
   m_SourcePrefab: {fileID: 100100000, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
 --- !u!1001 &1042379684
 PrefabInstance:
@@ -21503,6 +21558,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1698712492}
   m_LocalEulerAnglesHint: {x: 239.41699, y: 86.767, z: -1.3640137}
+--- !u!4 &1126348836 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7876023681238672744, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
+  m_PrefabInstance: {fileID: 1041740912}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1126825409
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24108,6 +24168,22 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6fc6d53cdf8623b419149035a8083430, type: 3}
   m_PrefabInstance: {fileID: 1041740912}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1267667321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1267667317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37e1c310b083f9d4c93b9724fd5e5e84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSpeaker
+  lookTarget: {fileID: 690249611}
+  npc: {fileID: 0}
+  voice: {fileID: 8300000, guid: 0b1048841e72c0340a83bd268f177282, type: 3}
+  voicePitch: 1
 --- !u!1001 &1269748863
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25036,6 +25112,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1679921536}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1679921540}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1679921541}
   m_SourcePrefab: {fileID: 100100000, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
 --- !u!1001 &1335508804
 PrefabInstance:
@@ -27949,6 +28031,20 @@ MonoBehaviour:
       lane: 2
       speedRange: {x: 1.4, y: 1.8}
     moverWindow: 0
+    introLines: []
+    winLines: []
+    loseLines: []
+    intro:
+    - speaker: {fileID: 1679921541}
+      text: Welcome to Rocky's Shoot Em' Up!
+    - speaker: {fileID: 1679921541}
+      text: Say, you look like a straight shooter, whadda' do you say?
+    win:
+    - speaker: {fileID: 1679921541}
+      text: You won! I knew you got it kid!
+    lose:
+    - speaker: {fileID: 1679921541}
+      text: Hmmm maybe I was wrong about you...
   - label: Round 2
     roundTime: 25
     beatPercent: 14
@@ -27979,6 +28075,15 @@ MonoBehaviour:
       lane: 2
       speedRange: {x: 1.6, y: 2.4}
     moverWindow: 0
+    introLines:
+    - Welcome back, would you like to try a more difficult round?
+    winLines:
+    - Win again, I think you might be able to go all the way!
+    loseLines:
+    - Oof, maybe that first one was a fluke?
+    intro: []
+    win: []
+    lose: []
   - label: Round 3
     roundTime: 20
     beatPercent: 16
@@ -28009,6 +28114,17 @@ MonoBehaviour:
       lane: 2
       speedRange: {x: 2.2, y: 3.6}
     moverWindow: 0
+    introLines:
+    - Hah, I know a shooter when I see one! Welcome back.
+    - Ready to complete the gallery? This one's hard I tell yah!
+    winLines:
+    - But it wasn't nothing to a real shooter! You win the final tokens! You can
+      keep playing if you want, there's nothin' to win, except a higher score!
+    loseLines:
+    - Dang, well, I got all the time in the world, my shift's not over for 728 years!
+    intro: []
+    win: []
+    lose: []
   replayFinalRound: 1
   frontLane:
     pointA: {fileID: 1783669526}
@@ -28085,6 +28201,8 @@ MonoBehaviour:
   sfxVolume: 0.6
   musicVolume: 0.2
   musicFadeOut: 0.5
+  host: {fileID: 415393586}
+  retryQuestion: Wanna' try again big shot?
   onRoundStarted:
     m_PersistentCalls:
       m_Calls:
@@ -28102,19 +28220,7 @@ MonoBehaviour:
         m_CallState: 2
   onRoundEnded:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 415393586}
-        m_TargetAssemblyTypeName: GalleryHost, Assembly-CSharp
-        m_MethodName: Rise
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!4 &1471913327
 Transform:
   m_ObjectHideFlags: 0
@@ -45810,6 +45916,43 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 30842af67dc1bc2458b448b99400de2b, type: 3}
   m_PrefabInstance: {fileID: 1331518784}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1679921540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679921533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af1f6b8aef1359e4f99dcfaffbda5e88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCAnimator
+  idleState: Idle
+  waveState: Wave
+  talkState: Talk
+  celebrateState: Celebrate
+  loseState: Lose
+  blendTime: 0.2
+  headLookOff: 04000000
+  waveRange: 12
+  closeRange: 3
+--- !u!114 &1679921541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679921533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37e1c310b083f9d4c93b9724fd5e5e84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSpeaker
+  lookTarget: {fileID: 364700388}
+  npc: {fileID: 1679921540}
+  voice: {fileID: 8300000, guid: 902453b8f532b654d963158d26ea99c4, type: 3}
+  voicePitch: 1
 --- !u!4 &1682385768 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8909594376314304669, guid: 6448adbd5c331c64aaa16dc9b8d4e3e8, type: 3}

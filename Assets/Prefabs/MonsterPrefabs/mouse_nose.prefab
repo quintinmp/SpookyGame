@@ -170,7 +170,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24c191c5466077341a83019b1083d2ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThrowableNoise
-  noiseRadius: 16
+  noiseRadius: 0
   minImpactSpeed: 3
   loudImpactSpeed: 14
   noiseCooldown: 0.4
