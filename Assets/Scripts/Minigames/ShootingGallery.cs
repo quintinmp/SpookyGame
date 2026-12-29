@@ -110,6 +110,7 @@ public class ShootingGallery : MonoBehaviour
     [SerializeField] private GalleryHost host;
     [SerializeField, TextArea] private string retryQuestion = "Try again?";   // after a loss, empty = no question
     [SerializeField] private GalleryHost[] extras;   // the other hatch guys, not the host
+    [SerializeField] private float hatchTime = 2f;   // after the fade in, before the countdown
 
     [SerializeField] private UnityEvent onRoundStarted;
     [SerializeField] private UnityEvent onRoundEnded;
@@ -258,7 +259,7 @@ public class ShootingGallery : MonoBehaviour
         yield return new WaitForSeconds(blackHold);
         if (fade != null) yield return fade.FadeIn(fadeDuration);
         // --- back in ---
-
+        yield return new WaitForSeconds(hatchTime);
         if (hud != null) hud.ShowStage(index + 1, needed, round.roundTime);
         PlaySfx(startClip);
         StartMusic();
