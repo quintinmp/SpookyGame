@@ -109,6 +109,7 @@ public class ShootingGallery : MonoBehaviour
     [Header("Host")]
     [SerializeField] private GalleryHost host;
     [SerializeField, TextArea] private string retryQuestion = "Try again?";   // after a loss, empty = no question
+    [SerializeField] private GalleryHost[] extras;   // the other hatch guys, not the host
 
     [SerializeField] private UnityEvent onRoundStarted;
     [SerializeField] private UnityEvent onRoundEnded;
@@ -248,6 +249,9 @@ public class ShootingGallery : MonoBehaviour
         if (FlashlightToggle.Instance != null) FlashlightToggle.Instance.ForceOff();
         onRoundStarted?.Invoke();
 
+        foreach (GalleryHost e in extras)
+            if (e.IsUp) e.Drop();
+
         yield return new WaitUntil(() => _weapons.IsEquipped && _weapons.Current == _gun);
         _gun.BeginGallery();
 
@@ -336,7 +340,11 @@ public class ShootingGallery : MonoBehaviour
             if (host != null) yield return TurnToward(host.HeadHome, turnDuration);   // back to where he pops up
         }
 
-        if (host != null) yield return host.Rise(beat ? NPCAnimator.Pose.Celebrate : NPCAnimator.Pose.Lose);
+        var rising = new List<Coroutine>();
+        foreach (GalleryHost e in extras)
+            if (!e.IsUp && CurrentRound >= e.ShowAfterStage) rising.Add(e.Rise());
+        if (host != null) rising.Add(host.Rise(beat ? NPCAnimator.Pose.Celebrate : NPCAnimator.Pose.Lose));
+        foreach (Coroutine c in rising) yield return c;   // dialogue waits for everyone
 
         RestoreUnusedTargets();
         _gun.FiringLocked = false;
@@ -427,7 +435,13 @@ public class ShootingGallery : MonoBehaviour
             yield return new WaitForSeconds(dropInterval);
         }
     }
-    private void Start() => UpdatePrizeState(true);   // lights match leftover coins on scene load
+    private void Start()
+    {
+        UpdatePrizeState(true);   // lights match leftover coins on scene load
+
+        foreach (GalleryHost e in extras)
+            if (CurrentRound < e.ShowAfterStage) e.StartDown();
+    }
 
     private void OnPrizeRemoved(GalleryPrize p)
     {

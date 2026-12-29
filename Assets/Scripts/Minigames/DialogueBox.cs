@@ -38,7 +38,7 @@ public class DialogueBox : MonoBehaviour
     private bool _typing;
     private AudioClip _defaultVoice;
     private DialogueSpeaker _speaker;
-    private readonly List<NPCAnimator> _npcs = new List<NPCAnimator>();   // everyone in this conversation
+    private readonly List<DialogueSpeaker> _cast = new List<DialogueSpeaker>();   // everyone in this conversation
 
     public bool IsOpen { get; private set; }
 
@@ -74,8 +74,9 @@ public class DialogueBox : MonoBehaviour
         HUDState.Hidden = true;
         controller.LookLocked = true;
 
-        AddNpc(main);
-        foreach (DialogueLine line in lines) AddNpc(line.speaker);
+        AddToCast(main);
+        foreach (DialogueLine line in lines) AddToCast(line.speaker);
+        foreach (DialogueSpeaker s in main.Audience) AddToCast(s);
 
         foreach (DialogueLine line in lines)
         {
@@ -103,8 +104,12 @@ public class DialogueBox : MonoBehaviour
         if (_turn != null) { StopCoroutine(_turn); _turn = null; }
         controller.LookLocked = false;
         HUDState.Hidden = false;
-        foreach (NPCAnimator npc in _npcs) npc.EndDialogue();
-        _npcs.Clear();
+        foreach (DialogueSpeaker s in _cast)
+        {
+            s.LookAt(null);
+            if (s.Npc != null) s.Npc.EndDialogue();
+        }
+        _cast.Clear();
         _speaker = null;
 
         playerInput.ActivateInput();
@@ -144,11 +149,11 @@ public class DialogueBox : MonoBehaviour
 
     // ---------- Speakers ----------
 
-    private void AddNpc(DialogueSpeaker speaker)
+    private void AddToCast(DialogueSpeaker speaker)
     {
-        if (speaker == null || speaker.Npc == null || _npcs.Contains(speaker.Npc)) return;
-        _npcs.Add(speaker.Npc);
-        speaker.Npc.BeginDialogue();
+        if (speaker == null || !speaker.isActiveAndEnabled || _cast.Contains(speaker)) return;
+        _cast.Add(speaker);
+        if (speaker.Npc != null) speaker.Npc.BeginDialogue();
     }
 
     private void SetSpeaker(DialogueSpeaker speaker)
@@ -157,6 +162,10 @@ public class DialogueBox : MonoBehaviour
         _speaker = speaker;
         LookAt(speaker.LookTarget);
         StartVoice(speaker);
+
+        // the talker looks at the player, everyone else looks at the talker
+        foreach (DialogueSpeaker s in _cast)
+            s.LookAt(s == speaker ? null : speaker.LookTarget);
     }
 
     private void SetTyping(bool on)

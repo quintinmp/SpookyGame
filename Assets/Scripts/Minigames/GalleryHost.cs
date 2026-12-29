@@ -9,6 +9,7 @@ public class GalleryHost : MonoBehaviour
     [SerializeField] private AudioClip openClip;
     [SerializeField] private AudioClip closeClip;
     [SerializeField] private DialogueSpeaker speaker;
+    [SerializeField] private int showAfterStage = 0;   // stages beaten before he shows up, 0 = always there
 
 
     [Header("Hellfire Loop")]
@@ -30,6 +31,10 @@ public class GalleryHost : MonoBehaviour
     [SerializeField] private float openPause = 0.3f;   // hatch open, before he moves
     [SerializeField] private float closePause = 0.2f;  // he's done moving, before the hatch closes
 
+    [Header("Particles")]
+    [SerializeField] private ParticleSystem openBurst;    // optional
+    [SerializeField] private ParticleSystem closeBurst;   // optional
+
     private Vector3 _home;
     private float _height;   // current offset from home
     private Coroutine _move;
@@ -43,12 +48,18 @@ public class GalleryHost : MonoBehaviour
         _headHome = speaker.LookTarget.position;
     }
 
-    public void Drop() => Play(DropRoutine());
-
     // The gallery waits on this. He's already in the pose when he pops up.
-    public Coroutine Rise(NPCAnimator.Pose pose)
+    public void Drop()
     {
-        Npc.Hold(pose);
+        IsUp = false;
+        Play(DropRoutine());
+    }
+
+    // The gallery waits on this. With a pose, he's already in it when he pops up.
+    public Coroutine Rise(NPCAnimator.Pose? pose = null)
+    {
+        IsUp = true;
+        if (pose.HasValue && Npc != null) Npc.Hold(pose.Value);
         return Play(RiseRoutine());
     }
 
@@ -107,6 +118,12 @@ public class GalleryHost : MonoBehaviour
     private void SetHatch(bool open)
     {
         hatchLight.enabled = open;
+        ParticleSystem burst = open ? openBurst : closeBurst;
+        if (burst != null)
+        {
+            burst.Stop(true, ParticleSystemStopBehavior.StopEmitting);   // so it can fire again
+            burst.Play();
+        }
         AudioClip clip = open ? openClip : closeClip;
         if (clip != null) audioSource.PlayOneShot(clip);
 
@@ -139,8 +156,17 @@ public class GalleryHost : MonoBehaviour
         if (!open) loopSource.Stop();
         _loopFade = null;
     }
+    // Already down when the scene starts, no hatch
+    public void StartDown()
+    {
+        IsUp = false;
+        SetHeight(-dropDistance);
+    }
 
     public Vector3 HeadHome => _headHome;   // where his head is when he's up
     public DialogueSpeaker Speaker => speaker;
     public NPCAnimator Npc => speaker.Npc;
+    public int ShowAfterStage => showAfterStage;
+    public bool IsUp { get; private set; } = true;
+
 }
