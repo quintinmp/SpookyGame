@@ -30,17 +30,7 @@ public class ItemPickup : MonoBehaviour, IInteractable
     // quiet = no popup or sound (the caller shows one combined message, e.g. the token bin)
     public void Collect(bool quiet)
     {
-        switch (itemType)
-        {
-            case ItemType.Pistol: PlayerInventory.Instance.GiveGun(amount); break;
-            case ItemType.Shotgun: PlayerInventory.Instance.GiveShotgun(amount); break;
-            case ItemType.Flashlight: PlayerInventory.Instance.GiveFlashlight(); break;
-            case ItemType.Ammo: PlayerInventory.Instance.AddPistolAmmo(amount); break;
-            case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
-            case ItemType.ShellAmmo: PlayerInventory.Instance.AddAmmo(AmmoType.Shells, amount); break;
-            case ItemType.Heal: PlayerInventory.Instance.AddHeals(amount); break;
-            case ItemType.Token: PlayerInventory.Instance.AddTokens(amount); break;
-        }
+        Give(itemType, amount, keyId);
 
         if (pid != null) pid.SetBool("pickup.taken", true);
 
@@ -54,6 +44,22 @@ public class ItemPickup : MonoBehaviour, IInteractable
         }
 
         Destroy(gameObject);
+    }
+
+    // Gives an item straight to the player. Used by pickups and dev buttons.
+    public static void Give(ItemType type, int amount, string keyId = "")
+    {
+        switch (type)
+        {
+            case ItemType.Pistol: PlayerInventory.Instance.GiveGun(amount); break;
+            case ItemType.Shotgun: PlayerInventory.Instance.GiveShotgun(amount); break;
+            case ItemType.Flashlight: PlayerInventory.Instance.GiveFlashlight(); break;
+            case ItemType.Ammo: PlayerInventory.Instance.AddPistolAmmo(amount); break;
+            case ItemType.Key: PlayerInventory.Instance.AddKey(keyId); break;
+            case ItemType.ShellAmmo: PlayerInventory.Instance.AddAmmo(AmmoType.Shells, amount); break;
+            case ItemType.Heal: PlayerInventory.Instance.AddHeals(amount); break;
+            case ItemType.Token: PlayerInventory.Instance.AddTokens(amount); break;
+        }
     }
 
     string PopupMessage()

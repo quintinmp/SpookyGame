@@ -64,7 +64,7 @@ class DevToolbarPopup : PopupWindowContent
     List<string> ids;
     string defaultID;
 
-    public override Vector2 GetWindowSize() => new Vector2(260, 230);
+    public override Vector2 GetWindowSize() => new Vector2(260, 250);
 
     public override void OnOpen()
     {

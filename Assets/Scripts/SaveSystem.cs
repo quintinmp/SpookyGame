@@ -98,6 +98,8 @@ public static class SaveSystem
         d.keys = new List<string>(inv.Keys);
         d.heals = inv.Heals;
         d.tokens = inv.Tokens;
+        GunShoot pistol = GunShoot.Suppressible;
+        d.suppressorShots = pistol != null ? pistol.SuppressorShotsLeft : 0;
 
         d.health = GetPlayerHealth().CurrentHealth;
         return d;
@@ -171,6 +173,10 @@ public static class SaveSystem
 
         PlayerInventory.Instance.RestoreState(d.hasGun, d.hasFlashlight, d.pistolAmmo, d.roundsInMag, d.keys,
                                               d.hasShotgun, d.shellAmmo, d.shotgunRounds, d.heals, d.tokens);
+        if (GunShoot.Suppressible != null)
+            GunShoot.Suppressible.RestoreSuppressor(d.suppressorShots);
+        else if (d.suppressorShots > 0)
+            Debug.LogWarning("[Save] Pistol wasn't ready, suppressor not restored");
         GetPlayerHealth().SetHealth(d.health);
     }
 

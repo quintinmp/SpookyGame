@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5300106573692272602}
   - component: {fileID: 8057405500582898826}
+  - component: {fileID: -856780928853644586}
   m_Layer: 0
   m_Name: DecalProjector_EnemySkin_Green
   m_TagString: Untagged
@@ -45,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.DecalProjector
   m_Material: {fileID: 2100000, guid: 32024578f6325c84880557a1e51e348d, type: 2}
-  m_DrawDistance: 1000
+  m_DrawDistance: 30
   m_FadeScale: 0.9
   m_StartAngleFade: 103.99538
   m_EndAngleFade: 142.2786
@@ -60,3 +61,15 @@ MonoBehaviour:
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
+--- !u!114 &-856780928853644586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2834601402104237216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f199cdb7ac816a14988f47906d8db1b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Leftover

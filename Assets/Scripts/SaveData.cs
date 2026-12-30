@@ -33,6 +33,7 @@ public class SaveData
     public int health;
     public int heals;
     public int tokens;
+    public int suppressorShots;   // 0 = none attached
 }
 
 [Serializable] public struct BoolEntry { public string key; public bool value; }

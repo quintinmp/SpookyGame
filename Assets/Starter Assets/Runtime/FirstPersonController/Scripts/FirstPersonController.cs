@@ -65,6 +65,13 @@ namespace StarterAssets
         public float MouseLookScale { get; set; } = 1f;
         public float GamepadLookScale { get; set; } = 1f;
 
+        [Tooltip("How far off the crosshair (degrees) something can be and still get picked")]
+        [SerializeField, Range(0f, 15f)] private float aimAssistAngle = 5f;
+        [Tooltip("Layers that block interacting")]
+        [SerializeField] private LayerMask sightBlockers = ~0;
+
+        private readonly Collider[] _nearby = new Collider[64];
+
         // cinemachine
         private float _cinemachineTargetPitch;
 
