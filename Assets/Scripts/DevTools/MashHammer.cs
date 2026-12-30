@@ -17,6 +17,8 @@ public class MashHammer : MonoBehaviour
     private Vector3 _bottom;
     private float _shown;   // 0 = bottom, 1 = top
     private bool _slamming;
+    public float HangTime => hangTime;
+    public float DropTime => dropTime;
 
     private void Awake() => _bottom = transform.position;
     private void OnEnable() => MashTest.RaceEnded += OnRaceEnded;

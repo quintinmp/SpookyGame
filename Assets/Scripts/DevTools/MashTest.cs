@@ -48,6 +48,10 @@ public class MashTest : MonoBehaviour
     [SerializeField] private float skullHold = 1.2f;
     [SerializeField] private float skullSlip = 0.06f;
 
+    [Header("UI")]
+    [SerializeField] private CanvasGroup ui;
+    private bool _running;
+
     private InputActionMap _map;
     private bool _swapping;
     private float _leftHold, _rightHold, _swapHold;
@@ -63,6 +67,7 @@ public class MashTest : MonoBehaviour
 
     private void OnEnable()
     {
+        Instance = this;
         _map = playerInput.actions.FindActionMap("Mash", true);
         playerInput.DeactivateInput();   // gameplay off, same as dialogue
         _map.Enable();
@@ -78,6 +83,7 @@ public class MashTest : MonoBehaviour
         _skullTimer = Random.Range(minSkullGap, maxSkullGap);
         powerUps.DropEnded += opponent.TryCatch;
         StartRace();
+        Opened?.Invoke();
     }
 
     private void OnDisable()
@@ -86,10 +92,12 @@ public class MashTest : MonoBehaviour
         powerUps.DropEnded -= opponent.TryCatch;
         if (playerInput != null) playerInput.ActivateInput();
         PlayerHeight = OpponentHeight = 0f;
+        Closed?.Invoke();
     }
 
     private void Update()
     {
+        if (!_running) return;
         if (_leftPresses + _rightPresses > 0) _time += Time.deltaTime;   // clock starts on the first press
 
         if (_swapping) TickSwap();
@@ -143,8 +151,15 @@ public class MashTest : MonoBehaviour
             int total = _leftPresses + _rightPresses;
             string result = _height >= 1f ? "WIN" : "LOSE";
             Debug.Log($"[Mash] {result} in {_time:F1}s, you {_height:P0}, him {opponent.Height:P0}, {total / _time:F1} per second, {_wrong} wrong, {_skullHits} skull hits");
-            RaceEnded?.Invoke(_height >= 1f);
-            StartRace();
+            bool playerWon = _height >= 1f;
+            _running = false;
+            ui.alpha = 0f;
+
+            // the winner's hammer rests at the bottom after its slam, the loser's stays where it was
+            PlayerHeight = playerWon ? 0f : _height;
+            OpponentHeight = playerWon ? opponent.Height : 0f;
+            RaceEnded?.Invoke(playerWon);
+            return;
         }
 
         PlayerHeight = _height;
@@ -217,13 +232,15 @@ public class MashTest : MonoBehaviour
         _skullsQueued += count;
     }
 
-    private void StartRace()
+    public void StartRace()
     {
         powerUps.Begin(_map);
         opponent.Begin();
         _boost = _grease = _skullWait = 0f;
         _skullsQueued = 0;
         ResetRun();
+        _running = true;
+        ui.alpha = 1f;
     }
 
     private bool SendSkull(MashColumn column, ref float hold)
@@ -236,4 +253,8 @@ public class MashTest : MonoBehaviour
     public static float PlayerHeight { get; private set; }
     public static float OpponentHeight { get; private set; }
     public static event System.Action<bool> RaceEnded;   // true = player won
+    public static MashTest Instance { get; private set; }
+    public static event System.Action Opened, Closed;
+
+
 }
