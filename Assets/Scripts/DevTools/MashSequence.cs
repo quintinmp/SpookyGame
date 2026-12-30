@@ -50,6 +50,9 @@ public class MashSequence : MonoBehaviour
     [SerializeField] private float slowDistance = 0.7f;
     [SerializeField, Range(0f, 0.9f)] private float slowRelease = 0.15f;
 
+    [Header("Lights")]
+    [SerializeField] private MashLights lights;
+
     public static bool Playing { get; private set; }   // the crosshair hides on this
     public bool IsRunning { get; private set; }
 
@@ -118,6 +121,7 @@ public class MashSequence : MonoBehaviour
         // --- back in ---
 
         yield return new WaitForSeconds(settleIn);
+        lights.GameOn();
         _mash.Prepare();
         hud.ShowStage(1, 0, 0f);
         for (int i = countdownSeconds; i > 0; i--)
@@ -161,6 +165,7 @@ public class MashSequence : MonoBehaviour
     // Puts everything back before a race, while the screen is black
     private void ResetStage()
     {
+        lights.ResetRungs();
         flyer.position = _flyerHome;
         headSwap.Restore();
         headAnimator.enabled = true;
@@ -173,6 +178,7 @@ public class MashSequence : MonoBehaviour
         _shake = Vector3.zero;
         Playing = false;
         HUDState.Hidden = false;
+        if (lights != null) lights.GameOff();
         if (_mash != null) _mash.gameObject.SetActive(false);
         if (_weapons != null) _weapons.ReleaseHolster();
         if (FlashlightToggle.Instance != null) FlashlightToggle.Instance.ReleaseForceOff();
@@ -219,6 +225,7 @@ public class MashSequence : MonoBehaviour
         for (float t = 0f; t < 1f; t += Time.deltaTime / flightTime)
         {
             flyer.position = _flyerHome + Vector3.up * (travel * (t + launchKick * t * (1f - t)));
+            lights.Reach(flyerTip.position.y);
             _pos = Curve(start, Vector3.zero, headPos, pass * flightTime, t);
 
             // lock onto the flyer, then ease into the head framing
@@ -232,6 +239,8 @@ public class MashSequence : MonoBehaviour
         }
 
         flyer.position = _flyerHome + Vector3.up * travel;
+
+        lights.Reach(float.MaxValue);   // anything left, in case the cube stops just under the top bar
         head.HeadBurst(-headView.forward);   // out the front, toward the camera
         headAnimator.enabled = false;
 
