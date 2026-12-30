@@ -184,6 +184,20 @@ public class WeaponEquip : MonoBehaviour
             Equip();
         }
     }
+    // Puts away whatever is out and locks switching
+    public void ForceHolster()
+    {
+        _prevEquipped = _equipped;
+        SwitchingLocked = true;
+        if (throwableHolder != null && throwableHolder.IsHolding) throwableHolder.Drop();
+        if (_equipped) Unequip();
+    }
+
+    public void ReleaseHolster()
+    {
+        SwitchingLocked = false;
+        if (_prevEquipped) Equip();
+    }
 
     // Unlocks switching and puts back whatever you had before
     public void ReleaseForcedGun()

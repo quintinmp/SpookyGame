@@ -67,7 +67,6 @@ public class MashTest : MonoBehaviour
 
     private void OnEnable()
     {
-        Instance = this;
         _map = playerInput.actions.FindActionMap("Mash", true);
         playerInput.DeactivateInput();   // gameplay off, same as dialogue
         _map.Enable();
@@ -82,8 +81,9 @@ public class MashTest : MonoBehaviour
 
         _skullTimer = Random.Range(minSkullGap, maxSkullGap);
         powerUps.DropEnded += opponent.TryCatch;
-        StartRace();
-        Opened?.Invoke();
+
+        _running = false;
+        ui.alpha = 0f;
     }
 
     private void OnDisable()
@@ -92,7 +92,6 @@ public class MashTest : MonoBehaviour
         powerUps.DropEnded -= opponent.TryCatch;
         if (playerInput != null) playerInput.ActivateInput();
         PlayerHeight = OpponentHeight = 0f;
-        Closed?.Invoke();
     }
 
     private void Update()
@@ -232,14 +231,14 @@ public class MashTest : MonoBehaviour
         _skullsQueued += count;
     }
 
-    public void StartRace()
+    public void Prepare()
     {
         powerUps.Begin(_map);
         opponent.Begin();
         _boost = _grease = _skullWait = 0f;
         _skullsQueued = 0;
         ResetRun();
-        _running = true;
+        _running = false;
         ui.alpha = 1f;
     }
 
@@ -253,8 +252,7 @@ public class MashTest : MonoBehaviour
     public static float PlayerHeight { get; private set; }
     public static float OpponentHeight { get; private set; }
     public static event System.Action<bool> RaceEnded;   // true = player won
-    public static MashTest Instance { get; private set; }
-    public static event System.Action Opened, Closed;
+    public void Go() => _running = true;
 
 
 }

@@ -8,6 +8,6 @@ public class CrosshairVisibility : MonoBehaviour
     private Graphic graphic;
 
     void Awake() => graphic = GetComponent<Graphic>();
+    void LateUpdate() => graphic.enabled = !MenuState.AnyOpen && !MashSequence.Playing;
 
-    void LateUpdate() => graphic.enabled = !MenuState.AnyOpen;
 }
