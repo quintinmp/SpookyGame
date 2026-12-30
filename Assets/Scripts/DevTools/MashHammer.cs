@@ -13,11 +13,12 @@ public class MashHammer : MonoBehaviour
     [SerializeField] private float dropTime = 0.25f;
     [SerializeField] private float bounceHeight = 0.05f; // fraction of travel
     [SerializeField] private float bounceTime = 0.25f;
+    [SerializeField] private float riseTime = 0.1f;   // last bit up to the top
 
     private Vector3 _bottom;
     private float _shown;   // 0 = bottom, 1 = top
     private bool _slamming;
-    public float HangTime => hangTime;
+    public float HangTime => riseTime + hangTime;
     public float DropTime => dropTime;
 
     private void Awake() => _bottom = transform.position;
@@ -50,11 +51,13 @@ public class MashHammer : MonoBehaviour
         _slamming = true;
 
         float from = _shown;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / hangTime)
+        for (float t = 0f; t < 1f; t += Time.deltaTime / riseTime)
         {
-            _shown = Mathf.Lerp(from, 1f, t * 2f);   // gets there halfway, then holds
+            _shown = Mathf.Lerp(from, 1f, t);
             yield return null;
         }
+        _shown = 1f;
+        yield return new WaitForSeconds(hangTime);   // the pause
 
         for (float t = 0f; t < 1f; t += Time.deltaTime / dropTime)
         {

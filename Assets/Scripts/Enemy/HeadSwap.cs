@@ -22,4 +22,6 @@ public class HeadSwap : MonoBehaviour
         if (headIntact != null) headIntact.SetActive(!destroyed);
         if (headDestroyed != null) headDestroyed.SetActive(destroyed);
     }
+
+    public void Restore() => SetDestroyed(false);
 }

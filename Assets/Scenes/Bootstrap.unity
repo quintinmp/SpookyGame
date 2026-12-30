@@ -5584,6 +5584,7 @@ GameObject:
   m_Component:
   - component: {fileID: 698306636}
   - component: {fileID: 698306637}
+  - component: {fileID: 698306638}
   m_Layer: 0
   m_Name: MashTestUI
   m_TagString: Untagged
@@ -5635,11 +5636,11 @@ MonoBehaviour:
   swapHands: 0
   swapChance: 0.5
   overlapDrops: 1
-  pullPerPress: 0.0065
+  pullPerPress: 0.2
   drainPerSecond: 0.025
   wrongPressSlip: 0.02
-  minHold: 1
-  maxHold: 2.5
+  minHold: 1.5
+  maxHold: 3
   dropTime: 0.65
   graceTime: 0.3
   opponent: {fileID: 46305086}
@@ -5655,6 +5656,19 @@ MonoBehaviour:
   maxSkullGap: 7
   skullHold: 1.2
   skullSlip: 0.06
+  ui: {fileID: 698306638}
+--- !u!225 &698306638
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 698306635}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &712962353
 GameObject:
   m_ObjectHideFlags: 0
