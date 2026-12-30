@@ -85,6 +85,7 @@ public class MashTest : MonoBehaviour
         _map?.Disable();
         powerUps.DropEnded -= opponent.TryCatch;
         if (playerInput != null) playerInput.ActivateInput();
+        PlayerHeight = OpponentHeight = 0f;
     }
 
     private void Update()
@@ -142,8 +143,12 @@ public class MashTest : MonoBehaviour
             int total = _leftPresses + _rightPresses;
             string result = _height >= 1f ? "WIN" : "LOSE";
             Debug.Log($"[Mash] {result} in {_time:F1}s, you {_height:P0}, him {opponent.Height:P0}, {total / _time:F1} per second, {_wrong} wrong, {_skullHits} skull hits");
+            RaceEnded?.Invoke(_height >= 1f);
             StartRace();
         }
+
+        PlayerHeight = _height;
+        OpponentHeight = opponent.Height;
     }
 
     // Each lit column changes on its own timer
@@ -228,4 +233,7 @@ public class MashTest : MonoBehaviour
         hold = skullHold;   // how long it sits before the next button drops
         return true;
     }
+    public static float PlayerHeight { get; private set; }
+    public static float OpponentHeight { get; private set; }
+    public static event System.Action<bool> RaceEnded;   // true = player won
 }
