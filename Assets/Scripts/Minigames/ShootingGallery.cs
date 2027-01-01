@@ -19,9 +19,6 @@ public class ShootingGallery : MonoBehaviour
         public List<MoverSpawn> movers = new List<MoverSpawn>();
         [Tooltip("Seconds after GO that movers spawn across. 0 = round time minus 4s.")]
         public float moverWindow = 0f;
-        [TextArea] public string[] introLines;
-        [TextArea] public string[] winLines;
-        [TextArea] public string[] loseLines;
         public DialogueLine[] intro;
         public DialogueLine[] win;
         public DialogueLine[] lose;

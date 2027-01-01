@@ -126,5 +126,12 @@ namespace StarterAssets
         {
             Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
         }
+        // Turns off gamepad toggle sprint. Held sprint on keyboard is left alone.
+        public void CancelSprintToggle()
+        {
+            if (!_sprintToggled) return;
+            _sprintToggled = false;
+            sprint = false;
+        }
     }
 }

@@ -138,6 +138,7 @@ namespace StarterAssets
         public event System.Action Jumped;
         public bool MovementLocked { get; set; }
         public bool LookLocked { get; set; }
+        public bool JumpBlocked { get; set; }
         public float Pitch => _cinemachineTargetPitch;
 
         public void SetLook(float yaw, float pitch)
@@ -320,7 +321,7 @@ namespace StarterAssets
 
         private void JumpAndGravity()
         {
-            if (MovementLocked) _input.jump = false;   // no jump, and no queued jump firing on unlock
+            if (MovementLocked || JumpBlocked) _input.jump = false;
 
             if (Grounded)
             {

@@ -21,6 +21,8 @@ public class PlayerMoveSpeed : MonoBehaviour
     private float _baseSprintSpeed;
     private float _exhaustBlend;
 
+    public bool SprintBlocked => aimDownSights.IsAiming || playerStamina.IsExhausted;
+
     private void Start()
     {
         _baseMoveSpeed = controller.MoveSpeed;

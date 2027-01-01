@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using StarterAssets;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerCrouch : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] Transform cameraRoot; // PlayerCameraRoot
+    [SerializeField] PlayerMoveSpeed moveSpeed;
 
     [Header("Crouch")]
     [SerializeField] float crouchHeight = 1.0f;
@@ -23,6 +25,10 @@ public class PlayerCrouch : MonoBehaviour
 
     CharacterController controller;
     InputAction crouchAction;
+    InputAction sprintAction;
+    StarterAssetsInputs input;
+    InputAction jumpAction;
+    FirstPersonController fpc;
 
     bool wantsCrouch;
     float standHeight;
@@ -34,6 +40,12 @@ public class PlayerCrouch : MonoBehaviour
         controller = GetComponent<CharacterController>();
         crouchAction = GetComponent<PlayerInput>().actions["Crouch"];
 
+        sprintAction = GetComponent<PlayerInput>().actions["Sprint"];
+        input = GetComponent<StarterAssetsInputs>();
+
+        jumpAction = GetComponent<PlayerInput>().actions["Jump"];
+        fpc = GetComponent<FirstPersonController>();
+
         standHeight = controller.height;
         bottomOffset = controller.center.y - controller.height * 0.5f;
         cameraStandY = cameraRoot.localPosition.y;
@@ -41,13 +53,47 @@ public class PlayerCrouch : MonoBehaviour
 
     void Update()
     {
-        if (crouchAction.WasPressedThisFrame())
-            wantsCrouch = !wantsCrouch;
-
         bool wasCrouched = IsCrouched;
+        bool canStand = CanStand();
 
-        // Stay crouched if something is overhead, stand automatically once clear
-        IsCrouched = wantsCrouch || !CanStand();
+        if (crouchAction.WasPressedThisFrame())
+        {
+            if (!wantsCrouch)
+            {
+                wantsCrouch = true;
+                input.CancelSprintToggle();
+            }
+            else if (canStand)
+            {
+                wantsCrouch = false;
+            }
+        }
+
+        // A new sprint press stands you up, if you can sprint and there's room
+        if (wasCrouched && sprintAction.WasPressedThisFrame())
+        {
+            if (!moveSpeed.SprintBlocked && canStand)
+                wantsCrouch = false;
+            else
+                input.CancelSprintToggle();
+        }
+
+        // Jump stands you up without jumping
+        if (wasCrouched && jumpAction.WasPressedThisFrame())
+        {
+            input.jump = false;
+            if (canStand) wantsCrouch = false;
+        }
+
+        // Something got overhead partway through standing: go back to a full crouch
+        if (!wantsCrouch && !canStand)
+        {
+            wantsCrouch = true;
+            input.CancelSprintToggle();
+        }
+
+        IsCrouched = wantsCrouch;
+        fpc.JumpBlocked = IsCrouched;
 
         if (IsCrouched != wasCrouched)
             PlayCrouchSound(IsCrouched);
