@@ -6394,7 +6394,7 @@ MonoBehaviour:
   swapHands: 0
   swapChance: 0.5
   overlapDrops: 1
-  pullPerPress: 0.2
+  pullPerPress: 0.0075
   drainPerSecond: 0.025
   wrongPressSlip: 0.02
   minHold: 1.5
@@ -8917,7 +8917,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &972775644
 RectTransform:
   m_ObjectHideFlags: 0

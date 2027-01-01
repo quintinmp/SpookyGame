@@ -1,11 +1,28 @@
-using System.Collections;
 using StarterAssets;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 // Runs one stage of the hammer game: fade in, countdown, race, finish shot, fade out
 [DefaultExecutionOrder(50)]   // after crouch, lean and look
 public class MashSequence : MonoBehaviour
 {
+    [Header("Stages")]
+    [SerializeField] private List<MashStage> stages = new List<MashStage>();
+    [SerializeField] private bool replayFinalStage;   // all beaten: last stage stays playable, no tokens
+
+    [Header("Tokens")]
+    [SerializeField] private List<GalleryPrize> prizes = new List<GalleryPrize>();
+    [SerializeField] private Transform chute;             // drop point, blue Z = push direction
+    [SerializeField] private Transform binLook;           // where the camera looks during the payout
+    [SerializeField] private Transform payoutStand;       // optional: player's feet for the payout. Empty = stay put
+    [SerializeField] private float chuteSpeed = 0.5f;
+    [SerializeField] private float tokenDelay = 0.6f;     // after the fade in
+    [SerializeField] private float tokenInterval = 0.3f;
+    [SerializeField] private float tokenSettle = 1.5f;    // after the last one drops
+    [SerializeField] private UnityEvent<bool> onPrizesWaiting;
+
     [Header("Start and end")]
     [SerializeField] private float fadeDuration = 0.4f;
     [SerializeField] private float blackHold = 0.5f;
@@ -55,6 +72,11 @@ public class MashSequence : MonoBehaviour
 
     public static bool Playing { get; private set; }   // the crosshair hides on this
     public bool IsRunning { get; private set; }
+    public int CurrentStage => _pid.GetInt(StageKey, 0);
+    public bool IsFinished => CurrentStage >= stages.Count;
+    public bool CanPlay => stages.Count > 0 && (!IsFinished || replayFinalStage);
+    private int PlayIndex => Mathf.Min(CurrentStage, stages.Count - 1);
+    public int StageNumber => PlayIndex + 1;
 
     private MashTest _mash;
     private FirstPersonController _player;
@@ -66,11 +88,18 @@ public class MashSequence : MonoBehaviour
     private Quaternion _rot;
     private float _fixedStep;
     private bool _hasCamera, _raceOver, _playerWon;
+    private const string StageKey = "mash.stage";
+    private PersistentID _pid;
+    private bool _prizesWaiting;
 
     private void Awake()
     {
+        _pid = GetComponent<PersistentID>();
         _flyerHome = flyer.position;
         _fixedStep = Time.fixedDeltaTime;
+
+        foreach (GalleryPrize p in prizes)
+            if (p != null) p.Removed += OnPrizeRemoved;
     }
 
     private void OnEnable() => MashTest.RaceEnded += OnRaceEnded;
@@ -89,7 +118,7 @@ public class MashSequence : MonoBehaviour
 
     public void TryStart()
     {
-        if (IsRunning) return;
+        if (IsRunning || !CanPlay) return;
         if (_mash == null) _mash = FindFirstObjectByType<MashTest>(FindObjectsInactive.Include);
         if (_player == null) _player = FindFirstObjectByType<FirstPersonController>();
         if (_weapons == null) _weapons = FindFirstObjectByType<WeaponEquip>(FindObjectsInactive.Include);
@@ -102,6 +131,9 @@ public class MashSequence : MonoBehaviour
 
     private IEnumerator Round()
     {
+        int index = PlayIndex;
+        bool paysOut = !IsFinished;   // replaying the last stage pays nothing
+        MashStage stage = stages[index];
         IsRunning = Playing = true;
         _player.MovementLocked = true;
         _player.LookLocked = true;
@@ -122,8 +154,8 @@ public class MashSequence : MonoBehaviour
 
         yield return new WaitForSeconds(settleIn);
         lights.GameOn();
-        _mash.Prepare();
-        hud.ShowStage(1, 0, 0f);
+        _mash.Prepare(stage);
+        hud.ShowStage(index + 1, 0, 0f);
         for (int i = countdownSeconds; i > 0; i--)
         {
             hud.SetBig(i.ToString());
@@ -136,13 +168,34 @@ public class MashSequence : MonoBehaviour
         yield return new WaitUntil(() => _raceOver);
 
         yield return Finish(_playerWon ? playerHammer : opponentHammer);
-        hud.ShowResult(_playerWon ? "YOU WIN!" : "YOU LOSE", "");
-        yield return new WaitForSeconds(endHold);
+        List<GalleryPrize> won = null;
+        string sub = "";
+        if (_playerWon && paysOut)
+        {
+            _pid.SetInt(StageKey, index + 1);
+            won = ClaimPrizes(stage.tokenReward);   // claimed now, so nothing can be lost
+            sub = $"+{stage.tokenReward} {(stage.tokenReward == 1 ? "token" : "tokens")}\n"
+                + (index + 1 < stages.Count ? $"Stage {index + 2} unlocked" : "All stages complete!");
+        }
+        else if (_playerWon) sub = "Already won, no prize";
 
+        hud.ShowResult(_playerWon ? "YOU WIN!" : "YOU LOSE", sub);
+        yield return new WaitForSeconds(endHold);
         if (fade != null) yield return fade.FadeOut(fadeDuration);
-        GiveBack();
+
+        // --- while black ---
+        bool payout = won != null && won.Count > 0;
+        _mash.gameObject.SetActive(false);
+        if (payout) FaceBin();
+        else GiveBack();
         yield return new WaitForSeconds(blackHold);
         if (fade != null) yield return fade.FadeIn(fadeDuration);
+
+        if (payout)
+        {
+            yield return DropPrizes(won);
+            GiveBack();
+        }
         IsRunning = false;
     }
 
@@ -184,12 +237,7 @@ public class MashSequence : MonoBehaviour
         if (FlashlightToggle.Instance != null) FlashlightToggle.Instance.ReleaseForceOff();
 
         if (_player == null) return;
-        if (_hasCamera)
-        {
-            _hasCamera = false;
-            _camera.localPosition = _cameraLocal;
-            _player.SetLook(_player.transform.eulerAngles.y, 0f);
-        }
+        ReturnCamera();
         _player.MovementLocked = false;
         _player.LookLocked = false;
     }
@@ -298,5 +346,74 @@ public class MashSequence : MonoBehaviour
         float t2 = t * t, t3 = t2 * t;
         return (2f * t3 - 3f * t2 + 1f) * a + (t3 - 2f * t2 + t) * aSpeed
              + (-2f * t3 + 3f * t2) * b + (t3 - t2) * bSpeed;
+    }
+
+    private List<GalleryPrize> ClaimPrizes(int count)
+    {
+        var batch = new List<GalleryPrize>();
+        foreach (GalleryPrize p in prizes)
+        {
+            if (batch.Count == count) break;
+            if (p != null && !p.IsReleased) batch.Add(p);
+        }
+        if (batch.Count < count)
+            Debug.LogWarning($"[Mash] Only {batch.Count} tokens left for a {count} token payout");
+
+        foreach (GalleryPrize p in batch) p.MarkReleased(chute.position);
+        return batch;
+    }
+
+    private IEnumerator DropPrizes(List<GalleryPrize> batch)
+    {
+        UpdatePrizeState();   // lights on as the payout starts
+        yield return new WaitForSeconds(tokenDelay);
+        foreach (GalleryPrize p in batch)
+        {
+            p.Drop(chute.position + Random.insideUnitSphere * 0.03f, chute.forward * chuteSpeed);
+            yield return new WaitForSeconds(tokenInterval);
+        }
+        yield return new WaitForSeconds(tokenSettle);
+    }
+
+    private void FaceBin()
+    {
+        ReturnCamera();
+        if (payoutStand != null) _player.Teleport(payoutStand.position, payoutStand.eulerAngles.y, 0f);
+
+        Vector3 dir = binLook.position - _camera.position;
+        float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+        float pitch = -Mathf.Atan2(dir.y, new Vector2(dir.x, dir.z).magnitude) * Mathf.Rad2Deg;
+        _player.SetLook(yaw, pitch);
+    }
+
+    private void ReturnCamera()
+    {
+        if (!_hasCamera) return;
+        _hasCamera = false;
+        _camera.localPosition = _cameraLocal;
+        _player.SetLook(_player.transform.eulerAngles.y, 0f);
+    }
+    private void Start() => UpdatePrizeState(true);   // match leftover tokens on load
+
+    private void OnDestroy()
+    {
+        foreach (GalleryPrize p in prizes)
+            if (p != null) p.Removed -= OnPrizeRemoved;
+    }
+
+    private void OnPrizeRemoved(GalleryPrize p)
+    {
+        if (this != null) UpdatePrizeState();   // also fires on scene unload
+    }
+
+    private void UpdatePrizeState(bool force = false)
+    {
+        bool waiting = false;
+        foreach (GalleryPrize p in prizes)
+            if (p != null && p.IsWaiting) { waiting = true; break; }
+
+        if (!force && waiting == _prizesWaiting) return;
+        _prizesWaiting = waiting;
+        onPrizesWaiting?.Invoke(waiting);
     }
 }

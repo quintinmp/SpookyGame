@@ -99,4 +99,9 @@ public class MashOpponent : MonoBehaviour
         heldIcon.transform.localScale = Vector3.one;
         if (p != PowerUp.None) heldIcon.sprite = powerUps.Icon(p);
     }
+    public void SetDifficulty(float climb, float chance)
+    {
+        climbTime = climb;
+        catchChance = chance;
+    }
 }

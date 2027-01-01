@@ -231,8 +231,14 @@ public class MashTest : MonoBehaviour
         _skullsQueued += count;
     }
 
-    public void Prepare()
+    public void Prepare(MashStage stage)
     {
+        minHold = stage.minHold;
+        maxHold = stage.maxHold;
+        dropTime = stage.dropTime;
+        opponent.SetDifficulty(stage.climbTime, stage.catchChance);
+        _leftHold = NewHold();
+        _rightHold = NewHold();
         powerUps.Begin(_map);
         opponent.Begin();
         _boost = _grease = _skullWait = 0f;

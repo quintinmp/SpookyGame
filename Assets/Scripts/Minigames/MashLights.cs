@@ -22,6 +22,7 @@ public class MashLights : MonoBehaviour
     [SerializeField] private Rung[] rungs;
 
     private readonly Dictionary<Material, Color> _glow = new();   // each bar's normal emission
+    private const string PlayedKey = "mash.played";
 
     private void Awake()
     {
@@ -29,9 +30,17 @@ public class MashLights : MonoBehaviour
         foreach (Rung rung in rungs) Remember(rung.bar);
         SetGame(false);
         ResetRungs();
+
+        // played before: the game lights are already on
+        if (stayOnAfterPlay && GetComponent<PersistentID>().GetBool(PlayedKey))
+            foreach (Light l in gameLights) l.enabled = true;
     }
 
-    public void GameOn() => SetGame(true);
+    public void GameOn()
+    {
+        SetGame(true);
+        GetComponent<PersistentID>().SetBool(PlayedKey, true);
+    }
 
     public void GameOff()
     {
