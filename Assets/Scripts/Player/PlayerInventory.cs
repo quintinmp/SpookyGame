@@ -115,4 +115,11 @@ public class PlayerInventory : MonoBehaviour
         tokens += amount;
         Debug.Log($"[Inventory] +{amount} tokens ({tokens} total)");
     }
+    public bool TrySpendTokens(int amount)
+    {
+        if (tokens < amount) return false;
+        tokens -= amount;
+        Debug.Log($"[Inventory] -{amount} tokens ({tokens} left)");
+        return true;
+    }
 }
