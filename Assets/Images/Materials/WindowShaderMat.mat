@@ -54,16 +54,16 @@ Material:
     - _ClearAlpha: 0.394
     - _DepthBias: 0
     - _DirtAmount: 0
-    - _DirtHigh: 0.101
-    - _DirtLow: 0.536
+    - _DirtHigh: 0
+    - _DirtLow: 0
     - _DirtScale: 9
-    - _DirtSmoothness: 0.414
+    - _DirtSmoothness: 0
     - _EdgeAlpha: 0.961
     - _FresnelPower: 8
     - _QueueControl: 0
     - _QueueOffset: 0
     - _RefractionStrength: 0
-    - _Smoothness: 0.833
+    - _Smoothness: 0.211
     m_Colors:
     - _DirtColor: {r: 0.16352192, g: 0.10592926, b: 0.07353341, a: 0}
     - _EdgeColor: {r: 0, g: 0.5963304, b: 1, a: 1}

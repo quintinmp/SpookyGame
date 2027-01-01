@@ -38,6 +38,7 @@ public class EnemyEyeGlow : MonoBehaviour
     private float startLightIntensity;
     private float glow = 1f;    // 1 = fully lit, 0 = off
     private float aware;        // 0 = normal color, 1 = aware color
+    private bool isAware;       // set by SetAware, for enemies without MonsterChase
 
     void Awake()
     {
@@ -69,9 +70,10 @@ public class EnemyEyeGlow : MonoBehaviour
     void Update()
     {
         // MonsterChase turns itself off at death, so the eyes die in the color they had
-        if (!changeWhenAware || chase == null || !chase.enabled) return;
+        if (!changeWhenAware || (chase != null && !chase.enabled)) return;
 
-        float target = chase.Awareness >= 1f ? 1f : 0f;
+        bool awareNow = chase != null ? chase.Awareness >= 1f : isAware;
+        float target = awareNow ? 1f : 0f;
         if (aware == target) return;
 
         aware = colorChangeTime > 0f
@@ -79,6 +81,9 @@ public class EnemyEyeGlow : MonoBehaviour
             : target;
         Apply();
     }
+
+    // For enemies that don't use MonsterChase
+    public void SetAware(bool value) => isAware = value;
 
     public void FadeOut()
     {

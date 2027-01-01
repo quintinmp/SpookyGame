@@ -24,6 +24,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level3Clown.unity
     guid: 2408f7f38251d35449f5ef45ccf7842a
   - enabled: 1
+    path: Assets/Scenes/Clown_B2.unity
+    guid: eeed5b4cd70e0894f84ae42d50bde974
+  - enabled: 1
     path: Assets/Scenes/MainFloorClown_NEW.unity
     guid: 85647eb36d2846f4e97e9a4154fa2711
   - enabled: 1
