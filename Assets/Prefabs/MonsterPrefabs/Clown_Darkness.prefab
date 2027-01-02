@@ -1954,6 +1954,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: ebf766097de19e44ab05d80324ad8666, type: 2}
     - target: {fileID: 7280522623412726985, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7280522623412726985, guid: b664c395dd7afa74a9300705f9b0d42b, type: 3}
       propertyPath: m_RenderingLayerMask
       value: 513
       objectReference: {fileID: 0}

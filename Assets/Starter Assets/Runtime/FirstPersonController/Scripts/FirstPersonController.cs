@@ -82,6 +82,8 @@ namespace StarterAssets
         private float _terminalVelocity = 53.0f;
         private bool _onSteepSlope;
         private Vector3 _steepNormal;
+        private float _steepTimer;
+        private const float SteepMemory = 0.1f;
         private bool _hasSteepContact;
         private Vector3 _steepContactNormal;
 
@@ -163,32 +165,52 @@ namespace StarterAssets
         private void GroundedCheck()
         {
             Vector3 spherePosition = new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z);
-            Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
+            bool touching = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
 
+            Grounded = false;
             _onSteepSlope = false;
-            if (!Grounded) return;
+            _steepTimer -= Time.deltaTime;
 
-            // Get the angle of what we're touching
-            Vector3 castOrigin = transform.position + Vector3.up * (GroundedRadius + 0.1f);
-            if (Physics.SphereCast(castOrigin, GroundedRadius, Vector3.down, out RaycastHit hit,
-                0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore))
+            if (!touching)
             {
-                if (Vector3.Angle(hit.normal, Vector3.up) > _controller.slopeLimit)
-                {
-                    // Touching something steep. If the center of the feet is still over
-                    // flat ground (standing next to the pallet), stay grounded.
-                    bool flatUnderCenter = Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down,
-                        out RaycastHit centerHit, 0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore)
-                        && Vector3.Angle(centerHit.normal, Vector3.up) <= _controller.slopeLimit;
-
-                    if (!flatUnderCenter)
-                    {
-                        Grounded = false;
-                        _onSteepSlope = true;
-                        _steepNormal = hit.normal;
-                    }
-                }
+                _steepTimer = 0f;
+                return;
             }
+
+            // Walkable surface under the center of the feet
+            bool walkable = Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down,
+                out RaycastHit centerHit, 0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore)
+                && Vector3.Angle(centerHit.normal, Vector3.up) <= _controller.slopeLimit;
+
+            // Angle of whatever the feet are touching
+            Vector3 castOrigin = transform.position + Vector3.up * (GroundedRadius + 0.1f);
+            bool castHit = Physics.SphereCast(castOrigin, GroundedRadius, Vector3.down, out RaycastHit hit,
+                0.1f + SlopeCheckDistance, GroundLayers, QueryTriggerInteraction.Ignore);
+
+            if (castHit && Vector3.Angle(hit.normal, Vector3.up) <= _controller.slopeLimit)
+                walkable = true;
+
+            if (walkable)
+            {
+                Grounded = true;
+                _steepTimer = 0f;
+                return;
+            }
+
+            // Not walkable: get the steep angle from the cast, or from the controller's last contact
+            if (castHit)
+            {
+                _steepNormal = hit.normal;
+                _steepTimer = SteepMemory;
+            }
+            else if (_hasSteepContact)
+            {
+                _steepNormal = _steepContactNormal;
+                _steepTimer = SteepMemory;
+            }
+
+            // Stays on briefly if both miss, so the slide doesn't flicker
+            _onSteepSlope = _steepTimer > 0f;
         }
         private void OnControllerColliderHit(ControllerColliderHit hit)
         {
@@ -297,9 +319,18 @@ namespace StarterAssets
                 // Remove only the part of input that pushes into the steep face
                 Vector3 away = new Vector3(steepNormal.x, 0f, steepNormal.z).normalized;
                 float into = Vector3.Dot(horizontalMove, away);
-                if (into < 0f)
+                // While rising, allow just enough forward movement to follow the face.
+                // The small extra keeps contact steady.
+                float maxInto = 0f;
+                if (_verticalVelocity > 0f)
                 {
-                    horizontalMove -= away * into;
+                    float flat = new Vector2(steepNormal.x, steepNormal.z).magnitude;
+                    maxInto = _verticalVelocity * steepNormal.y / Mathf.Max(flat, 0.01f) + 0.2f;
+                }
+
+                if (into < -maxInto)
+                {
+                    horizontalMove -= away * (into + maxInto);
                 }
 
                 // Once falling, slide down along the face instead of using gravity
@@ -307,6 +338,11 @@ namespace StarterAssets
                 {
                     _verticalVelocity = 0f;
                     slideMove = Vector3.ProjectOnPlane(Vector3.down, steepNormal).normalized * SteepSlideSpeed;
+
+                    // Outward slide only tops up what the player is already doing, never stacks on it
+                    float slideOut = Vector3.Dot(slideMove, away);
+                    float moveOut = Vector3.Dot(horizontalMove, away);
+                    slideMove -= away * Mathf.Min(slideOut, moveOut);
                 }
             }
 
